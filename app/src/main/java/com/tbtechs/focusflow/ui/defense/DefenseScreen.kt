@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.defense
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -139,18 +142,19 @@ fun DefenseScreen(
     fun update(next: AppSettings) = settingsViewModel.updateSettings(next)
 
     fun protectedToggle(
-        label: String,
+        @StringRes labelRes: Int,
         enabled: Boolean,
         change: () -> Unit,
     ) {
+        val label = context.getString(labelRes)
         if (enabled) {
             change()
         } else if (blockActive) {
-            showNotice("$label can't be turned off while a Focus session or Standalone block is running.")
+            showNotice(context.getString(R.string.def_cant_off_running, label))
         } else if (settings.pinProtectionEnabled) {
             pinPrompt = PinAction(
-                "Disable $label",
-                "Enter your defense password to turn off $label.",
+                context.getString(R.string.def_disable_title, label),
+                context.getString(R.string.def_disable_desc, label),
                 change,
                 settingsViewModel::verifyPin,
             )
@@ -193,13 +197,13 @@ fun DefenseScreen(
                         }
                         Column {
                             Text(
-                                text = "Defense",
+                                text = stringResource(R.string.def_title),
                                  fontSize = 22.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextPrimary,
                             )
                             Text(
-                                text = "Make distractions harder to reach",
+                                text = stringResource(R.string.def_subtitle),
                                 fontSize = 13.scaledSp,
                                 color = DarkTextSecondary,
                             )
@@ -228,18 +232,18 @@ fun DefenseScreen(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 // Section: ALWAYS-ON BLOCKING
-                DefenseSection("ALWAYS-ON BLOCKING") {
+                DefenseSection(stringResource(R.string.def_sec_always_on)) {
                     SettingSwitch(
-                        label = "Always-On Enforcement",
+                        label = stringResource(R.string.def_always_on_label),
                         description = if (settings.alwaysBlockEnabled) {
-                            "${settings.alwaysBlockPackages.size} app${if (settings.alwaysBlockPackages.size == 1) "" else "s"} blocked around the clock"
+                            stringResource(if (settings.alwaysBlockPackages.size == 1) R.string.def_n_apps_blocked_one else R.string.def_n_apps_blocked_many, settings.alwaysBlockPackages.size)
                         } else {
-                            "Keep selected apps blocked 24/7"
+                            stringResource(R.string.def_always_on_idle)
                         },
                         checked = settings.alwaysBlockEnabled,
                         onChange = { enabled ->
                             if (enabled) update(settings.copy(alwaysBlockEnabled = true))
-                            else protectedToggle("Always-On Enforcement", false) {
+                            else protectedToggle(R.string.def_always_on_label, false) {
                                 update(settings.copy(alwaysBlockEnabled = false))
                                 // Rotating the password only makes sense when one exists. Without
                                 // it, turning this off used to push a "set a password" prompt on you.
@@ -249,19 +253,19 @@ fun DefenseScreen(
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingButton(
-                        label = "Manage Always-On App List",
-                        description = if (settings.alwaysBlockPackages.isEmpty()) "Choose apps that should stay blocked"
-                        else "${settings.alwaysBlockPackages.size} app${if (settings.alwaysBlockPackages.size == 1) "" else "s"} selected",
+                        label = stringResource(R.string.def_manage_always_on),
+                        description = if (settings.alwaysBlockPackages.isEmpty()) stringResource(R.string.def_choose_stay_blocked)
+                        else stringResource(if (settings.alwaysBlockPackages.size == 1) R.string.def_n_apps_selected_one else R.string.def_n_apps_selected_many, settings.alwaysBlockPackages.size),
                         icon = Icons.Outlined.Apps,
                         onClick = onOpenAlwaysOn,
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingButton(
-                        label = "Daily Allowance",
+                        label = stringResource(R.string.settings_daily_allowance),
                         description = if (allowanceEntries.isEmpty()) {
-                            "Set daily count, time, or interval limits per app"
+                            stringResource(R.string.def_allowance_idle)
                         } else {
-                            "${allowanceEntries.size} app${if (allowanceEntries.size == 1) "" else "s"} configured"
+                            stringResource(if (allowanceEntries.size == 1) R.string.def_n_apps_configured_one else R.string.def_n_apps_configured_many, allowanceEntries.size)
                         },
                         icon = Icons.Outlined.LightMode,
                         onClick = { allowanceVisible = true },
@@ -269,23 +273,23 @@ fun DefenseScreen(
                 }
 
                 // Section: DEFENSE TOOLS
-                DefenseSection("DEFENSE TOOLS") {
+                DefenseSection(stringResource(R.string.def_sec_tools)) {
                     SettingButton(
-                        label = "Keyword Blocker",
-                        description = "Block keywords in URLs, searches, and on-screen text",
+                        label = stringResource(R.string.def_keyword_label),
+                        description = stringResource(R.string.def_keyword_desc),
                         icon = Icons.Outlined.TextFields,
                         onClick = onOpenKeywordBlocker,
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingButton(
-                        label = "Scheduled Blocks",
-                        description = "Manage recurring time-window blocks (formerly Greyout Block)",
+                        label = stringResource(R.string.def_scheduled_label),
+                        description = stringResource(R.string.def_scheduled_desc),
                         icon = Icons.Outlined.Schedule,
                         onClick = {
                             if (settings.pinProtectionEnabled) {
                                 pinPrompt = PinAction(
-                                    "Manage Scheduled Blocks",
-                                    "Enter your defense password to add, edit, or remove schedule batches.",
+                                    context.getString(R.string.def_scheduled_pin_title),
+                                    context.getString(R.string.def_scheduled_pin_desc),
                                     { schedulesVisible = true },
                                     settingsViewModel::verifyPin,
                                 )
@@ -296,18 +300,18 @@ fun DefenseScreen(
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingButton(
-                        label = "Manage VPN App List",
-                        description = "Choose which apps should have internet access blocked",
+                        label = stringResource(R.string.def_vpn_list_label),
+                        description = stringResource(R.string.def_vpn_list_desc),
                         icon = Icons.Outlined.FormatListBulleted,
                         onClick = onOpenVpnBlockList,
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingButton(
-                        label = "PIN Protection",
+                        label = stringResource(R.string.def_pin_label),
                         description = if (settings.pinProtectionEnabled) {
-                            "Defense password required before disabling protection"
+                            stringResource(R.string.def_pin_on)
                         } else {
-                            "Require a password before protections can be disabled"
+                            stringResource(R.string.def_pin_off)
                         },
                         icon = Icons.Outlined.Lock,
                         onClick = onOpenPasswordProtection,
@@ -315,38 +319,38 @@ fun DefenseScreen(
                 }
 
                 // Section: SYSTEM GUARD
-                DefenseSection("SYSTEM GUARD") {
+                DefenseSection(stringResource(R.string.def_sec_system)) {
                     SettingSwitch(
-                        label = "Protect system controls",
-                        description = "Block power menu, notification shade, and sensitive Settings pages",
+                        label = stringResource(R.string.def_sysguard_label),
+                        description = stringResource(R.string.def_sysguard_desc),
                         checked = settings.systemGuardEnabled,
                         onChange = { enabled ->
                             if (enabled) update(settings.copy(systemGuardEnabled = true))
-                            else protectedToggle("System Guard", false) {
+                            else protectedToggle(R.string.def_sysguard_name, false) {
                                 update(settings.copy(systemGuardEnabled = false))
                             }
                         },
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingSwitch(
-                        label = "Block YouTube Shorts",
-                        description = "Redirect away from the Shorts player",
+                        label = stringResource(R.string.def_shorts_label),
+                        description = stringResource(R.string.def_shorts_desc),
                         checked = settings.blockYoutubeShortsEnabled,
                         onChange = { enabled ->
                             if (enabled) update(settings.copy(blockYoutubeShortsEnabled = true))
-                            else protectedToggle("Block YouTube Shorts", false) {
+                            else protectedToggle(R.string.def_shorts_label, false) {
                                 update(settings.copy(blockYoutubeShortsEnabled = false))
                             }
                         },
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingSwitch(
-                        label = "Block Instagram Reels",
-                        description = "Redirect away from the Reels viewer",
+                        label = stringResource(R.string.def_reels_label),
+                        description = stringResource(R.string.def_reels_desc),
                         checked = settings.blockInstagramReelsEnabled,
                         onChange = { enabled ->
                             if (enabled) update(settings.copy(blockInstagramReelsEnabled = true))
-                            else protectedToggle("Block Instagram Reels", false) {
+                            else protectedToggle(R.string.def_reels_label, false) {
                                 update(settings.copy(blockInstagramReelsEnabled = false))
                             }
                         },
@@ -354,35 +358,35 @@ fun DefenseScreen(
                 }
 
                 // Section: AVERSION DETERRENTS
-                DefenseSection("AVERSION DETERRENTS") {
+                DefenseSection(stringResource(R.string.def_sec_aversion)) {
                     SettingSwitch(
-                        label = "Screen Dimmer",
-                        description = "Show a near-black overlay when a blocked app is open",
+                        label = stringResource(R.string.def_dimmer_label),
+                        description = stringResource(R.string.def_dimmer_desc),
                         checked = settings.aversionDimmerEnabled,
                         onChange = { enabled ->
-                            protectedToggle("Screen Dimmer", enabled) {
+                            protectedToggle(R.string.def_dimmer_label, enabled) {
                                 update(settings.copy(aversionDimmerEnabled = enabled))
                             }
                         },
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingSwitch(
-                        label = "Vibration Harassment",
-                        description = "Pulse vibration while a blocked app is in the foreground",
+                        label = stringResource(R.string.def_vibrate_label),
+                        description = stringResource(R.string.def_vibrate_desc),
                         checked = settings.aversionVibrateEnabled,
                         onChange = { enabled ->
-                            protectedToggle("Vibration Harassment", enabled) {
+                            protectedToggle(R.string.def_vibrate_label, enabled) {
                                 update(settings.copy(aversionVibrateEnabled = enabled))
                             }
                         },
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingSwitch(
-                        label = "Sound Alert",
-                        description = "Play an alert when a blocked app launches",
+                        label = stringResource(R.string.def_sound_label),
+                        description = stringResource(R.string.def_sound_desc),
                         checked = settings.aversionSoundEnabled,
                         onChange = { enabled ->
-                            protectedToggle("Sound Alert", enabled) {
+                            protectedToggle(R.string.def_sound_label, enabled) {
                                 update(settings.copy(aversionSoundEnabled = enabled))
                             }
                         },
@@ -390,13 +394,13 @@ fun DefenseScreen(
                 }
 
                 // Section: FOCUS SESSION BEHAVIOUR
-                DefenseSection("FOCUS SESSION BEHAVIOUR") {
+                DefenseSection(stringResource(R.string.def_sec_focus)) {
                     SettingSwitch(
-                        label = "Keep focus active for the full duration",
+                        label = stringResource(R.string.def_keepfocus_label),
                         description = if (settings.keepFocusActiveUntilTaskEnd) {
-                            "On — completing a task early keeps app-blocking running until the original end time"
+                            stringResource(R.string.def_keepfocus_on)
                         } else {
-                            "Off — completing a task immediately ends the focus session (default)"
+                            stringResource(R.string.def_keepfocus_off)
                         },
                         checked = settings.keepFocusActiveUntilTaskEnd,
                         onChange = { enabled ->
@@ -404,8 +408,8 @@ fun DefenseScreen(
                                 update(settings.copy(keepFocusActiveUntilTaskEnd = true))
                             } else {
                                 requireFocusPin(
-                                    "Disable full-duration focus",
-                                    "Enter your focus session password to allow tasks to end focus early.",
+                                    context.getString(R.string.def_keepfocus_pin_title),
+                                    context.getString(R.string.def_keepfocus_pin_desc),
                                 ) {
                                     update(settings.copy(keepFocusActiveUntilTaskEnd = false))
                                 }
@@ -414,11 +418,11 @@ fun DefenseScreen(
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingSwitch(
-                        label = "Auto-reschedule freed time",
+                        label = stringResource(R.string.def_resched_label),
                         description = if (settings.autoRescheduleEnabled) {
-                            "On — completing, skipping, or deleting a future task moves later tasks forward"
+                            stringResource(R.string.def_resched_on)
                         } else {
-                            "Off — task times stay unchanged when time is freed"
+                            stringResource(R.string.def_resched_off)
                         },
                         checked = settings.autoRescheduleEnabled,
                         onChange = { enabled -> update(settings.copy(autoRescheduleEnabled = enabled)) },
@@ -426,30 +430,30 @@ fun DefenseScreen(
                 }
 
                 // Section: ALWAYS-ON BEHAVIOR
-                DefenseSection("ALWAYS-ON BEHAVIOR") {
+                DefenseSection(stringResource(R.string.def_sec_always_behavior)) {
                     SettingSwitch(
-                        label = "Auto-copy from standalone block",
-                        description = "Automatically add standalone-block apps to the Always-On list when the block starts",
+                        label = stringResource(R.string.def_autocopy_label),
+                        description = stringResource(R.string.def_autocopy_desc),
                         checked = settings.autoCopyToAlwaysOn,
                         onChange = { enabled -> update(settings.copy(autoCopyToAlwaysOn = enabled)) },
                     )
                 }
 
                 // Section: NETWORK PROTECTION
-                DefenseSection("NETWORK PROTECTION") {
+                DefenseSection(stringResource(R.string.def_sec_network)) {
                     SettingSwitch(
-                        label = "Network Blocking (VPN)",
-                        description = "Cut internet access for selected apps through FocusFlow’s local VPN",
+                        label = stringResource(R.string.def_vpn_label),
+                        description = stringResource(R.string.def_vpn_desc),
                         checked = settings.networkBlockEnabled,
                         onChange = { enabled ->
                             if (!enabled && blockActive) {
-                                showNotice("Network Blocking (VPN) can't be turned off while a block is running.")
+                                showNotice(context.getString(R.string.def_vpn_cant_off))
                             } else if (enabled) {
                                 vpnConsentVisible = true
                             } else if (settings.pinProtectionEnabled) {
                                 pinPrompt = PinAction(
-                                    "Disable Network Blocking",
-                                    "Enter your defense password to turn off VPN blocking.",
+                                    context.getString(R.string.def_vpn_pin_title),
+                                    context.getString(R.string.def_vpn_pin_desc),
                                     { update(settings.copy(networkBlockEnabled = false)) },
                                     settingsViewModel::verifyPin,
                                 )
@@ -460,14 +464,14 @@ fun DefenseScreen(
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingSwitch(
-                        label = "VPN Self-Healing",
-                        description = "Restart the VPN if it disconnects during an active block",
+                        label = stringResource(R.string.def_vpnheal_label),
+                        description = stringResource(R.string.def_vpnheal_desc),
                         checked = settings.vpnSelfHealEnabled,
                         onChange = { enabled ->
                             if (enabled && !settings.networkBlockEnabled) {
-                                showNotice("Enable Network Blocking (VPN) first.")
+                                showNotice(context.getString(R.string.def_vpn_enable_first))
                             } else {
-                                protectedToggle("VPN Self-Healing", enabled) {
+                                protectedToggle(R.string.def_vpnheal_label, enabled) {
                                     update(settings.copy(vpnSelfHealEnabled = enabled))
                                 }
                             }
@@ -475,12 +479,12 @@ fun DefenseScreen(
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingSwitch(
-                        label = "Mirror Focus blocking to VPN",
-                        description = "Also block internet for apps blocked by Focus during an active session",
+                        label = stringResource(R.string.def_vpnmirror_label),
+                        description = stringResource(R.string.def_vpnmirror_desc),
                         checked = settings.focusMirrorVpnEnabled,
                         onChange = { enabled ->
                             if (enabled && !settings.networkBlockEnabled) {
-                                showNotice("Enable Network Blocking (VPN) first.")
+                                showNotice(context.getString(R.string.def_vpn_enable_first))
                             } else {
                                 update(settings.copy(focusMirrorVpnEnabled = enabled))
                             }
@@ -489,14 +493,14 @@ fun DefenseScreen(
                 }
 
                 // Section: HOME LAUNCHER
-                DefenseSection("HOME LAUNCHER") {
+                DefenseSection(stringResource(R.string.def_sec_launcher)) {
                     SettingSwitch(
-                        label = "Lock launcher during standalone block",
-                        description = "Prevent switching away from FocusFlow Launcher during a standalone block",
+                        label = stringResource(R.string.def_lock_label),
+                        description = stringResource(R.string.def_lock_desc),
                         checked = settings.launcherLockDuringStandalone,
                         onChange = { enabled ->
                             if (!enabled && standaloneActive) {
-                                showNotice("Home Launcher can't be turned off while a Standalone block is running.")
+                                showNotice(context.getString(R.string.def_lock_cant_off))
                             } else {
                                 update(settings.copy(launcherLockDuringStandalone = enabled))
                             }
@@ -504,12 +508,12 @@ fun DefenseScreen(
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingSwitch(
-                        label = "Block uninstall from launcher long-press",
-                        description = "Hide Uninstall from the launcher long-press menu",
+                        label = stringResource(R.string.def_uninstall_label),
+                        description = stringResource(R.string.def_uninstall_desc),
                         checked = settings.launcherBlockUninstall,
                         onChange = { enabled ->
                             if (!enabled && blockActive) {
-                                showNotice("Uninstall protection can't be turned off while a block is running.")
+                                showNotice(context.getString(R.string.def_uninstall_cant_off))
                             } else {
                                 update(settings.copy(launcherBlockUninstall = enabled))
                             }
@@ -517,18 +521,18 @@ fun DefenseScreen(
                     )
                     HorizontalDivider(color = DarkBorder)
                     SettingButton(
-                        label = "Configure Home Launcher",
-                        description = "Choose pinned apps, hidden apps, wallpaper, and clock style",
+                        label = stringResource(R.string.def_config_launcher_label),
+                        description = stringResource(R.string.def_config_launcher_desc),
                         icon = Icons.Outlined.Home,
                         onClick = onOpenLauncher,
                     )
                 }
 
                 // Section: NUCLEAR MODE
-                DefenseSection("NUCLEAR MODE") {
+                DefenseSection(stringResource(R.string.def_sec_nuclear)) {
                     SettingButton(
-                        label = "Uninstall Distracting Apps",
-                        description = "Permanently remove blocked apps through Android's system uninstall dialog",
+                        label = stringResource(R.string.def_nuke_label),
+                        description = stringResource(R.string.def_nuke_desc),
                         icon = Icons.Outlined.DeleteForever,
                         onClick = { nuclearVisible = true },
                     )
@@ -569,7 +573,7 @@ fun DefenseScreen(
                 update(settings.copy(networkBlockEnabled = true))
             }
         } else {
-            showNotice("VPN permission was not granted. Network Blocking remains off.")
+            showNotice(context.getString(R.string.def_vpn_denied))
         }
     }
 
@@ -586,8 +590,8 @@ fun DefenseScreen(
         visible = alwaysOnPinRotationVisible,
         pinType = PinType.DEFENSE,
         reuseKey = PinReuseTracker.ReuseTrackerKey.ALWAYSON,
-        actionLabel = "Update Always-On Password",
-        actionDescription = "Always-On Enforcement has been paused. Set the password that will be required next time you change this setting.",
+        actionLabel = stringResource(R.string.def_rot_action),
+        actionDescription = stringResource(R.string.def_rot_desc),
         reuseInfo = settingsViewModel.alwaysOnPinReuseInfo(),
         onKeepSame = settingsViewModel::keepAlwaysOnPin,
         onSaveNew = { newPin ->
@@ -663,11 +667,11 @@ internal fun PinPrompt(action: PinAction, onClose: () -> Unit) {
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { pin = it; invalid = false },
-                    label = { Text("Defense password") },
+                    label = { Text(stringResource(R.string.def_pin_field)) },
                     isError = invalid,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (invalid) Text("Incorrect password", color = MaterialTheme.colorScheme.error, fontSize = 12.scaledSp)
+                if (invalid) Text(stringResource(R.string.def_pin_incorrect), color = MaterialTheme.colorScheme.error, fontSize = 12.scaledSp)
             }
         },
         confirmButton = {
@@ -681,10 +685,10 @@ internal fun PinPrompt(action: PinAction, onClose: () -> Unit) {
                     }
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-            ) { Text("Confirm", color = Color.White) }
+            ) { Text(stringResource(R.string.def_confirm), color = Color.White) }
         },
         dismissButton = {
-            TextButton(onClick = onClose) { Text("Cancel", color = DarkTextSecondary) }
+            TextButton(onClick = onClose) { Text(stringResource(R.string.def_cancel), color = DarkTextSecondary) }
         },
     )
 }
@@ -789,7 +793,7 @@ private fun SettingButton(
         }
         Icon(
             imageVector = Icons.Outlined.KeyboardArrowRight,
-            contentDescription = "Open",
+            contentDescription = stringResource(R.string.def_open),
             tint = DarkTextMuted,
                 modifier = Modifier.size(16.dp),
         )
