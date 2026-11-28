@@ -934,4 +934,13 @@
     <string name="stats_sub_all_time">Die Bilanz, die du aufbaust</string>
     <string name="stats_sub_today">Dein Fokus bisher heute</string>
     <string name="stats_status_not_completed">Nicht erledigt</string>
+    <string name="stats_phone_no_activity">Noch keine Handy-Aktivität erfasst. FocusFlow baut diesen Verlauf ab jetzt auf.</string>
+    <string name="stats_phone_load_failed">Handy-Gewohnheiten konnten gerade nicht geladen werden.</string>
+    <string name="stats_extra_title">Extra</string>
+    <string name="stats_no_data_yet">Noch keine Daten</string>
+    <string name="stats_nudge_none">Noch nichts zum Anstupsen. Hinweise erscheinen, sobald sich eine klare Gewohnheit zeigt.</string>
+    <string name="stats_tile_screen_on">Bildschirm an</string>
+    <string name="stats_tile_screen_on_day">Bildschirm an pro Tag</string>
+    <string name="stats_tile_busiest_hour">Aktivste Stunde</string>
+    <string name="stats_share_summary_title">Zusammenfassung teilen</string>
 </resources>

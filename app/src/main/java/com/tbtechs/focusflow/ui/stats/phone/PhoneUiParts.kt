@@ -33,11 +33,11 @@ import com.tbtechs.focusflow.ui.stats.StatsCard
 import com.tbtechs.focusflow.ui.theme.DarkTextMuted
 
 /** The window choices shown on the Stats and Extra screens, in display order. */
-internal val PHONE_WINDOW_OPTIONS: List<Pair<String, String>> = listOf(
-    ANALYTICS_TODAY to "Today",
-    ANALYTICS_YESTERDAY to "Yesterday",
-    ANALYTICS_WEEK to "Week",
-    ANALYTICS_ALL_TIME to "All time",
+internal val PHONE_WINDOW_OPTIONS: List<String> = listOf(
+    ANALYTICS_TODAY,
+    ANALYTICS_YESTERDAY,
+    ANALYTICS_WEEK,
+    ANALYTICS_ALL_TIME,
 )
 
 /** Small upper-case heading, like the ones in `PhoneTimeCard`. */
@@ -99,7 +99,7 @@ internal fun PhoneStateMessage(
         }
         PhoneReportUiState.NoData -> StatsCard(modifier) {
             Text(
-                "No phone activity recorded yet. FocusFlow builds this history from now on.",
+                stringResource(R.string.stats_phone_no_activity),
                 fontSize = 14.scaledSp,
                 color = DarkTextMuted,
                 modifier = Modifier.padding(12.dp),
@@ -107,7 +107,7 @@ internal fun PhoneStateMessage(
         }
         is PhoneReportUiState.Failed -> StatsCard(modifier) {
             Text(
-                "Couldn't load phone habits right now.",
+                stringResource(R.string.stats_phone_load_failed),
                 fontSize = 14.scaledSp,
                 color = DarkTextMuted,
                 modifier = Modifier.padding(12.dp),

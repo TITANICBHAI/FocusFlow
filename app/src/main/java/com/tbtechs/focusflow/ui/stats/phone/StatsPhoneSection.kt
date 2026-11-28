@@ -2,6 +2,7 @@ package com.tbtechs.focusflow.ui.stats.phone
 
 import androidx.compose.ui.res.stringResource
 import com.tbtechs.focusflow.R
+import com.tbtechs.focusflow.ui.stats.statsHourLabel
 import android.app.Activity
 import com.tbtechs.focusflow.ui.theme.scaledSp
 import android.content.ActivityNotFoundException
@@ -70,15 +71,16 @@ private fun PhoneHabitsCard(report: PhoneReport, window: String, onOpenHabits: (
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.stats_phone_habits), modifier = Modifier.weight(1f), fontSize = 16.scaledSp, fontWeight = FontWeight.ExtraBold)
-                TextButton(onClick = { shareText(context, shareSummaryText(report, window)) }) { Text(stringResource(R.string.stats_share)) }
+                val shareTitle = stringResource(R.string.stats_share_summary_title)
+                TextButton(onClick = { shareText(context, shareSummaryText(report, window), shareTitle) }) { Text(stringResource(R.string.stats_share)) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PhoneHabitTile(hero.value, if (single) "Screen on" else "Screen on a day", StatsBlue, Modifier.weight(1f))
+                PhoneHabitTile(hero.value, stringResource(if (single) R.string.stats_tile_screen_on else R.string.stats_tile_screen_on_day), StatsBlue, Modifier.weight(1f))
                 if (unlocks != null) {
                     PhoneHabitTile(unlocks.value, shortUnlockLabel(unlocks, single), StatsGreen, Modifier.weight(1f))
                 }
                 screen.peakHour?.let {
-                    PhoneHabitTile(PhoneText.hour(it), "Busiest hour", SunAmber, Modifier.weight(1f))
+                    PhoneHabitTile(statsHourLabel(it).orEmpty(), stringResource(R.string.stats_tile_busiest_hour), SunAmber, Modifier.weight(1f))
                 }
             }
             if (single) {
@@ -108,12 +110,12 @@ private fun shortUnlockLabel(hero: HeroText, single: Boolean): String = when {
 }
 
 /** Opens the system share sheet with a plain-text summary. Nothing is sent until the person picks an app. */
-private fun shareText(context: Context, text: String) {
+private fun shareText(context: Context, text: String, title: String) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    val chooser = Intent.createChooser(send, "Share summary")
+    val chooser = Intent.createChooser(send, title)
     if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
         context.startActivity(chooser)

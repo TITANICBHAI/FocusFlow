@@ -934,4 +934,13 @@
     <string name="stats_sub_all_time">你正在积累的记录</string>
     <string name="stats_sub_today">你今天到目前为止的专注</string>
     <string name="stats_status_not_completed">未完成</string>
+    <string name="stats_phone_no_activity">暂无手机使用记录。FocusFlow 将从现在开始建立这份历史。</string>
+    <string name="stats_phone_load_failed">暂时无法加载手机使用习惯。</string>
+    <string name="stats_extra_title">更多</string>
+    <string name="stats_no_data_yet">暂无数据</string>
+    <string name="stats_nudge_none">暂时没有需要提醒的内容。出现明显习惯后会显示提醒。</string>
+    <string name="stats_tile_screen_on">亮屏</string>
+    <string name="stats_tile_screen_on_day">日均亮屏</string>
+    <string name="stats_tile_busiest_hour">最忙时段</string>
+    <string name="stats_share_summary_title">分享摘要</string>
 </resources>

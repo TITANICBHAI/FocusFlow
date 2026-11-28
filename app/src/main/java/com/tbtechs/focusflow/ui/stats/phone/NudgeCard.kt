@@ -102,7 +102,7 @@ internal fun NudgeCard(modifier: Modifier = Modifier, promoOnly: Boolean = false
                 when {
                     items == null -> Unit
                     items.isEmpty() -> Text(
-                        "Nothing to nudge about yet. Nudges appear once a clear habit shows up.",
+                        stringResource(R.string.stats_nudge_none),
                         fontSize = 13.scaledSp,
                         color = DarkTextMuted,
                     )

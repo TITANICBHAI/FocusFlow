@@ -935,4 +935,13 @@
     <string name="stats_sub_all_time">The record you are building</string>
     <string name="stats_sub_today">Your focus so far today</string>
     <string name="stats_status_not_completed">Not completed</string>
+    <string name="stats_phone_no_activity">No phone activity recorded yet. FocusFlow builds this history from now on.</string>
+    <string name="stats_phone_load_failed">Couldn\'t load phone habits right now.</string>
+    <string name="stats_extra_title">Extra</string>
+    <string name="stats_no_data_yet">No data yet</string>
+    <string name="stats_nudge_none">Nothing to nudge about yet. Nudges appear once a clear habit shows up.</string>
+    <string name="stats_tile_screen_on">Screen on</string>
+    <string name="stats_tile_screen_on_day">Screen on a day</string>
+    <string name="stats_tile_busiest_hour">Busiest hour</string>
+    <string name="stats_share_summary_title">Share summary</string>
 </resources>

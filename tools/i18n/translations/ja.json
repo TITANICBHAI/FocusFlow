@@ -932,5 +932,14 @@
  "stats_sub_calendar_week": "%1$s のカレンダー週",
  "stats_sub_all_time": "積み上げている記録",
  "stats_sub_today": "今日のこれまでの集中",
- "stats_status_not_completed": "未完了"
+ "stats_status_not_completed": "未完了",
+ "stats_phone_no_activity": "スマートフォンの使用記録はまだありません。FocusFlow はこれから履歴を作成していきます。",
+ "stats_phone_load_failed": "スマートフォンの習慣を今は読み込めません。",
+ "stats_extra_title": "エクストラ",
+ "stats_no_data_yet": "まだデータがありません",
+ "stats_nudge_none": "今のところお知らせはありません。はっきりした習慣が見えるとナッジが表示されます。",
+ "stats_tile_screen_on": "画面オン",
+ "stats_tile_screen_on_day": "1日の画面オン",
+ "stats_tile_busiest_hour": "最も多い時間帯",
+ "stats_share_summary_title": "サマリーを共有"
 }

@@ -934,4 +934,13 @@
     <string name="stats_sub_all_time">Le bilan que vous construisez</string>
     <string name="stats_sub_today">Votre focus jusqu’ici aujourd’hui</string>
     <string name="stats_status_not_completed">Non terminée</string>
+    <string name="stats_phone_no_activity">Aucune activité du téléphone enregistrée pour l’instant. FocusFlow construit cet historique à partir de maintenant.</string>
+    <string name="stats_phone_load_failed">Impossible de charger les habitudes du téléphone pour le moment.</string>
+    <string name="stats_extra_title">Extra</string>
+    <string name="stats_no_data_yet">Pas encore de données</string>
+    <string name="stats_nudge_none">Rien à signaler pour l’instant. Les rappels apparaissent dès qu’une habitude se dessine.</string>
+    <string name="stats_tile_screen_on">Écran allumé</string>
+    <string name="stats_tile_screen_on_day">Écran allumé par jour</string>
+    <string name="stats_tile_busiest_hour">Heure la plus active</string>
+    <string name="stats_share_summary_title">Partager le résumé</string>
 </resources>

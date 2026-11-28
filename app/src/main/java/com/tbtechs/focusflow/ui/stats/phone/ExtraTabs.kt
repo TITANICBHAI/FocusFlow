@@ -55,7 +55,7 @@ internal fun ExtraHeader(
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.stats_back_to_stats), tint = DarkTextPrimary)
             }
             Text(
-                "Extra",
+                stringResource(R.string.stats_extra_title),
                 modifier = Modifier.weight(1f),
                 fontSize = 22.scaledSp,
                 fontWeight = FontWeight.Bold,
@@ -81,7 +81,7 @@ private fun WindowMenu(window: String, onSelect: (String) -> Unit) {
             Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = stringResource(R.string.stats_change_period), tint = DarkTextMuted)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            PHONE_WINDOW_OPTIONS.forEach { (option, _) ->
+            PHONE_WINDOW_OPTIONS.forEach { option ->
                 DropdownMenuItem(text = { Text(phoneWindowLabel(option)) }, onClick = { open = false; onSelect(option) })
             }
         }

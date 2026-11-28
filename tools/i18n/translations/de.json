@@ -932,5 +932,14 @@
  "stats_sub_calendar_week": "Kalenderwoche %1$s",
  "stats_sub_all_time": "Die Bilanz, die du aufbaust",
  "stats_sub_today": "Dein Fokus bisher heute",
- "stats_status_not_completed": "Nicht erledigt"
+ "stats_status_not_completed": "Nicht erledigt",
+ "stats_phone_no_activity": "Noch keine Handy-Aktivität erfasst. FocusFlow baut diesen Verlauf ab jetzt auf.",
+ "stats_phone_load_failed": "Handy-Gewohnheiten konnten gerade nicht geladen werden.",
+ "stats_extra_title": "Extra",
+ "stats_no_data_yet": "Noch keine Daten",
+ "stats_nudge_none": "Noch nichts zum Anstupsen. Hinweise erscheinen, sobald sich eine klare Gewohnheit zeigt.",
+ "stats_tile_screen_on": "Bildschirm an",
+ "stats_tile_screen_on_day": "Bildschirm an pro Tag",
+ "stats_tile_busiest_hour": "Aktivste Stunde",
+ "stats_share_summary_title": "Zusammenfassung teilen"
 }

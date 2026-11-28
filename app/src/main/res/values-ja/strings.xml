@@ -934,4 +934,13 @@
     <string name="stats_sub_all_time">積み上げている記録</string>
     <string name="stats_sub_today">今日のこれまでの集中</string>
     <string name="stats_status_not_completed">未完了</string>
+    <string name="stats_phone_no_activity">スマートフォンの使用記録はまだありません。FocusFlow はこれから履歴を作成していきます。</string>
+    <string name="stats_phone_load_failed">スマートフォンの習慣を今は読み込めません。</string>
+    <string name="stats_extra_title">エクストラ</string>
+    <string name="stats_no_data_yet">まだデータがありません</string>
+    <string name="stats_nudge_none">今のところお知らせはありません。はっきりした習慣が見えるとナッジが表示されます。</string>
+    <string name="stats_tile_screen_on">画面オン</string>
+    <string name="stats_tile_screen_on_day">1日の画面オン</string>
+    <string name="stats_tile_busiest_hour">最も多い時間帯</string>
+    <string name="stats_share_summary_title">サマリーを共有</string>
 </resources>
