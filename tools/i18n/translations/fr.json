@@ -1059,5 +1059,8 @@
  "stats_exp_sub_three_months": "Ce que l’usage de votre appareil a montré au fil du temps",
  "stats_exp_sub_week": "Le schéma qui se dessine cette semaine",
  "stats_exp_no_tasks_today": "Aucune tâche n’a été enregistrée aujourd’hui.",
- "stats_exp_limit_set": "Limite quotidienne fixée à %1$d min"
+ "stats_exp_limit_set": "Limite quotidienne fixée à %1$d min",
+ "stats_chipword_distracted": "distrait",
+ "stats_chipword_low_energy": "peu d’énergie",
+ "stats_chipword_on_track": "sur la bonne voie"
 }

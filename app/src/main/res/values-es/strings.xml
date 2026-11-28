@@ -1061,4 +1061,7 @@
     <string name="stats_exp_sub_week">El patrón que se forma esta semana</string>
     <string name="stats_exp_no_tasks_today">Hoy no se registraron tareas.</string>
     <string name="stats_exp_limit_set">Límite diario fijado en %1$d min</string>
+    <string name="stats_chipword_distracted">distraído</string>
+    <string name="stats_chipword_low_energy">poca energía</string>
+    <string name="stats_chipword_on_track">al día</string>
 </resources>

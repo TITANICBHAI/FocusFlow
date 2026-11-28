@@ -1061,4 +1061,7 @@
     <string name="stats_exp_sub_week">Das Muster, das sich diese Woche zeigt</string>
     <string name="stats_exp_no_tasks_today">Heute wurden keine Aufgaben erfasst.</string>
     <string name="stats_exp_limit_set">Tageslimit auf %1$d Min. gesetzt</string>
+    <string name="stats_chipword_distracted">abgelenkt</string>
+    <string name="stats_chipword_low_energy">wenig Energie</string>
+    <string name="stats_chipword_on_track">auf Kurs</string>
 </resources>

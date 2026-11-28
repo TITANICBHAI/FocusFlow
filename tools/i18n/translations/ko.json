@@ -1059,5 +1059,8 @@
  "stats_exp_sub_three_months": "시간이 지나며 나타난 기기 사용 모습",
  "stats_exp_sub_week": "이번 주에 나타나는 패턴",
  "stats_exp_no_tasks_today": "오늘 기록된 작업이 없어요.",
- "stats_exp_limit_set": "일일 한도를 %1$d분으로 설정했어요"
+ "stats_exp_limit_set": "일일 한도를 %1$d분으로 설정했어요",
+ "stats_chipword_distracted": "산만함",
+ "stats_chipword_low_energy": "기운 없음",
+ "stats_chipword_on_track": "순조로움"
 }

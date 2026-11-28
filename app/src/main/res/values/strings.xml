@@ -1062,4 +1062,7 @@
     <string name="stats_exp_sub_week">The pattern forming this week</string>
     <string name="stats_exp_no_tasks_today">No tasks were recorded today.</string>
     <string name="stats_exp_limit_set">Daily limit set to %1$d min</string>
+    <string name="stats_chipword_distracted">distracted</string>
+    <string name="stats_chipword_low_energy">low energy</string>
+    <string name="stats_chipword_on_track">on track</string>
 </resources>

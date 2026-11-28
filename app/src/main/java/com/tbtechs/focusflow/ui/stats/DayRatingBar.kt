@@ -72,9 +72,20 @@ enum class ChipType { WORD, APP }
 
 data class SuggestedChip(
     val type: ChipType,
+    /** For WORD chips this is the stored tag (always English); show it with [suggestedChipText]. */
     val label: String,
     val packageName: String? = null,
 )
+
+/** The words the app suggests itself are stored in English; only what is shown follows the language. */
+@Composable
+private fun suggestedChipText(chip: SuggestedChip): String = when {
+    chip.type != ChipType.WORD -> chip.label
+    chip.label == "distracted" -> stringResource(R.string.stats_chipword_distracted)
+    chip.label == "low energy" -> stringResource(R.string.stats_chipword_low_energy)
+    chip.label == "on track" -> stringResource(R.string.stats_chipword_on_track)
+    else -> chip.label
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -381,7 +392,7 @@ fun DayRatingBar(
                                             .padding(horizontal = 10.dp, vertical = 5.dp),
                                     ) {
                                         Text(
-                                            chip.label,
+                                            suggestedChipText(chip),
                                             fontSize = 12.scaledSp,
                                             color = if (selected) Color.White else DarkTextSecondary,
                                         )

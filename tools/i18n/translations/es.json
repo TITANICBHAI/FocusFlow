@@ -1059,5 +1059,8 @@
  "stats_exp_sub_three_months": "Cómo se ha mantenido el uso de tu dispositivo con el tiempo",
  "stats_exp_sub_week": "El patrón que se forma esta semana",
  "stats_exp_no_tasks_today": "Hoy no se registraron tareas.",
- "stats_exp_limit_set": "Límite diario fijado en %1$d min"
+ "stats_exp_limit_set": "Límite diario fijado en %1$d min",
+ "stats_chipword_distracted": "distraído",
+ "stats_chipword_low_energy": "poca energía",
+ "stats_chipword_on_track": "al día"
 }
