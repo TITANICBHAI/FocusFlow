@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.defense
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
@@ -128,7 +130,7 @@ fun NuclearModeModal(
                 stillInstalled = repository.isAppInstalled(app.packageName),
                 kind = kind,
             )
-            val text = NuclearUninstallPolicy.message(outcome, app.appName)
+            val text = context.getString(NuclearUninstallPolicy.messageRes(outcome), app.appName)
             if (outcome == NuclearUninstallPolicy.Outcome.REMOVED ||
                 outcome == NuclearUninstallPolicy.Outcome.UPDATES_REMOVED ||
                 outcome == NuclearUninstallPolicy.Outcome.CANCELLED
@@ -216,14 +218,14 @@ fun NuclearModeModal(
                         modifier = Modifier.size(22.dp),
                     )
                     Text(
-                        text = "Nuclear Mode",
+                        text = stringResource(R.string.nuc_title),
                         fontSize = 15.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
                     )
                 }
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Outlined.Clear, contentDescription = "Close", tint = DarkTextSecondary)
+                    Icon(Icons.Outlined.Clear, contentDescription = stringResource(R.string.nuc_close), tint = DarkTextSecondary)
                 }
             }
 
@@ -248,14 +250,14 @@ fun NuclearModeModal(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Permanent action",
+                            text = stringResource(R.string.nuc_permanent_title),
                             fontSize = 15.scaledSp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFF87171),
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Uninstalling removes all local data and accounts for that app. Android will display a confirmation dialog before proceeding.",
+                            text = stringResource(R.string.nuc_permanent_body),
                             fontSize = 12.scaledSp,
                             lineHeight = 16.scaledSp,
                             color = Color(0xFFFECACA),
@@ -274,7 +276,7 @@ fun NuclearModeModal(
                         .padding(12.dp),
                 ) {
                     Text(
-                        "Device Admin is active. Android may prevent uninstalling some protected apps; if needed, temporarily revoke the admin permission.",
+                        stringResource(R.string.nuc_admin_active),
                         color = Color(0xFFFBBF24),
                         fontSize = 12.scaledSp,
                         lineHeight = 16.scaledSp,
@@ -283,7 +285,7 @@ fun NuclearModeModal(
             }
 
             Text(
-                text = "APPS FROM YOUR BLOCK LIST",
+                text = stringResource(R.string.nuc_list_header),
                 fontSize = 12.scaledSp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.scaledSp,
@@ -299,7 +301,7 @@ fun NuclearModeModal(
                 ) {
                     CircularProgressIndicator(color = Color(0xFFEF4444), modifier = Modifier.size(32.dp))
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Loading blocked apps…", color = DarkTextSecondary, fontSize = 13.scaledSp)
+                    Text(stringResource(R.string.nuc_loading), color = DarkTextSecondary, fontSize = 13.scaledSp)
                 }
             } else if (installedAppsState.error != null) {
                 Box(
@@ -313,7 +315,7 @@ fun NuclearModeModal(
                 ) {
                     Text(
                         installedAppsState.error.message
-                            ?: "FocusFlow couldn't read the installed app list.",
+                            ?: stringResource(R.string.nuc_list_error),
                         color = Color(0xFFEF4444),
                         fontSize = 13.scaledSp,
                     )
@@ -332,7 +334,7 @@ fun NuclearModeModal(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            "No blocked apps installed",
+                            stringResource(R.string.nuc_none_title),
                             fontSize = 15.scaledSp,
                             fontWeight = FontWeight.SemiBold,
                             color = DarkTextPrimary,
@@ -340,9 +342,9 @@ fun NuclearModeModal(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             if (blockedPackages.isEmpty()) {
-                                "Add apps to your block lists first, then return here."
+                                stringResource(R.string.nuc_none_empty)
                             } else {
-                                "All apps in your block lists have already been uninstalled."
+                                stringResource(R.string.nuc_none_done)
                             },
                             fontSize = 12.scaledSp,
                             color = DarkTextSecondary,
@@ -387,9 +389,9 @@ fun NuclearModeModal(
                                         text = when (kind) {
                                             NuclearUninstallPolicy.Kind.NORMAL -> app.packageName
                                             NuclearUninstallPolicy.Kind.UPDATED_SYSTEM ->
-                                                "System app: only its updates can be removed"
+                                                stringResource(R.string.nuc_kind_updated_system)
                                             NuclearUninstallPolicy.Kind.SYSTEM ->
-                                                "System app: Android won't uninstall it. You can disable it."
+                                                stringResource(R.string.nuc_kind_system)
                                         },
                                         fontSize = 11.scaledSp,
                                         color = DarkTextSecondary,
@@ -403,7 +405,7 @@ fun NuclearModeModal(
                                             runCatching {
                                                 context.startActivity(repository.appInfoIntent(app.packageName))
                                             }.onFailure {
-                                                error = "Android could not open the app's settings page."
+                                                error = context.getString(R.string.nuc_open_info_failed)
                                             }
                                         } else {
                                             pending = app
@@ -418,9 +420,9 @@ fun NuclearModeModal(
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
                                         when (kind) {
-                                            NuclearUninstallPolicy.Kind.NORMAL -> "Uninstall"
-                                            NuclearUninstallPolicy.Kind.UPDATED_SYSTEM -> "Remove updates"
-                                            NuclearUninstallPolicy.Kind.SYSTEM -> "App info"
+                                            NuclearUninstallPolicy.Kind.NORMAL -> stringResource(R.string.nuc_btn_uninstall)
+                                            NuclearUninstallPolicy.Kind.UPDATED_SYSTEM -> stringResource(R.string.nuc_btn_remove_updates)
+                                            NuclearUninstallPolicy.Kind.SYSTEM -> stringResource(R.string.nuc_btn_app_info)
                                         },
                                         fontSize = 12.scaledSp,
                                         fontWeight = FontWeight.Bold,
@@ -449,7 +451,7 @@ fun NuclearModeModal(
             ) {
                 Icon(Icons.Outlined.Info, contentDescription = null, tint = DarkTextMuted, modifier = Modifier.size(14.dp))
                 Text(
-                    "To add apps here, add them to your Standalone Block or Always-On lists.",
+                    stringResource(R.string.nuc_footer),
                     fontSize = 11.scaledSp,
                     color = DarkTextMuted,
                 )
@@ -471,9 +473,9 @@ fun NuclearModeModal(
             title = {
                 Text(
                     if (pendingKind == NuclearUninstallPolicy.Kind.UPDATED_SYSTEM) {
-                        "Remove updates of ${app.appName}?"
+                        stringResource(R.string.nuc_confirm_remove_updates_title, app.appName)
                     } else {
-                        "Uninstall ${app.appName}?"
+                        stringResource(R.string.nuc_confirm_uninstall_title, app.appName)
                     },
                     fontWeight = FontWeight.Bold,
                 )
@@ -481,9 +483,9 @@ fun NuclearModeModal(
             text = {
                 Text(
                     if (pendingKind == NuclearUninstallPolicy.Kind.UPDATED_SYSTEM) {
-                        "This is a system app, so Android can only remove its updates and go back to the original version. The app stays on the phone."
+                        stringResource(R.string.nuc_confirm_system_body)
                     } else {
-                        "Android will open its system uninstallation prompt for confirmation."
+                        stringResource(R.string.nuc_confirm_body)
                     },
                     fontSize = 13.scaledSp,
                     lineHeight = 18.scaledSp,
@@ -501,14 +503,14 @@ fun NuclearModeModal(
                             .onFailure {
                                 repository.closeGuardWindow()
                                 inFlight = null
-                                error = it.message ?: "Android could not open the uninstall dialog."
+                                error = it.message ?: context.getString(R.string.nuc_uninstall_open_failed)
                             }
                     },
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Uninstall", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.nuc_btn_uninstall), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -517,7 +519,7 @@ fun NuclearModeModal(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )

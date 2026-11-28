@@ -1,6 +1,7 @@
 package com.tbtechs.focusflow.enforcement
 
 import android.content.pm.ApplicationInfo
+import com.tbtechs.focusflow.ui.stats.phone.EnglishText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -128,11 +129,11 @@ class NuclearUninstallPolicyTest {
     @Test
     fun everyOutcomeHasAPlainMessage() {
         NuclearUninstallPolicy.Outcome.values().forEach {
-            val text = NuclearUninstallPolicy.message(it, "Instagram")
+            val text = EnglishText.text(NuclearUninstallPolicy.messageRes(it), "Instagram")
             assertTrue(it.name, text.isNotBlank())
         }
         assertTrue(
-            NuclearUninstallPolicy.message(NuclearUninstallPolicy.Outcome.REMOVED, "Instagram")
+            EnglishText.text(NuclearUninstallPolicy.messageRes(NuclearUninstallPolicy.Outcome.REMOVED), "Instagram")
                 .contains("Instagram"),
         )
     }

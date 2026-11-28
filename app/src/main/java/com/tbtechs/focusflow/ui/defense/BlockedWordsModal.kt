@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.defense
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -83,6 +85,7 @@ fun BlockedWordsModal(
 ) {
     if (!visible) return
     val dimensions = LocalFocusFlowDimensions.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     var localWords by remember(visible, words) { mutableStateOf(words) }
     var input by remember(visible) { mutableStateOf("") }
     var confirmClear by remember { mutableStateOf(false) }
@@ -98,7 +101,7 @@ fun BlockedWordsModal(
                 pinError = null
                 pinPrompt = PendingWordAction(action)
             }
-            else -> message = "Protection unavailable" to "A defense password is required, but no verifier is available."
+            else -> message = context.getString(R.string.kw_protection_unavailable) to context.getString(R.string.kw_no_verifier)
         }
     }
 
@@ -130,7 +133,7 @@ fun BlockedWordsModal(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onClose) {
-                    Text("Cancel", color = DarkTextSecondary, fontSize = 13.scaledSp)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary, fontSize = 13.scaledSp)
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -143,7 +146,7 @@ fun BlockedWordsModal(
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = "Blocked Keywords",
+                        text = stringResource(R.string.kw_title),
                         fontSize = 15.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
@@ -151,7 +154,7 @@ fun BlockedWordsModal(
                 }
                 TextButton(onClick = { onSave(localWords); onClose() }) {
                     Text(
-                        text = "Save",
+                        text = stringResource(R.string.kw_save),
                         color = BrandPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.scaledSp,
@@ -174,7 +177,7 @@ fun BlockedWordsModal(
                     ) {
                         Icon(Icons.Outlined.Lock, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(16.dp))
                         Text(
-                            "Block is active — existing keywords are locked. You can add new keywords.",
+                            stringResource(R.string.kw_locked),
                             color = Color(0xFFFBBF24),
                             fontSize = 11.scaledSp,
                         )
@@ -182,7 +185,7 @@ fun BlockedWordsModal(
                 }
             } else {
                 Text(
-                    text = "If a blocked word appears in a URL, search, or on-screen text during an active block, FocusFlow redirects away.",
+                    text = stringResource(R.string.kw_explainer),
                     fontSize = 12.scaledSp,
                     lineHeight = 16.scaledSp,
                     color = DarkTextSecondary,
@@ -199,7 +202,7 @@ fun BlockedWordsModal(
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Add word or phrase…", color = DarkTextMuted, fontSize = 14.scaledSp) },
+                    placeholder = { Text(stringResource(R.string.kw_placeholder), color = DarkTextMuted, fontSize = 14.scaledSp) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -216,7 +219,7 @@ fun BlockedWordsModal(
                         val word = input.trim().lowercase()
                         if (word.isNotEmpty()) {
                             if (word in localWords) {
-                                message = "Already added" to "\"$word\" is already in the list."
+                                message = context.getString(R.string.kw_already_added) to context.getString(R.string.kw_already_in_list, word)
                             } else {
                                 localWords = localWords + word
                                 input = ""
@@ -229,7 +232,7 @@ fun BlockedWordsModal(
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = "Add keyword", tint = Color.White, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.kw_add_cd), tint = Color.White, modifier = Modifier.size(22.dp))
                 }
             }
 
@@ -240,7 +243,7 @@ fun BlockedWordsModal(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = if (localWords.isEmpty()) "No keywords added" else "${localWords.size} keyword${if (localWords.size == 1) "" else "s"}",
+                    text = if (localWords.isEmpty()) stringResource(R.string.kw_none_added) else stringResource(if (localWords.size == 1) R.string.kw_n_one else R.string.kw_n_many, localWords.size),
                     fontSize = 13.scaledSp,
                     fontWeight = FontWeight.Medium,
                     color = DarkTextSecondary,
@@ -276,14 +279,14 @@ fun BlockedWordsModal(
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "No keywords yet",
+                        text = stringResource(R.string.kw_empty_title),
                         fontSize = 15.scaledSp,
                         fontWeight = FontWeight.SemiBold,
                         color = DarkTextPrimary,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Add trigger words or phrases above to block them.",
+                        text = stringResource(R.string.kw_empty_body),
                         fontSize = 12.scaledSp,
                         color = DarkTextMuted,
                     )
@@ -318,7 +321,7 @@ fun BlockedWordsModal(
                                 )
                                 Icon(
                                     imageVector = if (locked) Icons.Outlined.Lock else Icons.Outlined.Clear,
-                                    contentDescription = "Remove",
+                                    contentDescription = stringResource(R.string.kw_remove_cd),
                                     tint = if (locked) Color(0xFFF59E0B) else DarkTextSecondary,
                                     modifier = Modifier.size(14.dp),
                                 )
@@ -340,8 +343,8 @@ fun BlockedWordsModal(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Clear All Keywords", fontWeight = FontWeight.Bold) },
-            text = { Text("Remove all blocked keywords from this list?", fontSize = 13.scaledSp, lineHeight = 18.scaledSp) },
+            title = { Text(stringResource(R.string.kw_clear_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.kw_clear_body), fontSize = 13.scaledSp, lineHeight = 18.scaledSp) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -352,7 +355,7 @@ fun BlockedWordsModal(
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Clear All", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.kw_clear_all), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -361,7 +364,7 @@ fun BlockedWordsModal(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -374,14 +377,14 @@ fun BlockedWordsModal(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Defense Password Required", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.kw_pin_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Enter your defense password to remove keywords.", fontSize = 13.scaledSp, lineHeight = 18.scaledSp)
+                    Text(stringResource(R.string.kw_pin_body), fontSize = 13.scaledSp, lineHeight = 18.scaledSp)
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it; pinError = null },
-                        label = { Text("Defense Password") },
+                        label = { Text(stringResource(R.string.def_pin_field)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
@@ -405,14 +408,14 @@ fun BlockedWordsModal(
                             pinPrompt = null
                             pending.action()
                         } else {
-                            pinError = "Incorrect defense password."
+                            pinError = context.getString(R.string.kw_pin_incorrect)
                         }
                     },
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Confirm", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.def_confirm), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -421,7 +424,7 @@ fun BlockedWordsModal(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -443,7 +446,7 @@ fun BlockedWordsModal(
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("OK", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.def_ok), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             },
         )

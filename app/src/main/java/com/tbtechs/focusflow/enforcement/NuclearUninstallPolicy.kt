@@ -1,6 +1,8 @@
 package com.tbtechs.focusflow.enforcement
 
 import android.content.pm.ApplicationInfo
+import androidx.annotation.StringRes
+import com.tbtechs.focusflow.R
 
 /**
  * Rules for Nuclear Mode's uninstall requests.
@@ -58,14 +60,13 @@ object NuclearUninstallPolicy {
         else -> Outcome.FAILED
     }
 
-    fun message(outcome: Outcome, appName: String): String = when (outcome) {
-        Outcome.REMOVED -> "$appName was uninstalled."
-        Outcome.UPDATES_REMOVED ->
-            "$appName is a system app. Only its updates were removed; Android keeps the original version."
-        Outcome.NOT_REMOVED ->
-            "$appName is still installed. Android may be protecting it (a device admin or work policy). Check Settings - Apps."
-        Outcome.CANCELLED -> "Uninstall cancelled."
-        Outcome.FAILED ->
-            "Android could not uninstall $appName. It may be protected by a device admin or a work policy."
+    /** The message for an outcome; its one argument is the app's name. */
+    @StringRes
+    fun messageRes(outcome: Outcome): Int = when (outcome) {
+        Outcome.REMOVED -> R.string.nuc_out_removed
+        Outcome.UPDATES_REMOVED -> R.string.nuc_out_updates_removed
+        Outcome.NOT_REMOVED -> R.string.nuc_out_not_removed
+        Outcome.CANCELLED -> R.string.nuc_out_cancelled
+        Outcome.FAILED -> R.string.nuc_out_failed
     }
 }
