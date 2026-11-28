@@ -124,7 +124,7 @@ class StatsPhoneTextTest {
         assertNull(unlocksHero(fmt, behaviour(signal = false, wakesPerDay = 0.99), "week"))
         assertNull(unlocksHero(fmt, behaviour(signal = false, wakesPerDay = null), "week"))
         assertEquals(HeroText("1", "screen wake-ups a day", wakes = true), unlocksHero(fmt, behaviour(signal = false, wakesPerDay = 1.0), "week"))
-        assertEquals(HeroText("12", "screen wake-ups a day"), unlocksHero(fmt, behaviour(signal = false, wakesPerDay = 11.6), "week"))
+        assertEquals(HeroText("12", "screen wake-ups a day", wakes = true), unlocksHero(fmt, behaviour(signal = false, wakesPerDay = 11.6), "week"))
     }
 
     @Test fun signalPresentIgnoresWakesFallback() {
