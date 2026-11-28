@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tbtechs.focusflow.analytics.phone.PhoneReport
-import com.tbtechs.focusflow.analytics.phone.PhoneText
 import com.tbtechs.focusflow.analytics.phone.insights.InsightKind
 import com.tbtechs.focusflow.analytics.phone.insights.PhoneInsight
 import com.tbtechs.focusflow.analytics.phone.insights.PhoneInsightsResult
@@ -68,13 +67,13 @@ private fun NoticedCard(state: PhoneInsightsUiState) {
         val result = (state as? PhoneInsightsUiState.Loaded)?.result
         when (result) {
             null -> PhoneMutedNote(stringResource(R.string.stats_looking_at_your_habits))
-            is PhoneInsightsResult.Building -> PhoneMutedNote(buildingMessage(result.completeDays))
-            is PhoneInsightsResult.Failed -> PhoneMutedNote(INSIGHTS_FAILED)
+            is PhoneInsightsResult.Building -> PhoneMutedNote(buildingMessage(rememberPhoneFmt(), result.completeDays))
+            is PhoneInsightsResult.Failed -> PhoneMutedNote(stringResource(R.string.ph_insights_failed))
             PhoneInsightsResult.PermissionNeeded -> PhoneMutedNote(stringResource(R.string.stats_allow_usage_access_to_see))
             is PhoneInsightsResult.Ready -> {
                 val items = result.insights.filter { it.kind != InsightKind.DATA_NOTE }
                 if (items.isEmpty()) {
-                    PhoneMutedNote(INSIGHTS_EMPTY)
+                    PhoneMutedNote(stringResource(R.string.ph_insights_empty))
                 } else {
                     val shown = if (showAll) items else items.take(INSIGHTS_PREVIEW)
                     shown.forEach { insight ->
@@ -119,7 +118,8 @@ private fun InsightLine(insight: PhoneInsight, expanded: Boolean, onToggle: () -
 private fun PhoneUseCard(report: PhoneReport, window: String) {
     val b = report.behaviour
     val single = isSingleDay(window)
-    val unlockHero = unlocksHero(b, window)
+    val f = rememberPhoneFmt()
+    val unlockHero = unlocksHero(f, b, window)
     ExtraCard(stringResource(R.string.stats_phone_use)) {
         if (b.daysWithData <= 0 && b.unlocks <= 0 && b.wakes <= 0) {
             PhoneMutedNote(stringResource(R.string.stats_no_phone_activity_yet))
@@ -130,10 +130,10 @@ private fun PhoneUseCard(report: PhoneReport, window: String) {
                 PhoneHabitTile(unlockHero.value, stringResource(if (b.unlockSignalAvailable) R.string.stats_unlocks else R.string.stats_wakeups), StatsBlue, Modifier.weight(1f))
             }
             b.quickCheckSharePercent?.let {
-                PhoneHabitTile(PhoneText.percent(it), stringResource(R.string.stats_quick_checks), SunAmber, Modifier.weight(1f))
+                PhoneHabitTile(phonePercent(it), stringResource(R.string.stats_quick_checks), SunAmber, Modifier.weight(1f))
             }
             if (b.longestSessionMs > 0L) {
-                PhoneHabitTile(PhoneText.duration(b.longestSessionMs), stringResource(R.string.stats_longest_session), StatsGreen, Modifier.weight(1f))
+                PhoneHabitTile(phoneDuration(b.longestSessionMs), stringResource(R.string.stats_longest_session), StatsGreen, Modifier.weight(1f))
             }
         }
         val byHour = if (b.unlockSignalAvailable) b.unlocksByHour else b.wakesByHour
@@ -143,30 +143,31 @@ private fun PhoneUseCard(report: PhoneReport, window: String) {
             highlightIndex = busiestHour(byHour),
             height = 64.dp,
         )
-        val firstApps = topFirstAppRows(report)
+        val firstApps = topFirstAppRows(rememberPhoneFmt(), report)
         if (firstApps.isNotEmpty()) {
             PhoneSectionTitle(stringResource(R.string.stats_first_app_you_open), Modifier.padding(top = 4.dp))
             firstApps.forEach { ShareRow(it.title, it.subtitle, it.fraction, it.trailing) }
         }
         if (!single && b.avgGapBetweenUnlocksMs != null) {
-            PhoneMutedNote(stringResource(R.string.stats_about_between_unlocks, PhoneText.duration(b.avgGapBetweenUnlocksMs)))
+            PhoneMutedNote(stringResource(R.string.stats_about_between_unlocks, phoneDuration(b.avgGapBetweenUnlocksMs)))
         }
     }
 }
 
-private fun topFirstAppRows(report: PhoneReport): List<TopAppRow> =
+private fun topFirstAppRows(f: PhoneFmt, report: PhoneReport): List<TopAppRow> =
     report.behaviour.firstApps.take(3).map { row ->
         TopAppRow(
             title = row.appName,
             subtitle = null,
             fraction = (row.shareOfUnlocksPercent / 100.0).toFloat().coerceIn(0f, 1f),
-            trailing = PhoneText.percent(Math.round(row.shareOfUnlocksPercent).toInt()),
+            trailing = f.percent(Math.round(row.shareOfUnlocksPercent).toInt()),
         )
     }
 
 @Composable
 private fun TimeOfDayCard(report: PhoneReport, window: String) {
-    val rows = partOfDayRows(report.screenTime.screenOnByHourAvgMs, window)
+    val f = rememberPhoneFmt()
+    val rows = partOfDayRows(f, report.screenTime.screenOnByHourAvgMs, window)
     val days = report.screenTime.days
     val weekday = showWeekdayChart(days)
     if (rows.isEmpty() && !weekday) return
@@ -175,29 +176,30 @@ private fun TimeOfDayCard(report: PhoneReport, window: String) {
         if (weekday) {
             val avgs = weekdayAverages(days)
             PhoneSectionTitle(stringResource(R.string.stats_by_weekday), Modifier.padding(top = 4.dp))
-            DayBars(points = weekdayBarPoints(avgs), contentDescription = stringResource(R.string.stats_average_screen_time_for_each), height = 72.dp)
-            weekdayCaption(avgs)?.let { PhoneMutedNote(it) }
+            DayBars(points = weekdayBarPoints(f, avgs), contentDescription = stringResource(R.string.stats_average_screen_time_for_each), height = 72.dp)
+            weekdayCaption(f, avgs)?.let { PhoneMutedNote(it) }
         }
     }
 }
 
 @Composable
 private fun DistractionCard(report: PhoneReport, window: String, onBlockApp: (String?) -> Unit) {
+    val f = rememberPhoneFmt()
     val d = report.distraction
     if (d.distractionMs <= 0L && d.apps.isEmpty()) return
     ExtraCard(stringResource(R.string.stats_distraction)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PhoneHabitTile(PhoneText.duration(d.distractionMs), stringResource(R.string.stats_in_distracting_apps), StatsRed, Modifier.weight(1f))
-            d.sharePercent?.let { PhoneHabitTile(PhoneText.percent(it), stringResource(R.string.stats_of_your_app_time), SunAmber, Modifier.weight(1f)) }
-            d.peakHour?.let { PhoneHabitTile(PhoneText.hour(it), stringResource(R.string.stats_peak_hour), StatsBlue, Modifier.weight(1f)) }
+            PhoneHabitTile(phoneDuration(d.distractionMs), stringResource(R.string.stats_in_distracting_apps), StatsRed, Modifier.weight(1f))
+            d.sharePercent?.let { PhoneHabitTile(phonePercent(it), stringResource(R.string.stats_of_your_app_time), SunAmber, Modifier.weight(1f)) }
+            d.peakHour?.let { PhoneHabitTile(phoneHour(it), stringResource(R.string.stats_peak_hour), StatsBlue, Modifier.weight(1f)) }
         }
-        distractionChangeText(d)?.let { PhoneMutedNote(it) }
+        distractionChangeText(f, d)?.let { PhoneMutedNote(it) }
         d.apps.take(3).forEach { app ->
             ShareRow(
                 title = app.appName,
-                subtitle = PhoneText.duration(app.totalMs),
+                subtitle = phoneDuration(app.totalMs),
                 fraction = (app.sharePercent / 100.0).toFloat().coerceIn(0f, 1f),
-                trailing = PhoneText.percent(Math.round(app.sharePercent).toInt()),
+                trailing = phonePercent(Math.round(app.sharePercent).toInt()),
             )
         }
         HourBars(
@@ -210,7 +212,7 @@ private fun DistractionCard(report: PhoneReport, window: String, onBlockApp: (St
             PhoneSectionTitle(stringResource(R.string.stats_opened_on_reflex), Modifier.padding(top = 4.dp))
             d.reflexApps.take(3).forEach { app ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    PhoneListRow(app.appName, reflexSubtitle(app), Modifier.weight(1f))
+                    PhoneListRow(app.appName, reflexSubtitle(f, app), Modifier.weight(1f))
                     TextButton(onClick = { onBlockApp(app.packageName) }) { Text(stringResource(R.string.stats_block)) }
                 }
             }
@@ -220,11 +222,12 @@ private fun DistractionCard(report: PhoneReport, window: String, onBlockApp: (St
 
 @Composable
 private fun FocusCard(report: PhoneReport) {
+    val fmt = rememberPhoneFmt()
     val f = report.focus
     ExtraCard(stringResource(R.string.stats_focus)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PhoneHabitTile(PhoneText.duration(f.focusMs), stringResource(R.string.stats_focus_time), StatsGreen, Modifier.weight(1f))
-            heldRatePercent(f)?.let { PhoneHabitTile(PhoneText.percent(it), stringResource(R.string.stats_sessions_held), StatsBlue, Modifier.weight(1f)) }
+            PhoneHabitTile(phoneDuration(f.focusMs), stringResource(R.string.stats_focus_time), StatsGreen, Modifier.weight(1f))
+            heldRatePercent(f)?.let { PhoneHabitTile(phonePercent(it), stringResource(R.string.stats_sessions_held), StatsBlue, Modifier.weight(1f)) }
             PhoneHabitTile(f.blockedAttempts.toString(), stringResource(R.string.stats_blocked_attempts), SunAmber, Modifier.weight(1f))
         }
         if (f.blockedByHour.any { it > 0 }) {
@@ -235,6 +238,6 @@ private fun FocusCard(report: PhoneReport) {
                 height = 56.dp,
             )
         }
-        blockedAppRows(f).take(3).forEach { ShareRow(it.title, it.subtitle, it.fraction, it.trailing) }
+        blockedAppRows(fmt, f).take(3).forEach { ShareRow(it.title, it.subtitle, it.fraction, it.trailing) }
     }
 }

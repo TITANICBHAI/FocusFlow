@@ -109,7 +109,7 @@ internal fun NudgeCard(modifier: Modifier = Modifier, promoOnly: Boolean = false
                     else -> items.forEach { nudge ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                PhoneText.clock(nudge.minuteOfDay),
+                                phoneClock(nudge.minuteOfDay),
                                 modifier = Modifier.width(78.dp),
                                 fontSize = 13.scaledSp,
                                 fontWeight = FontWeight.Bold,

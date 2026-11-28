@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.ui.stats.phone
 
+import com.tbtechs.focusflow.R
 import com.tbtechs.focusflow.analytics.phone.AppUsageRow
 import com.tbtechs.focusflow.analytics.phone.AppsSection
 import com.tbtechs.focusflow.analytics.phone.DayCoverage
@@ -41,35 +42,41 @@ internal fun sortApps(rows: List<AppUsageRow>, sort: AppSort): List<AppUsageRow>
     return rows.sortedWith(primary.then(NAME_ORDER))
 }
 
-internal fun appRowSummary(row: AppUsageRow): String =
-    PhoneText.duration(row.totalMs) + " · " + PhoneText.percent(row.sharePercent.roundToInt()) + " · " +
-        PhoneText.count(row.opens, "open") + " · avg " + PhoneText.duration(row.avgSessionMs)
+internal fun appRowSummary(f: PhoneFmt, row: AppUsageRow): String = f.text(
+    R.string.ph_app_summary,
+    f.duration(row.totalMs),
+    f.percent(row.sharePercent.roundToInt()),
+    f.count(row.opens, R.string.ph_n_opens_one, R.string.ph_n_opens_many),
+    f.duration(row.avgSessionMs),
+)
 
-internal fun trendText(row: AppUsageRow): String? {
+internal fun trendText(f: PhoneFmt, row: AppUsageRow): String? {
     val change = row.changePercent ?: return null
     return when {
-        change > 0 -> "▲ ${PhoneText.percent(change)} vs previous period"
-        change < 0 -> "▼ ${PhoneText.percent(abs(change))} vs previous period"
-        else -> "● no change vs previous period"
+        change > 0 -> f.text(R.string.ph_trend_up, f.percent(change))
+        change < 0 -> f.text(R.string.ph_trend_down, f.percent(abs(change)))
+        else -> f.text(R.string.ph_trend_flat)
     }
 }
 
-internal fun periodBarLabels(): List<String> = PhonePeriod.entries.map { it.label }
+internal fun periodBarLabels(f: PhoneFmt): List<String> = PhonePeriod.entries.map { periodName(f, it) }
 
 /** Minutes of use in each time-of-day period, rounded to the nearest minute, for the "Time of day" bars. */
 internal fun periodMinutes(row: AppUsageRow): List<Int> = row.periodMs.map { ((it.coerceAtLeast(0L) + 30_000L) / 60_000L).toInt() }
 
-internal fun appsCoverageNote(section: AppsSection): String =
-    "Based on ${PhoneText.count(section.appDataDays, "day")} of app data."
+internal fun appsCoverageNote(f: PhoneFmt, section: AppsSection): String =
+    f.text(R.string.ph_apps_coverage, f.days(section.appDataDays))
 
 /** "Active 4 of 5 days" and, when known, "First app after 12 unlocks". */
-internal fun appDetailLines(row: AppUsageRow, appDataDays: Int): List<String> = buildList {
-    add("Active ${row.activeDays} of $appDataDays days")
-    if (row.firstAfterUnlock > 0) add("First app after ${PhoneText.count(row.firstAfterUnlock, "unlock")}")
+internal fun appDetailLines(f: PhoneFmt, row: AppUsageRow, appDataDays: Int): List<String> = buildList {
+    add(f.text(R.string.ph_active_days, row.activeDays, appDataDays))
+    if (row.firstAfterUnlock > 0) {
+        add(f.text(R.string.ph_first_after_unlock, f.count(row.firstAfterUnlock, R.string.ph_n_unlocks_one, R.string.ph_n_unlocks_many)))
+    }
 }
 
 /** The app's last [APP_DAILY_MAX_DAYS] days as bars; [dailyMs] is aligned with [days] (oldest first). */
-internal fun appDailyPoints(row: AppUsageRow, days: List<DayPoint>): List<DayBarPoint> {
+internal fun appDailyPoints(f: PhoneFmt, row: AppUsageRow, days: List<DayPoint>): List<DayBarPoint> {
     val n = minOf(row.dailyMs.size, days.size)
     if (n == 0) return emptyList()
     val take = minOf(n, APP_DAILY_MAX_DAYS)
@@ -78,7 +85,7 @@ internal fun appDailyPoints(row: AppUsageRow, days: List<DayPoint>): List<DayBar
     return (0 until take).map { i ->
         val day = days[firstDay + i]
         DayBarPoint(
-            label = dayBarLabel(day.date, take, i),
+            label = dayBarLabel(day.date, take, i, f.locale),
             value = row.dailyMs[firstValue + i].toFloat(),
             dimmed = day.coverage == DayCoverage.MISSING || day.coverage == DayCoverage.PARTIAL,
             highlighted = false,

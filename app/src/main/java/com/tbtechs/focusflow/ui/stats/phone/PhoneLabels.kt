@@ -56,6 +56,12 @@ internal fun phonePeriodLabel(period: PhonePeriod): String = stringResource(
 @Composable
 internal fun phonePeriodLabels(): List<String> = PhonePeriod.entries.map { phonePeriodLabel(it) }
 
+/** Labels for the five session-length buckets (see PhoneBuckets.BOUNDS_MS), oldest bound first. */
+@Composable
+internal fun phoneBucketLabels(): List<String> = listOf(
+    R.string.ph_bucket_1, R.string.ph_bucket_2, R.string.ph_bucket_3, R.string.ph_bucket_4, R.string.ph_bucket_5,
+).map { stringResource(it) }
+
 @Composable
 internal fun usageCategoryLabel(category: UsageCategory): String = stringResource(
     when (category) {

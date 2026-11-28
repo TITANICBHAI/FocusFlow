@@ -10,6 +10,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneInsightsModelsTest {
+    private val fmt = englishFmt()
+
     private fun ins(id: String, group: InsightGroup, direction: TrendDirection? = null, title: String = "T $id", evidence: List<String> = emptyList()) =
         PhoneInsight(id, InsightKind.RECORD, group, title, "m", evidence, direction, InsightConfidence.MEDIUM, 0)
 
@@ -55,8 +57,8 @@ class PhoneInsightsModelsTest {
     }
 
     @Test fun buildingMessageText() {
-        assertEquals("Insights start once FocusFlow has 3 full days of phone data. Days recorded so far: 0.", buildingMessage(0))
-        assertEquals("Insights start once FocusFlow has 3 full days of phone data. Days recorded so far: 2.", buildingMessage(2))
+        assertEquals("Insights start once FocusFlow has 3 full days of phone data. Days recorded so far: 0.", buildingMessage(fmt, 0))
+        assertEquals("Insights start once FocusFlow has 3 full days of phone data. Days recorded so far: 2.", buildingMessage(fmt, 2))
     }
 
     @Test fun cardTitleHasGlyphOnlyWhenThereIsADirection() {
@@ -64,10 +66,4 @@ class PhoneInsightsModelsTest {
         assertEquals("T a", insightCardTitle(ins("a", InsightGroup.CHANGE, null, "T a")))
     }
 
-    @Test fun fixedCopy() {
-        assertEquals("Patterns, changes and records from your own phone data.", INSIGHTS_SUBTITLE)
-        assertEquals("Nothing unusual to report right now. Check back after a few more days.", INSIGHTS_EMPTY)
-        assertEquals("Couldn't analyse your phone habits right now.", INSIGHTS_FAILED)
-        assertEquals("Calculated on this phone only. These are observations about your habits, not advice or a diagnosis.", INSIGHTS_FOOTER)
-    }
 }

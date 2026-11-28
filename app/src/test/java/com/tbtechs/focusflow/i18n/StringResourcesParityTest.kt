@@ -20,7 +20,7 @@ class StringResourcesParityTest {
         val nodes = doc.getElementsByTagName("string")
         return (0 until nodes.length).associate { i ->
             val el = nodes.item(i) as org.w3c.dom.Element
-            el.getAttribute("name") to (el.textContent to (el.getAttribute("translatable") != "false"))
+            el.getAttribute("name") to (el.textContent.replace("\\'", "'") to (el.getAttribute("translatable") != "false"))
         }
     }
 
@@ -77,6 +77,21 @@ class StringResourcesParityTest {
             assertTrue("values$lang has no date patterns", patterns.isNotEmpty())
             patterns.forEach { (key, value) ->
                 val text = java.time.format.DateTimeFormatter.ofPattern(value.first, java.util.Locale.forLanguageTag(lang.ifEmpty { "en" })).format(date)
+                assertTrue("values-$lang/$key produced blank text", text.isNotBlank())
+            }
+        }
+    }
+
+    @Test
+    fun clockPatternsAreValidInEveryLanguage() {
+        // Keys named *clock_pattern* are java.time patterns for a time of day (hour, hour:minute).
+        val time = java.time.LocalTime.of(21, 5)
+        (listOf("") + languages).forEach { lang ->
+            val dir = File(res, if (lang.isEmpty()) "values" else "values-$lang")
+            val patterns = read(dir).filterKeys { "clock_pattern" in it }
+            assertTrue("values$lang has no clock patterns", patterns.isNotEmpty())
+            patterns.forEach { (key, value) ->
+                val text = java.time.format.DateTimeFormatter.ofPattern(value.first, java.util.Locale.forLanguageTag(lang.ifEmpty { "en" })).format(time)
                 assertTrue("values-$lang/$key produced blank text", text.isNotBlank())
             }
         }

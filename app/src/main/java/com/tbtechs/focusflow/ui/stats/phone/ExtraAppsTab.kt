@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import com.tbtechs.focusflow.analytics.phone.AppUsageRow
 import com.tbtechs.focusflow.analytics.phone.PhoneBuckets
 import com.tbtechs.focusflow.analytics.phone.PhoneReport
-import com.tbtechs.focusflow.analytics.phone.PhoneText
 import com.tbtechs.focusflow.ui.stats.StatsCard
 import com.tbtechs.focusflow.ui.theme.DarkTextMuted
 
@@ -73,9 +72,9 @@ internal fun ExtraAppsTab(report: PhoneReport, onBlockApp: (String?) -> Unit, mo
                         section.categories.forEach { c ->
                             ShareRow(
                                 title = usageCategoryLabel(c.category),
-                                subtitle = PhoneText.duration(c.totalMs),
+                                subtitle = phoneDuration(c.totalMs),
                                 fraction = (c.sharePercent / 100.0).toFloat().coerceIn(0f, 1f),
-                                trailing = PhoneText.percent(Math.round(c.sharePercent).toInt()),
+                                trailing = phonePercent(Math.round(c.sharePercent).toInt()),
                             )
                         }
                     }
@@ -91,7 +90,7 @@ internal fun ExtraAppsTab(report: PhoneReport, onBlockApp: (String?) -> Unit, mo
                                 title = phonePeriodLabel(p.period),
                                 subtitle = p.topApps.firstOrNull()?.appName,
                                 fraction = (p.sharePercent / 100.0).toFloat().coerceIn(0f, 1f),
-                                trailing = PhoneText.percent(Math.round(p.sharePercent).toInt()),
+                                trailing = phonePercent(Math.round(p.sharePercent).toInt()),
                             )
                         }
                     }
@@ -103,6 +102,7 @@ internal fun ExtraAppsTab(report: PhoneReport, onBlockApp: (String?) -> Unit, mo
 
 @Composable
 private fun AppCard(app: AppUsageRow, isExpanded: Boolean, report: PhoneReport, onBlockApp: (String?) -> Unit, onToggle: () -> Unit) {
+    val f = rememberPhoneFmt()
     val expandedStateText = stringResource(if (isExpanded) R.string.settings_expanded else R.string.settings_collapsed)
     StatsCard {
         Column(
@@ -114,14 +114,14 @@ private fun AppCard(app: AppUsageRow, isExpanded: Boolean, report: PhoneReport, 
         ) {
             Text(app.appName, fontSize = 16.scaledSp, fontWeight = FontWeight.SemiBold)
             Text(usageCategoryLabel(app.category), fontSize = 12.scaledSp, color = DarkTextMuted)
-            Text(appRowSummary(app), fontSize = 13.scaledSp)
-            trendText(app)?.let { Text(it, fontSize = 12.scaledSp, color = DarkTextMuted) }
+            Text(appRowSummary(f, app), fontSize = 13.scaledSp)
+            trendText(f, app)?.let { Text(it, fontSize = 12.scaledSp, color = DarkTextMuted) }
 
             if (isExpanded) {
                 PhoneSectionTitle(stringResource(R.string.stats_session_length), Modifier.padding(top = 8.dp))
                 BucketBars(
                     counts = app.sessionBucketCounts,
-                    labels = PhoneBuckets.LABELS,
+                    labels = phoneBucketLabels(),
                     contentDescription = stringResource(R.string.stats_number_of_sessions_of_by, app.appName),
                 )
                 PhoneSectionTitle(stringResource(R.string.stats_time_of_day_minutes), Modifier.padding(top = 8.dp))
@@ -130,7 +130,7 @@ private fun AppCard(app: AppUsageRow, isExpanded: Boolean, report: PhoneReport, 
                     labels = phonePeriodLabels(),
                     contentDescription = stringResource(R.string.stats_minutes_of_by_time_of, app.appName),
                 )
-                val daily = appDailyPoints(app, report.screenTime.days)
+                val daily = appDailyPoints(f, app, report.screenTime.days)
                 if (daily.isNotEmpty()) {
                     PhoneSectionTitle(stringResource(R.string.stats_last_days), Modifier.padding(top = 8.dp))
                     DayBars(points = daily, contentDescription = stringResource(R.string.stats_daily_time_in_over_the, app.appName, daily.size))

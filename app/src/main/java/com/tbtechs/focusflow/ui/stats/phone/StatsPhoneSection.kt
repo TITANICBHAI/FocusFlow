@@ -2,7 +2,6 @@ package com.tbtechs.focusflow.ui.stats.phone
 
 import androidx.compose.ui.res.stringResource
 import com.tbtechs.focusflow.R
-import com.tbtechs.focusflow.ui.stats.statsHourLabel
 import android.app.Activity
 import com.tbtechs.focusflow.ui.theme.scaledSp
 import android.content.ActivityNotFoundException
@@ -59,8 +58,9 @@ internal fun PhoneStatsSection(
 private fun PhoneHabitsCard(report: PhoneReport, window: String, onOpenHabits: () -> Unit) {
     val screen = report.screenTime
     val single = isSingleDay(window)
-    val hero = screenTimeHero(screen, window)
-    val unlocks = unlocksHero(report.behaviour, window)
+    val f = rememberPhoneFmt()
+    val hero = screenTimeHero(f, screen, window)
+    val unlocks = unlocksHero(f, report.behaviour, window)
     val context = LocalContext.current
     val habitsDescription = stringResource(R.string.stats_phone_habits_screen_time, hero.value)
 
@@ -72,7 +72,7 @@ private fun PhoneHabitsCard(report: PhoneReport, window: String, onOpenHabits: (
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.stats_phone_habits), modifier = Modifier.weight(1f), fontSize = 16.scaledSp, fontWeight = FontWeight.ExtraBold)
                 val shareTitle = stringResource(R.string.stats_share_summary_title)
-                TextButton(onClick = { shareText(context, shareSummaryText(report, window), shareTitle) }) { Text(stringResource(R.string.stats_share)) }
+                TextButton(onClick = { shareText(context, shareSummaryText(f, report, window), shareTitle) }) { Text(stringResource(R.string.stats_share)) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PhoneHabitTile(hero.value, stringResource(if (single) R.string.stats_tile_screen_on else R.string.stats_tile_screen_on_day), StatsBlue, Modifier.weight(1f))
@@ -80,7 +80,7 @@ private fun PhoneHabitsCard(report: PhoneReport, window: String, onOpenHabits: (
                     PhoneHabitTile(unlocks.value, shortUnlockLabel(unlocks, single), StatsGreen, Modifier.weight(1f))
                 }
                 screen.peakHour?.let {
-                    PhoneHabitTile(statsHourLabel(it).orEmpty(), stringResource(R.string.stats_tile_busiest_hour), SunAmber, Modifier.weight(1f))
+                    PhoneHabitTile(f.hour(it), stringResource(R.string.stats_tile_busiest_hour), SunAmber, Modifier.weight(1f))
                 }
             }
             if (single) {
@@ -93,7 +93,7 @@ private fun PhoneHabitsCard(report: PhoneReport, window: String, onOpenHabits: (
             } else if (screen.days.size >= 2) {
                 val shown = screen.days.takeLast(30)
                 DayBars(
-                    points = toDayBarPoints(shown, screen.highest?.date),
+                    points = toDayBarPoints(shown, screen.highest?.date, f.locale),
                     contentDescription = stringResource(R.string.stats_bar_chart_of_screen_time, shown.size),
                     height = 56.dp,
                 )
@@ -103,11 +103,14 @@ private fun PhoneHabitsCard(report: PhoneReport, window: String, onOpenHabits: (
     }
 }
 
-/** "unlocks" / "unlocks a day" / "wake-ups" → a label short enough for a third of the card. */
-private fun shortUnlockLabel(hero: HeroText, single: Boolean): String = when {
-    hero.caption.contains("wake") -> if (single) "Wake-ups" else "Wake-ups a day"
-    else -> if (single) "Unlocks" else "Unlocks a day"
-}
+/** Unlocks or wake-ups, per day or in total → a label short enough for a third of the card. */
+@Composable
+private fun shortUnlockLabel(hero: HeroText, single: Boolean): String = stringResource(
+    when {
+        hero.wakes -> if (single) R.string.stats_tile_wakeups else R.string.stats_tile_wakeups_day
+        else -> if (single) R.string.stats_tile_unlocks else R.string.stats_tile_unlocks_day
+    },
+)
 
 /** Opens the system share sheet with a plain-text summary. Nothing is sent until the person picks an app. */
 private fun shareText(context: Context, text: String, title: String) {
