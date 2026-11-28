@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.ui.stats
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import com.tbtechs.focusflow.R
 import androidx.compose.foundation.layout.Arrangement
@@ -35,9 +36,9 @@ import kotlinx.coroutines.launch
 
 internal data class ReadinessItem(
     val id: PermissionId,
-    val title: String,
-    val why: String,
-    val actionLabel: String,
+    @StringRes val title: Int,
+    @StringRes val why: Int,
+    @StringRes val actionLabel: Int,
 )
 
 /**
@@ -51,9 +52,9 @@ internal fun readinessItems(missing: Set<PermissionId>, nudgesOn: Boolean): List
             add(
                 ReadinessItem(
                     PermissionId.USAGE,
-                    "Usage Access is off",
-                    "Without it FocusFlow cannot see which apps you use, so there is nothing to analyse.",
-                    "Open Usage Access",
+                    R.string.stats_ready_usage_title,
+                    R.string.stats_ready_usage_why,
+                    R.string.stats_ready_usage_action,
                 ),
             )
         }
@@ -61,9 +62,9 @@ internal fun readinessItems(missing: Set<PermissionId>, nudgesOn: Boolean): List
             add(
                 ReadinessItem(
                     PermissionId.ACCESSIBILITY,
-                    "Accessibility is off",
-                    "Blocking runs on it. \"Block now\" and every block will not work until it is on.",
-                    "Open Accessibility",
+                    R.string.stats_ready_a11y_title,
+                    R.string.stats_ready_a11y_why,
+                    R.string.stats_ready_a11y_action,
                 ),
             )
         }
@@ -71,9 +72,9 @@ internal fun readinessItems(missing: Set<PermissionId>, nudgesOn: Boolean): List
             add(
                 ReadinessItem(
                     PermissionId.OVERLAY,
-                    "Appear on top is off",
-                    "The block screen needs it to cover the app you are trying to open.",
-                    "Allow",
+                    R.string.stats_ready_overlay_title,
+                    R.string.stats_ready_overlay_why,
+                    R.string.stats_ready_overlay_action,
                 ),
             )
         }
@@ -81,9 +82,9 @@ internal fun readinessItems(missing: Set<PermissionId>, nudgesOn: Boolean): List
             add(
                 ReadinessItem(
                     PermissionId.NOTIFICATIONS,
-                    "Notifications are off",
-                    "Heads-ups are switched on but cannot reach you.",
-                    "Open Notification Settings",
+                    R.string.stats_ready_notif_title,
+                    R.string.stats_ready_notif_why,
+                    R.string.stats_ready_notif_action,
                 ),
             )
         }
@@ -130,13 +131,13 @@ internal fun StatsReadinessSection() {
             Text(stringResource(R.string.stats_turn_these_on), style = MaterialTheme.typography.labelLarge)
             items.forEach { item ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(item.title, fontSize = 14.scaledSp, fontWeight = FontWeight.Bold)
-                    Text(item.why, fontSize = 12.scaledSp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(item.title), fontSize = 14.scaledSp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(item.why), fontSize = 12.scaledSp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(
                         onClick = { scope.launch { openPermissionSettings(context, item.id) } },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(item.actionLabel, fontSize = 13.scaledSp)
+                        Text(stringResource(item.actionLabel), fontSize = 13.scaledSp)
                     }
                 }
             }

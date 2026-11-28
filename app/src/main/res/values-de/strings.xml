@@ -1041,4 +1041,24 @@
     <string name="stats_tile_unlocks_day">Entsperrungen pro Tag</string>
     <string name="stats_tile_wakeups">Aktivierungen</string>
     <string name="stats_tile_wakeups_day">Aktivierungen pro Tag</string>
+    <string name="stats_ready_usage_title">Nutzungszugriff ist aus</string>
+    <string name="stats_ready_usage_why">Ohne ihn kann FocusFlow nicht sehen, welche Apps du nutzt, daher gibt es nichts zu analysieren.</string>
+    <string name="stats_ready_usage_action">Nutzungszugriff öffnen</string>
+    <string name="stats_ready_a11y_title">Bedienungshilfen sind aus</string>
+    <string name="stats_ready_a11y_why">Das Blockieren läuft darüber. „Jetzt blockieren“ und alle Sperren funktionieren erst, wenn es aktiviert ist.</string>
+    <string name="stats_ready_a11y_action">Bedienungshilfen öffnen</string>
+    <string name="stats_ready_overlay_title">Über anderen Apps anzeigen ist aus</string>
+    <string name="stats_ready_overlay_why">Der Sperrbildschirm braucht sie, um die App zu überdecken, die du öffnen willst.</string>
+    <string name="stats_ready_overlay_action">Erlauben</string>
+    <string name="stats_ready_notif_title">Benachrichtigungen sind aus</string>
+    <string name="stats_ready_notif_why">Hinweise sind aktiviert, können dich aber nicht erreichen.</string>
+    <string name="stats_ready_notif_action">Benachrichtigungseinstellungen öffnen</string>
+    <string name="stats_window_three_months">3 Monate</string>
+    <string name="stats_exp_sub_yesterday">Der Tag, der gerade zu Ende ging</string>
+    <string name="stats_exp_sub_today">Dein Fokus bisher heute</string>
+    <string name="stats_exp_sub_all_time">Die Bilanz, die du aufbaust</string>
+    <string name="stats_exp_sub_three_months">Wie sich deine Gerätenutzung über die Zeit entwickelt hat</string>
+    <string name="stats_exp_sub_week">Das Muster, das sich diese Woche zeigt</string>
+    <string name="stats_exp_no_tasks_today">Heute wurden keine Aufgaben erfasst.</string>
+    <string name="stats_exp_limit_set">Tageslimit auf %1$d Min. gesetzt</string>
 </resources>

@@ -57,7 +57,7 @@ fun StatsInsightsExperience(
     onOpenQuickBlock: (String?) -> Unit = {},
     dayRatingFocusRequestNonce: Int = 0,
     onDayRatingFocusHandled: (Int) -> Unit = {},
-    screenTitle: String = "Stats",
+    screenTitle: String = stringResource(R.string.tab_stats),
     onOpenArchived: (() -> Unit)? = null,
     embedded: Boolean = false,
 ) {
@@ -205,7 +205,7 @@ fun StatsInsightsExperience(
                                         TaskResultList(
                                             loaded,
                                             title = stringResource(R.string.stats_today_s_tasks),
-                                            emptyMessage = "No tasks were recorded today.",
+                                            emptyMessage = stringResource(R.string.stats_exp_no_tasks_today),
                                         )
                                     }
                                     ANALYTICS_ALL_TIME -> {
@@ -251,7 +251,7 @@ fun StatsInsightsExperience(
                                     statsViewModel.setDailyLimit(packageName, minutes)
                                     android.widget.Toast.makeText(
                                         appContext,
-                                        "Daily limit set to $minutes min",
+                                        appContext.getString(R.string.stats_exp_limit_set, minutes),
                                         android.widget.Toast.LENGTH_SHORT,
                                     ).show()
                                 },
@@ -271,11 +271,11 @@ private fun AnalyticsWindowTabs(
     onSelect: (AnalyticsWindow) -> Unit,
 ) {
     val windows = listOfNotNull(
-        ANALYTICS_TODAY to "Today",
-        ANALYTICS_YESTERDAY to "Yesterday",
-        ANALYTICS_WEEK to "Week",
-        (ANALYTICS_THREE_MONTHS to "3 Months").takeIf { includeThreeMonths },
-        ANALYTICS_ALL_TIME to "All Time",
+        ANALYTICS_TODAY to stringResource(R.string.stats_window_today),
+        ANALYTICS_YESTERDAY to stringResource(R.string.stats_window_yesterday),
+        ANALYTICS_WEEK to stringResource(R.string.stats_window_week),
+        (ANALYTICS_THREE_MONTHS to stringResource(R.string.stats_window_three_months)).takeIf { includeThreeMonths },
+        ANALYTICS_ALL_TIME to stringResource(R.string.stats_window_all_time),
     )
     StatsFlatTabs(
         labels = windows.map { it.second },
@@ -297,13 +297,16 @@ private fun ErrorStats(onRetry: () -> Unit) = Column(modifier = androidx.compose
     androidx.compose.material3.Button(onClick = onRetry) { Text(stringResource(R.string.stats_try_again)) }
 }
 
-private fun windowSubtitle(window: AnalyticsWindow): String = when (window) {
-    ANALYTICS_YESTERDAY -> "The day that just ended"
-    ANALYTICS_TODAY -> "Your focus so far today"
-    ANALYTICS_ALL_TIME -> "The record you are building"
-    ANALYTICS_THREE_MONTHS -> "What your device use has held over time"
-    else -> "The pattern forming this week"
-}
+@Composable
+private fun windowSubtitle(window: AnalyticsWindow): String = stringResource(
+    when (window) {
+        ANALYTICS_YESTERDAY -> R.string.stats_exp_sub_yesterday
+        ANALYTICS_TODAY -> R.string.stats_exp_sub_today
+        ANALYTICS_ALL_TIME -> R.string.stats_exp_sub_all_time
+        ANALYTICS_THREE_MONTHS -> R.string.stats_exp_sub_three_months
+        else -> R.string.stats_exp_sub_week
+    },
+)
 
 
 /**

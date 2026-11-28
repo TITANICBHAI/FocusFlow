@@ -1041,4 +1041,24 @@
     <string name="stats_tile_unlocks_day">Déverrouillages par jour</string>
     <string name="stats_tile_wakeups">Réveils</string>
     <string name="stats_tile_wakeups_day">Réveils par jour</string>
+    <string name="stats_ready_usage_title">L’accès à l’utilisation est désactivé</string>
+    <string name="stats_ready_usage_why">Sans lui, FocusFlow ne peut pas voir quelles applications vous utilisez, donc il n’y a rien à analyser.</string>
+    <string name="stats_ready_usage_action">Ouvrir l’accès à l’utilisation</string>
+    <string name="stats_ready_a11y_title">L’accessibilité est désactivée</string>
+    <string name="stats_ready_a11y_why">Le blocage repose dessus. « Bloquer maintenant » et tous les blocages ne fonctionneront pas tant qu’elle n’est pas activée.</string>
+    <string name="stats_ready_a11y_action">Ouvrir l’accessibilité</string>
+    <string name="stats_ready_overlay_title">L’affichage par-dessus les autres applications est désactivé</string>
+    <string name="stats_ready_overlay_why">L’écran de blocage en a besoin pour recouvrir l’application que vous essayez d’ouvrir.</string>
+    <string name="stats_ready_overlay_action">Autoriser</string>
+    <string name="stats_ready_notif_title">Les notifications sont désactivées</string>
+    <string name="stats_ready_notif_why">Les rappels sont activés, mais ils ne peuvent pas vous parvenir.</string>
+    <string name="stats_ready_notif_action">Ouvrir les réglages des notifications</string>
+    <string name="stats_window_three_months">3 mois</string>
+    <string name="stats_exp_sub_yesterday">La journée qui vient de s’achever</string>
+    <string name="stats_exp_sub_today">Votre focus jusqu’ici aujourd’hui</string>
+    <string name="stats_exp_sub_all_time">Le bilan que vous construisez</string>
+    <string name="stats_exp_sub_three_months">Ce que l’usage de votre appareil a montré au fil du temps</string>
+    <string name="stats_exp_sub_week">Le schéma qui se dessine cette semaine</string>
+    <string name="stats_exp_no_tasks_today">Aucune tâche n’a été enregistrée aujourd’hui.</string>
+    <string name="stats_exp_limit_set">Limite quotidienne fixée à %1$d min</string>
 </resources>

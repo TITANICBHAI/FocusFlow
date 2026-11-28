@@ -1042,4 +1042,24 @@
     <string name="stats_tile_unlocks_day">Unlocks a day</string>
     <string name="stats_tile_wakeups">Wake-ups</string>
     <string name="stats_tile_wakeups_day">Wake-ups a day</string>
+    <string name="stats_ready_usage_title">Usage Access is off</string>
+    <string name="stats_ready_usage_why">Without it FocusFlow cannot see which apps you use, so there is nothing to analyse.</string>
+    <string name="stats_ready_usage_action">Open Usage Access</string>
+    <string name="stats_ready_a11y_title">Accessibility is off</string>
+    <string name="stats_ready_a11y_why">Blocking runs on it. “Block now” and every block will not work until it is on.</string>
+    <string name="stats_ready_a11y_action">Open Accessibility</string>
+    <string name="stats_ready_overlay_title">Appear on top is off</string>
+    <string name="stats_ready_overlay_why">The block screen needs it to cover the app you are trying to open.</string>
+    <string name="stats_ready_overlay_action">Allow</string>
+    <string name="stats_ready_notif_title">Notifications are off</string>
+    <string name="stats_ready_notif_why">Heads-ups are switched on but cannot reach you.</string>
+    <string name="stats_ready_notif_action">Open Notification Settings</string>
+    <string name="stats_window_three_months">3 Months</string>
+    <string name="stats_exp_sub_yesterday">The day that just ended</string>
+    <string name="stats_exp_sub_today">Your focus so far today</string>
+    <string name="stats_exp_sub_all_time">The record you are building</string>
+    <string name="stats_exp_sub_three_months">What your device use has held over time</string>
+    <string name="stats_exp_sub_week">The pattern forming this week</string>
+    <string name="stats_exp_no_tasks_today">No tasks were recorded today.</string>
+    <string name="stats_exp_limit_set">Daily limit set to %1$d min</string>
 </resources>

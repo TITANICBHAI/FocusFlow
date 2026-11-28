@@ -1041,4 +1041,24 @@
     <string name="stats_tile_unlocks_day">Desbloqueos al día</string>
     <string name="stats_tile_wakeups">Activaciones</string>
     <string name="stats_tile_wakeups_day">Activaciones al día</string>
+    <string name="stats_ready_usage_title">El acceso de uso está desactivado</string>
+    <string name="stats_ready_usage_why">Sin él, FocusFlow no puede ver qué apps usas, así que no hay nada que analizar.</string>
+    <string name="stats_ready_usage_action">Abrir acceso de uso</string>
+    <string name="stats_ready_a11y_title">La accesibilidad está desactivada</string>
+    <string name="stats_ready_a11y_why">El bloqueo funciona a través de ella. «Bloquear ahora» y todos los bloqueos no funcionarán hasta que la actives.</string>
+    <string name="stats_ready_a11y_action">Abrir accesibilidad</string>
+    <string name="stats_ready_overlay_title">Mostrar sobre otras apps está desactivado</string>
+    <string name="stats_ready_overlay_why">La pantalla de bloqueo la necesita para cubrir la app que intentas abrir.</string>
+    <string name="stats_ready_overlay_action">Permitir</string>
+    <string name="stats_ready_notif_title">Las notificaciones están desactivadas</string>
+    <string name="stats_ready_notif_why">Los avisos están activados, pero no pueden llegar hasta ti.</string>
+    <string name="stats_ready_notif_action">Abrir ajustes de notificaciones</string>
+    <string name="stats_window_three_months">3 meses</string>
+    <string name="stats_exp_sub_yesterday">El día que acaba de terminar</string>
+    <string name="stats_exp_sub_today">Tu enfoque de hoy hasta ahora</string>
+    <string name="stats_exp_sub_all_time">El historial que estás construyendo</string>
+    <string name="stats_exp_sub_three_months">Cómo se ha mantenido el uso de tu dispositivo con el tiempo</string>
+    <string name="stats_exp_sub_week">El patrón que se forma esta semana</string>
+    <string name="stats_exp_no_tasks_today">Hoy no se registraron tareas.</string>
+    <string name="stats_exp_limit_set">Límite diario fijado en %1$d min</string>
 </resources>
