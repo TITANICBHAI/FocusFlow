@@ -11,7 +11,9 @@ import android.net.VpnService
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationManagerCompat
+import com.tbtechs.focusflow.R
 import com.tbtechs.focusflow.di.AppModule
 import com.tbtechs.focusflow.data.repository.LauncherController
 import com.tbtechs.focusflow.data.repository.UsageStatsRepository
@@ -25,29 +27,39 @@ enum class PermissionStatus { GRANTED, DENIED, UNKNOWN }
 
 data class PermissionDefinition(
     val id: PermissionId,
-    val title: String,
-    val description: String,
-    val whyNeeded: String,
-    val brokenWithout: List<String>,
+    @StringRes val title: Int,
+    @StringRes val description: Int,
+    @StringRes val whyNeeded: Int,
+    val brokenWithout: List<Int>,
     val optional: Boolean,
-    val actionLabel: String,
+    @StringRes val actionLabel: Int,
 )
+
+private fun def(
+    id: PermissionId,
+    title: Int,
+    description: Int,
+    whyNeeded: Int,
+    brokenWithout: List<Int>,
+    optional: Boolean,
+    actionLabel: Int,
+) = PermissionDefinition(id, title, description, whyNeeded, brokenWithout, optional, actionLabel)
 
 val permissionDefinitions = listOf(
     // Core protection paths are first. Overlay is required for the block screen
     // to appear above the app the user is trying to open.
-    PermissionDefinition(PermissionId.ACCESSIBILITY, "Accessibility Service", "Reads the foreground app name only. Data stays on your device.", "Redirects blocked apps before they open.", listOf("App blocking will not work", "Blocked apps can open during focus", "Blocks can be bypassed"), false, "Open Accessibility Settings"),
-    PermissionDefinition(PermissionId.USAGE, "Usage Access", "Detects which app is in the foreground.", "Needed to detect blocked apps.", listOf("Foreground app detection fails", "Blocking can silently fail", "Stats may be inaccurate"), false, "Open Usage Access Settings"),
-    PermissionDefinition(PermissionId.OVERLAY, "Appear on Top", "Shows the block screen over other apps.", "Prevents blocked apps from flashing first.", listOf("The block screen may open inside FocusFlow", "A blocked app may flash"), false, "Allow Display Over Other Apps"),
+    def(PermissionId.ACCESSIBILITY, R.string.perm_acc_title, R.string.perm_acc_desc, R.string.perm_acc_why, listOf(R.string.perm_acc_b1, R.string.perm_acc_b2, R.string.perm_acc_b3), false, R.string.perm_acc_action),
+    def(PermissionId.USAGE, R.string.perm_use_title, R.string.perm_use_desc, R.string.perm_use_why, listOf(R.string.perm_use_b1, R.string.perm_use_b2, R.string.perm_use_b3), false, R.string.perm_use_action),
+    def(PermissionId.OVERLAY, R.string.perm_ovl_title, R.string.perm_ovl_desc, R.string.perm_ovl_why, listOf(R.string.perm_ovl_b1, R.string.perm_ovl_b2), false, R.string.perm_ovl_action),
 
     // Helpful but optional protections. Keep Notifications immediately before
     // Device Admin so the everyday service requirement is easy to find.
-    PermissionDefinition(PermissionId.BATTERY, "Battery Optimization", "Helps FocusFlow keep running in the background.", "Some phones stop background services.", listOf("Blocking can stop when the screen turns off", "Focus sessions may stop"), true, "Disable Battery Optimization"),
-    PermissionDefinition(PermissionId.EXACT_ALARMS, "Exact Alarms", "Allows task-end alerts to fire on time.", "Without it, task-end alerts are deferred until access returns.", listOf("Task-end alerts are deferred"), true, "Allow Alarms & Reminders"),
-    PermissionDefinition(PermissionId.NOTIFICATIONS, "Notifications", "Shows reminders and the focus notification.", "Keeps reminders and the foreground service notification visible.", listOf("No task reminders", "The focus notification may be hidden", "You may not see service status"), true, "Open Notification Settings"),
-    PermissionDefinition(PermissionId.FULL_SCREEN_INTENT, "Full-screen Alarms", "Lets Android show the task-end screen over the lock screen.", "Android 14+ may restrict full-screen alarm screens.", listOf("The task-end notification may appear without opening the alarm screen"), true, "Allow Full-screen Alarms"),
-    PermissionDefinition(PermissionId.DEVICE_ADMIN, "Device Admin", "Adds resistance to force-stop controls.", "Some phones expose force-stop paths.", listOf("Stopping FocusFlow may be easier"), true, "Activate Device Admin"),
-    PermissionDefinition(PermissionId.LAUNCHER, "Home Launcher", "Intercepts blocked launches before they open.", "Stops blocked apps from flashing.", listOf("Blocked apps may flash first", "Launcher filtering is unavailable"), true, "Set as Home Launcher"),
+    def(PermissionId.BATTERY, R.string.perm_bat_title, R.string.perm_bat_desc, R.string.perm_bat_why, listOf(R.string.perm_bat_b1, R.string.perm_bat_b2), true, R.string.perm_bat_action),
+    def(PermissionId.EXACT_ALARMS, R.string.perm_alm_title, R.string.perm_alm_desc, R.string.perm_alm_why, listOf(R.string.perm_alm_b1), true, R.string.perm_alm_action),
+    def(PermissionId.NOTIFICATIONS, R.string.perm_not_title, R.string.perm_not_desc, R.string.perm_not_why, listOf(R.string.perm_not_b1, R.string.perm_not_b2, R.string.perm_not_b3), true, R.string.perm_not_action),
+    def(PermissionId.FULL_SCREEN_INTENT, R.string.perm_fsi_title, R.string.perm_fsi_desc, R.string.perm_fsi_why, listOf(R.string.perm_fsi_b1), true, R.string.perm_fsi_action),
+    def(PermissionId.DEVICE_ADMIN, R.string.perm_adm_title, R.string.perm_adm_desc, R.string.perm_adm_why, listOf(R.string.perm_adm_b1), true, R.string.perm_adm_action),
+    def(PermissionId.LAUNCHER, R.string.perm_lau_title, R.string.perm_lau_desc, R.string.perm_lau_why, listOf(R.string.perm_lau_b1, R.string.perm_lau_b2), true, R.string.perm_lau_action),
 )
 
 suspend fun checkPermission(context: Context, id: PermissionId): PermissionStatus = try {

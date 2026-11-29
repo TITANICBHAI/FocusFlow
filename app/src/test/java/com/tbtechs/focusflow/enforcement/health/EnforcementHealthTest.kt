@@ -73,11 +73,11 @@ class EnforcementHealthTest {
 
     private fun permission(id: PermissionId, optional: Boolean) = PermissionDefinition(
         id = id,
-        title = id.name,
-        description = "",
-        whyNeeded = "",
+        title = 0,
+        description = 0,
+        whyNeeded = 0,
         brokenWithout = emptyList(),
         optional = optional,
-        actionLabel = "",
+        actionLabel = 0,
     )
 }

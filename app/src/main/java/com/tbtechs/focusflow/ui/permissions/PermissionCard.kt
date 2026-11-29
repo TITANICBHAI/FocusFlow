@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.permissions
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -141,13 +143,13 @@ fun PermissionCard(
     }
 
     val (statusText, statusBg, statusColor) = when (status) {
-        PermissionStatus.GRANTED -> Triple("Granted", StatusReadyBg, StatusReadyText)
+        PermissionStatus.GRANTED -> Triple(stringResource(R.string.perm_status_granted), StatusReadyBg, StatusReadyText)
         PermissionStatus.DENIED -> if (permission.optional) {
-            Triple("Not set up", StatusNotSetUpBg, StatusNotSetUpText)
+            Triple(stringResource(R.string.perm_status_not_set_up), StatusNotSetUpBg, StatusNotSetUpText)
         } else {
-            Triple("Missing", StatusMissingBg, StatusMissingText)
+            Triple(stringResource(R.string.perm_status_missing), StatusMissingBg, StatusMissingText)
         }
-        PermissionStatus.UNKNOWN -> Triple("Checking…", MaterialTheme.colorScheme.surfaceVariant, DarkTextSecondary)
+        PermissionStatus.UNKNOWN -> Triple(stringResource(R.string.perm_status_checking), MaterialTheme.colorScheme.surfaceVariant, DarkTextSecondary)
     }
 
     Box(
@@ -189,7 +191,7 @@ fun PermissionCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = permission.title,
+                        text = stringResource(permission.title),
                         style = MaterialTheme.typography.titleMedium,
                         color = DarkTextPrimary,
                     )
@@ -206,7 +208,7 @@ fun PermissionCard(
                                     .padding(horizontal = 7.dp, vertical = 2.dp),
                             ) {
                                 Text(
-                                    text = "Optional",
+                                    text = stringResource(R.string.perm_optional),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = StatusOptionalText,
                                 )
@@ -228,7 +230,7 @@ fun PermissionCard(
                     }
 
                     Text(
-                        text = permission.description,
+                        text = stringResource(permission.description),
                         fontSize = 12.scaledSp,
                         lineHeight = 16.scaledSp,
                         color = DarkTextSecondary,
@@ -238,7 +240,7 @@ fun PermissionCard(
                 // Chevron icon
                 Icon(
                     imageVector = if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    contentDescription = stringResource(if (expanded) R.string.perm_collapse else R.string.perm_expand),
                     tint = DarkTextMuted,
                     modifier = Modifier.size(20.dp),
                 )
@@ -272,7 +274,7 @@ fun PermissionCard(
                                 modifier = Modifier.size(18.dp),
                             )
                             Text(
-                                text = permission.actionLabel,
+                                text = stringResource(permission.actionLabel),
                                 fontSize = 14.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
@@ -296,13 +298,13 @@ fun PermissionCard(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "Why this is needed",
+                                text = stringResource(R.string.perm_why_needed),
                                 fontSize = 13.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextPrimary,
                             )
                             Text(
-                                text = permission.whyNeeded,
+                                text = stringResource(permission.whyNeeded),
                                 fontSize = 12.5.scaledSp,
                                 lineHeight = 18.scaledSp,
                                 color = DarkTextSecondary,
@@ -321,7 +323,7 @@ fun PermissionCard(
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
-                                    text = "Without this permission:",
+                                    text = stringResource(R.string.perm_without),
                                     fontSize = 13.scaledSp,
                                     fontWeight = FontWeight.Bold,
                                     color = StatusMissingText,
@@ -338,7 +340,7 @@ fun PermissionCard(
                                             modifier = Modifier.size(16.dp),
                                         )
                                         Text(
-                                            text = item,
+                                            text = stringResource(item),
                                             fontSize = 12.scaledSp,
                                             lineHeight = 17.scaledSp,
                                             color = DarkTextSecondary,
@@ -364,7 +366,7 @@ fun PermissionCard(
                                     .defaultMinSize(minHeight = 44.dp),
                             ) {
                                 Text(
-                                    text = if (busy) "Opening…" else permission.actionLabel,
+                                    text = stringResource(if (busy) R.string.perm_opening else permission.actionLabel),
                                     fontWeight = FontWeight.Bold,
                                 )
                             }
@@ -376,7 +378,7 @@ fun PermissionCard(
                                 ) {
                                     Icon(Icons.Outlined.HelpOutline, contentDescription = null)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Troubleshoot")
+                                    Text(stringResource(R.string.perm_troubleshoot))
                                 }
                             }
                         }
