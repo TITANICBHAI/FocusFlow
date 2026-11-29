@@ -1,5 +1,11 @@
 package com.tbtechs.focusflow.ui.support
 
+import com.tbtechs.focusflow.R
+
+import androidx.compose.ui.res.stringResource
+
+import androidx.annotation.StringRes
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,14 +69,14 @@ import com.tbtechs.focusflow.ui.theme.LocalFocusFlowDimensions
 import com.tbtechs.focusflow.ui.theme.scaledSp
 
 data class GuideStep(
-    val heading: String,
-    val body: String,
+    @StringRes val heading: Int,
+    @StringRes val body: Int,
     val destination: String? = null,
-    val destinationLabel: String? = null,
+    @StringRes val destinationLabel: Int? = null,
 )
 
 data class GuideSection(
-    val title: String,
+    @StringRes val title: Int,
     val icon: ImageVector,
     val iconBg: Color,
     val iconTint: Color,
@@ -79,95 +85,95 @@ data class GuideSection(
 
 internal val GUIDE = listOf(
     GuideSection(
-        "All Modes",
+        R.string.gd_s1_t,
         Icons.Outlined.Layers,
         Color(0xFF1E1B4B),
         Color(0xFF818CF8),
         listOf(
-            GuideStep("Focus Mode", "Focus Mode is connected to a task. Start a task from the Focus tab, choose the apps allowed during that session, and start Focus Mode when you are ready to work."),
-            GuideStep("Standalone Block", "Standalone Block does not need a task. Open it from the Focus tab, choose the apps you want blocked, and set how long the block should last. It is the best choice when you want a timed block right now."),
-            GuideStep("Keyword Blocker", "Keyword Blocker watches visible text, searches, and URLs for words you add. When a blocked word appears, FocusFlow sends the current app home. It works independently of an app list or focus session."),
-            GuideStep("VPN Network Protection", "VPN protection cuts internet access for the apps you select. Use the VPN list for always-on network blocking, or add VPN protection to a standalone block or group schedule when that block is running."),
-            GuideStep("Group Schedules", "Group schedules are recurring block windows. Add several apps to one window, choose the days and times, and let the same group run automatically every week. A schedule can also include VPN protection."),
-            GuideStep("Home Launcher", "Home Launcher replaces your home screen with a focused launcher. Choose Classic or Glassy, select the apps shown in the drawer, and use launcher protections to make switching away harder during a standalone block."),
+            GuideStep(R.string.gd_s1_1_h, R.string.gd_s1_1_b),
+            GuideStep(R.string.gd_s1_2_h, R.string.gd_s1_2_b),
+            GuideStep(R.string.gd_s1_3_h, R.string.gd_s1_3_b),
+            GuideStep(R.string.gd_s1_4_h, R.string.gd_s1_4_b),
+            GuideStep(R.string.gd_s1_5_h, R.string.gd_s1_5_b),
+            GuideStep(R.string.gd_s1_6_h, R.string.gd_s1_6_b),
         ),
     ),
     GuideSection(
-        "Absolute Blocking",
+        R.string.gd_s2_t,
         Icons.Outlined.Security,
         Color(0xFF450A0A),
         Color(0xFFF87171),
         listOf(
-            GuideStep("Start with Standalone Block", "Go to the Focus tab, choose Standalone Block, select every app you want blocked, and set the time. This works without creating a task and stays active until the timer ends."),
-            GuideStep("Grant the important permissions first", "Open Settings → Permissions and grant Accessibility and Usage Access so FocusFlow can detect and stop blocked apps. Grant Device Admin as an additional layer before starting a serious standalone block; it adds resistance to force-stop and uninstall escape paths, but it is not a magic guarantee by itself."),
-            GuideStep("Turn on Protect system controls", "In the Defense tab, enable Protect system controls before the block starts. This protects system screens and navigation paths that could otherwise be used to weaken an active block."),
-            GuideStep("Add the extra layers you need", "From the Defense tab, enable Network Protection, launcher protections, aversion deterrents, Shorts/Reels blocking, or other safeguards. These layers work alongside the app block instead of replacing it."),
-            GuideStep("Know what absolute means", "FocusFlow blocks the apps and escape routes you configured. Keep emergency, phone, launcher, and other protected system apps available, and do not treat any Android protection as a substitute for emergency access."),
+            GuideStep(R.string.gd_s2_1_h, R.string.gd_s2_1_b),
+            GuideStep(R.string.gd_s2_2_h, R.string.gd_s2_2_b),
+            GuideStep(R.string.gd_s2_3_h, R.string.gd_s2_3_b),
+            GuideStep(R.string.gd_s2_4_h, R.string.gd_s2_4_b),
+            GuideStep(R.string.gd_s2_5_h, R.string.gd_s2_5_b),
         ),
     ),
     GuideSection(
-        "What Can and Cannot Change",
+        R.string.gd_s3_t,
         Icons.Outlined.Lock,
         Color(0xFF451A03),
         Color(0xFFFBBF24),
         listOf(
-            GuideStep("Always-On and VPN lists", "You can add more apps to the Always-On list or VPN list while protection is running. Removing apps from either list is locked during an active Focus Mode or Standalone Block so the block cannot be weakened halfway through."),
-            GuideStep("Keyword Blocker", "You can add keywords without a password. Removing keywords or clearing the list is protected, and an active standalone block can lock those removals completely."),
-            GuideStep("Group schedules", "You can add a new group schedule without a PIN. When Defense PIN protection is enabled, editing a schedule, removing apps, disabling a window or its VPN protection, shortening its duration, or deleting it can require the Defense PIN. An active Standalone Block can also prevent deleting a schedule."),
-            GuideStep("Why FocusFlow locks changes", "A protection tool is only useful if it cannot be quietly weakened after it starts. FocusFlow allows safer additions, but guards removals, shorter windows, disabled toggles, and other changes that reduce protection."),
+            GuideStep(R.string.gd_s3_1_h, R.string.gd_s3_1_b),
+            GuideStep(R.string.gd_s3_2_h, R.string.gd_s3_2_b),
+            GuideStep(R.string.gd_s3_3_h, R.string.gd_s3_3_b),
+            GuideStep(R.string.gd_s3_4_h, R.string.gd_s3_4_b),
         ),
     ),
     GuideSection(
-        "PIN System",
+        R.string.gd_s4_t,
         Icons.Outlined.VpnKey,
         Color(0xFF2E1065),
         Color(0xFFC084FC),
         listOf(
-            GuideStep("Focus Session PIN", "When configured, the Focus Session PIN is required to stop an active Focus Mode session early or turn off the full-duration rule. Without a PIN, stopping still requires the normal confirmation."),
-            GuideStep("Defense PIN", "The Defense PIN guards actions that weaken protection: disabling protected Defense toggles, removing apps from Always-On or VPN lists, removing keywords, and changing protected settings."),
-            GuideStep("Group schedules are guarded more heavily", "You can add a new schedule without a PIN. When Defense PIN protection is enabled, editing, removing apps, disabling protection, shortening, or deleting a schedule can require the Defense PIN. An active Standalone Block can prevent deleting it."),
-            GuideStep("Adding is intentionally easier in three lists", "Adding apps to Always-On, adding apps to the VPN list, and adding keywords do not normally require a PIN. The protection is focused on preventing removal or weakening, not on stopping you from adding another safeguard."),
-            GuideStep("Set both passwords before a serious block", "Open Defense → PIN Protection to configure the Focus Session PIN and Defense PIN. Keep them somewhere safe; forgetting them can leave a protection active until its normal expiry or until the correct recovery path is used."),
+            GuideStep(R.string.gd_s4_1_h, R.string.gd_s4_1_b),
+            GuideStep(R.string.gd_s4_2_h, R.string.gd_s4_2_b),
+            GuideStep(R.string.gd_s4_3_h, R.string.gd_s4_3_b),
+            GuideStep(R.string.gd_s4_4_h, R.string.gd_s4_4_b),
+            GuideStep(R.string.gd_s4_5_h, R.string.gd_s4_5_b),
         ),
     ),
     GuideSection(
-        "Other Toggles",
+        R.string.gd_s5_t,
         Icons.Outlined.Tune,
         Color(0xFF042F2E),
         Color(0xFF2DD4BF),
         listOf(
-            GuideStep("Protect system controls", "Blocks or redirects sensitive system-control paths such as power-menu, Settings, and other escape routes. It cannot be turned off while Focus Mode or Standalone Block is active."),
-            GuideStep("Network Protection and self-heal", "Network Protection uses the local VPN to cut internet access for selected apps. Self-heal watches the VPN and helps restore it if Android disconnects it. Android VPN permission is required."),
-            GuideStep("Launcher protections", "Home Launcher protections can lock the default launcher choice, protect against uninstall attempts, and keep FocusFlow in control during a standalone block. Configure them from Home Launcher or the Defense tab."),
-            GuideStep("Aversion deterrents", "Vibration, screen dimming, and sound alerts react when a blocked app opens. They are optional deterrents that reinforce the block; they do not replace Accessibility, Usage Access, or the block list."),
-            GuideStep("Content and Focus settings", "Shorts/Reels blocking, Auto-enable Focus Mode, and keeping focus active for the full task duration change how enforcement behaves. Enable only the layers that match your routine, then test them before starting a long block."),
+            GuideStep(R.string.gd_s5_1_h, R.string.gd_s5_1_b),
+            GuideStep(R.string.gd_s5_2_h, R.string.gd_s5_2_b),
+            GuideStep(R.string.gd_s5_3_h, R.string.gd_s5_3_b),
+            GuideStep(R.string.gd_s5_4_h, R.string.gd_s5_4_b),
+            GuideStep(R.string.gd_s5_5_h, R.string.gd_s5_5_b),
         ),
     ),
     GuideSection(
-        "Subtasks and exercise plans",
+        R.string.gd_s6_t,
         Icons.Outlined.Layers,
         Color(0xFF082F49),
         Color(0xFF38BDF8),
         listOf(
             GuideStep(
-                "Group a session into one task",
-                "A task can contain several subtasks, such as exercises in one workout. In task details, tap a checkbox to mark an item done or tap its row to open the instructions, steps, and goal.",
+                R.string.gd_s6_1_h,
+                R.string.gd_s6_1_b,
             ),
             GuideStep(
-                "Track sets and rest",
-                "Set goals show sets and reps, including ranges such as 3 × 6–10. In imported goals, reps is the low end and repsMax is the high end. Tap each set circle as you finish it; the optional rest timer starts between sets and can be turned off.",
+                R.string.gd_s6_2_h,
+                R.string.gd_s6_2_b,
             ),
             GuideStep(
-                "Add a photo",
-                "Open a subtask or step menu to add, replace, or remove a photo. Items that still need a picture show Photo needed with a short description. On the task, you can download the pictures a file linked to (only after you confirm), add several pictures in order, or copy picture prompts for an image tool. Pictures are resized and stored privately on this device.",
+                R.string.gd_s6_3_h,
+                R.string.gd_s6_3_b,
             ),
             GuideStep(
-                "Complete the task when you are ready",
-                "Finishing every subtask does not complete the scheduled task automatically. Use the separate Complete task action when you are ready; you can also complete a task with unfinished subtasks.",
+                R.string.gd_s6_4_h,
+                R.string.gd_s6_4_b,
             ),
             GuideStep(
-                "Import a task plan",
-                "A .focusflow file is normally plain JSON. Pictures are described as photo slots (a short description and an optional link) that you attach later; a ZIP bundle is only needed for real image files. Task-only files use version 1; files with subtasks use version 2.",
+                R.string.gd_s6_5_h,
+                R.string.gd_s6_5_b,
             ),
         ),
     ),
@@ -198,7 +204,7 @@ fun HowToUseScreen(
                 navigationIcon = {
                     if (!isOnboarding) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back", tint = DarkTextPrimary)
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.perm_back), tint = DarkTextPrimary)
                         }
                     }
                 },
@@ -206,7 +212,7 @@ fun HowToUseScreen(
                     if (isOnboarding) {
                         TextButton(onClick = onGetStarted) {
                             Text(
-                                text = "Skip",
+                                text = stringResource(R.string.htu_skip),
                                 fontSize = 14.scaledSp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = DarkTextSecondary,
@@ -233,18 +239,14 @@ fun HowToUseScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = if (isOnboarding) "Welcome to FocusFlow" else "How to Use FocusFlow",
+                    text = stringResource(if (isOnboarding) R.string.htu_welcome else R.string.htu_title),
                     fontSize = 24.scaledSp,
                     fontWeight = FontWeight.Bold,
                     color = DarkTextPrimary,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = if (isOnboarding) {
-                        "A quick tour before you get started"
-                    } else {
-                        "Blocking modes, protection rules, and where to find each setting"
-                    },
+                    text = stringResource(if (isOnboarding) R.string.htu_sub_onboarding else R.string.htu_sub),
                     fontSize = 14.scaledSp,
                     color = DarkTextSecondary,
                     textAlign = TextAlign.Center,
@@ -300,7 +302,7 @@ fun HowToUseScreen(
 
                             // Title
                             Text(
-                                text = section.title,
+                                text = stringResource(section.title),
                                 fontSize = 16.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextPrimary,
@@ -310,7 +312,7 @@ fun HowToUseScreen(
                             // Chevron
                             Icon(
                                 imageVector = if (isOpen) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                                contentDescription = if (isOpen) "Collapse" else "Expand",
+                                contentDescription = stringResource(if (isOpen) R.string.htu_collapse else R.string.htu_expand),
                                 tint = DarkTextMuted,
                                 modifier = Modifier.size(22.dp),
                             )
@@ -332,19 +334,19 @@ fun HowToUseScreen(
                                         )
                                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text(
-                                                text = step.heading,
+                                                text = stringResource(step.heading),
                                                 fontSize = 14.scaledSp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = DarkTextPrimary,
                                             )
                                             Text(
-                                                text = step.body,
+                                                text = stringResource(step.body),
                                                 fontSize = 13.scaledSp,
                                                 lineHeight = 18.scaledSp,
                                                 color = DarkTextSecondary,
                                             )
                                             val destination = step.destination
-                                            val destinationLabel = step.destinationLabel
+                                            val destinationLabel = step.destinationLabel?.let { stringResource(it) }
                                             if (destination != null && destinationLabel != null) {
                                                 TextButton(onClick = { onOpenRoute(destination) }) {
                                                     Text(
@@ -381,7 +383,7 @@ fun HowToUseScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "Got it — let's start",
+                            text = stringResource(R.string.htu_start),
                             fontSize = 16.scaledSp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
