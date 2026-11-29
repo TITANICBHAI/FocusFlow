@@ -1,5 +1,8 @@
 package com.tbtechs.focusflow.ui.support
 
+import androidx.annotation.StringRes
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -60,165 +63,165 @@ private val brands = listOf(
     TroubleshootBrand("stock", "Stock Android"),
 )
 
-private val tips: Map<String, Map<PermissionId, List<String>>> = mapOf(
+private val tips: Map<String, Map<PermissionId, List<Int>>> = mapOf(
     "samsung" to mapOf(
         PermissionId.ACCESSIBILITY to listOf(
-            "Go to Settings → Accessibility",
-            "Tap Installed apps or Downloaded apps",
-            "Find FocusFlow and toggle it ON",
-            "Tap Allow on the confirmation popup",
-            "If missing: Settings → General management → App info → FocusFlow → Accessibility",
+            R.string.ts_00,
+            R.string.ts_01,
+            R.string.ts_02,
+            R.string.ts_03,
+            R.string.ts_04,
         ),
         PermissionId.USAGE to listOf(
-            "Go to Settings → Digital Wellbeing and parental controls",
-            "OR Settings → Apps → ⋮ → Special access → Usage access",
-            "Find FocusFlow and toggle it ON",
-            "On One UI 5+: Settings → Privacy → Permission manager → Usage access",
+            R.string.ts_05,
+            R.string.ts_06,
+            R.string.ts_02,
+            R.string.ts_07,
         ),
         PermissionId.BATTERY to listOf(
-            "Go to Settings → Battery and device care → Battery",
-            "Tap Background usage limits → Never sleeping apps → Add FocusFlow",
-            "Also disable Adaptive battery for FocusFlow in More battery settings",
-            "If blocking still stops: Settings → Apps → FocusFlow → Battery → Unrestricted",
+            R.string.ts_08,
+            R.string.ts_09,
+            R.string.ts_10,
+            R.string.ts_11,
         ),
         PermissionId.NOTIFICATIONS to listOf(
-            "Go to Settings → Notifications → App notifications",
-            "Find FocusFlow and enable all notification channels",
-            "Make sure the Persistent or Foreground service channel is ON",
+            R.string.ts_12,
+            R.string.ts_13,
+            R.string.ts_14,
         ),
         PermissionId.DEVICE_ADMIN to listOf(
-            "Go to Settings → Biometrics and Security",
-            "Open Device admin apps",
-            "Find FocusFlow and tap Activate",
+            R.string.ts_15,
+            R.string.ts_16,
+            R.string.ts_17,
         ),
         PermissionId.OVERLAY to listOf(
-            "Go to Settings → Apps → ⋮ → Special access → Appear on top",
-            "Find FocusFlow and toggle it ON",
-            "On One UI 5+: Settings → Apps → FocusFlow → Appear on top",
+            R.string.ts_18,
+            R.string.ts_02,
+            R.string.ts_19,
         ),
     ),
     "xiaomi" to mapOf(
         PermissionId.ACCESSIBILITY to listOf(
-            "Go to Settings → Accessibility → Downloaded apps",
-            "Find FocusFlow and enable it",
-            "On MIUI 12+: Settings → Additional Settings → Accessibility → Downloaded apps",
-            "If hidden, search for FocusFlow in Settings",
+            R.string.ts_20,
+            R.string.ts_21,
+            R.string.ts_22,
+            R.string.ts_23,
         ),
         PermissionId.USAGE to listOf(
-            "Go to Settings → Apps → Manage apps",
-            "Tap ⋮ → Special access → Usage access",
-            "Find FocusFlow and toggle it ON",
-            "On MIUI 12+: Settings → Privacy → Special app access → Usage data access",
+            R.string.ts_24,
+            R.string.ts_25,
+            R.string.ts_02,
+            R.string.ts_26,
         ),
         PermissionId.BATTERY to listOf(
-            "Go to Settings → Apps → Manage apps → FocusFlow",
-            "Tap Battery saver → No restrictions",
-            "Enable Autostart for FocusFlow",
-            "If needed, disable MIUI Optimization in Developer options as a last resort",
+            R.string.ts_27,
+            R.string.ts_28,
+            R.string.ts_29,
+            R.string.ts_30,
         ),
         PermissionId.NOTIFICATIONS to listOf(
-            "Settings → Apps → Manage apps → FocusFlow → Notifications",
-            "Enable all channels and lock-screen notifications",
+            R.string.ts_31,
+            R.string.ts_32,
         ),
         PermissionId.DEVICE_ADMIN to listOf(
-            "Settings → Password & Security → Device admin apps",
-            "Find FocusFlow and activate it",
+            R.string.ts_33,
+            R.string.ts_34,
         ),
         PermissionId.OVERLAY to listOf(
-            "Settings → Apps → App info → FocusFlow",
-            "Open Other permissions → Display pop-up windows while running in background",
-            "Allow the permission for FocusFlow",
+            R.string.ts_35,
+            R.string.ts_36,
+            R.string.ts_37,
         ),
     ),
     "oneplus" to mapOf(
         PermissionId.ACCESSIBILITY to listOf(
-            "Go to Settings → Accessibility → Downloaded apps",
-            "Find FocusFlow and switch it ON",
-            "If it stops afterward, set FocusFlow battery use to Unrestricted",
+            R.string.ts_20,
+            R.string.ts_38,
+            R.string.ts_39,
         ),
         PermissionId.USAGE to listOf(
-            "Settings → Privacy → Special app access → Usage access",
-            "Tap FocusFlow and enable Permit usage access",
+            R.string.ts_40,
+            R.string.ts_41,
         ),
         PermissionId.BATTERY to listOf(
-            "Settings → Battery → Battery optimization",
-            "Show All apps, choose FocusFlow, and select Don't optimize",
-            "Also set Settings → Apps → FocusFlow → Battery to Unrestricted",
+            R.string.ts_42,
+            R.string.ts_43,
+            R.string.ts_44,
         ),
         PermissionId.NOTIFICATIONS to listOf(
-            "Settings → Apps & notifications → App notifications → FocusFlow",
-            "Enable all channels, especially the persistent service notification",
+            R.string.ts_45,
+            R.string.ts_46,
         ),
         PermissionId.DEVICE_ADMIN to listOf(
-            "Settings → Security → Device admin apps",
-            "Toggle FocusFlow and confirm",
+            R.string.ts_47,
+            R.string.ts_48,
         ),
         PermissionId.OVERLAY to listOf(
-            "Settings → Apps → FocusFlow → Special app access",
-            "Open Display over other apps or Appear on top",
-            "Toggle FocusFlow ON",
+            R.string.ts_49,
+            R.string.ts_50,
+            R.string.ts_51,
         ),
     ),
     "realme" to mapOf(
         PermissionId.ACCESSIBILITY to listOf(
-            "Settings → Additional Settings → Accessibility → Downloaded apps",
-            "Enable FocusFlow",
-            "On ColorOS 12+: Settings → Accessibility → Installed services",
+            R.string.ts_52,
+            R.string.ts_53,
+            R.string.ts_54,
         ),
         PermissionId.USAGE to listOf(
-            "Settings → Privacy → Permission manager → Usage access",
-            "OR Settings → Apps → App Management → ⋮ → Special access → Usage access",
-            "Enable FocusFlow",
+            R.string.ts_55,
+            R.string.ts_56,
+            R.string.ts_53,
         ),
         PermissionId.BATTERY to listOf(
-            "Settings → Battery → Battery optimization → All apps → FocusFlow",
-            "Select Don't optimize",
-            "Enable Auto-launch for FocusFlow in Special app access",
+            R.string.ts_57,
+            R.string.ts_58,
+            R.string.ts_59,
         ),
         PermissionId.NOTIFICATIONS to listOf(
-            "Settings → Notifications & Status bar → App notifications → FocusFlow",
-            "Turn on all notification categories",
-            "Ensure Persistent notifications are allowed",
+            R.string.ts_60,
+            R.string.ts_61,
+            R.string.ts_62,
         ),
         PermissionId.DEVICE_ADMIN to listOf(
-            "Settings → Security → Device admin apps",
-            "Activate FocusFlow",
+            R.string.ts_47,
+            R.string.ts_63,
         ),
         PermissionId.OVERLAY to listOf(
-            "Settings → Apps → FocusFlow → Special app access",
-            "Enable Display over other apps",
+            R.string.ts_49,
+            R.string.ts_64,
         ),
     ),
     "stock" to mapOf(
         PermissionId.ACCESSIBILITY to listOf(
-            "Go to Settings → Accessibility",
-            "Tap Installed apps or Downloaded apps",
-            "Find FocusFlow and toggle it ON",
-            "Confirm the permission when asked",
+            R.string.ts_00,
+            R.string.ts_01,
+            R.string.ts_02,
+            R.string.ts_65,
         ),
         PermissionId.USAGE to listOf(
-            "Go to Settings → Apps → Special app access → Usage access",
-            "OR Settings → Digital Wellbeing → App permissions",
-            "Find FocusFlow and enable Allow",
+            R.string.ts_66,
+            R.string.ts_67,
+            R.string.ts_68,
         ),
         PermissionId.BATTERY to listOf(
-            "Go to Settings → Apps → FocusFlow",
-            "Tap Battery → select Unrestricted",
-            "Also check Battery optimization → All apps → FocusFlow → Don't optimize",
+            R.string.ts_69,
+            R.string.ts_70,
+            R.string.ts_71,
         ),
         PermissionId.NOTIFICATIONS to listOf(
-            "Go to Settings → Apps → FocusFlow → Notifications",
-            "Enable all notification channels",
-            "Make sure Allow notifications is ON",
+            R.string.ts_72,
+            R.string.ts_73,
+            R.string.ts_74,
         ),
         PermissionId.DEVICE_ADMIN to listOf(
-            "Go to Settings → Security → Device admin apps",
-            "Toggle FocusFlow to Activate",
-            "Confirm when prompted",
+            R.string.ts_75,
+            R.string.ts_76,
+            R.string.ts_77,
         ),
         PermissionId.OVERLAY to listOf(
-            "Go to Settings → Apps → Special app access → Display over other apps",
-            "Find FocusFlow and enable it",
+            R.string.ts_78,
+            R.string.ts_21,
         ),
     ),
 )
@@ -234,11 +237,7 @@ fun TroubleshootModal(
     var selectedBrand by remember { mutableStateOf("stock") }
     val permission = permissionInfo(permissionId)
     val selectedTips = tips[selectedBrand]?.get(permissionId).orEmpty().ifEmpty {
-        listOf(
-            "Open Settings and search for FocusFlow",
-            "Grant the required permission",
-            "Return to FocusFlow to verify the status",
-        )
+        listOf(R.string.ts_f1, R.string.ts_f2, R.string.ts_f3)
     }
 
     Dialog(
@@ -265,7 +264,7 @@ fun TroubleshootModal(
                 ) {
                     Icon(permission.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
-                        "Troubleshoot: ${permission.label}",
+                        stringResource(R.string.ts_title, stringResource(permission.label)),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         modifier = Modifier
@@ -273,11 +272,11 @@ fun TroubleshootModal(
                             .padding(horizontal = 10.dp),
                     )
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Close")
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.ef_close))
                     }
                 }
                 Text(
-                    "Select your phone brand for step-by-step instructions",
+                    stringResource(R.string.ts_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -322,7 +321,7 @@ fun TroubleshootModal(
                                     style = MaterialTheme.typography.labelMedium,
                                 )
                             }
-                            Text(tip, style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(tip), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                     item {
@@ -340,7 +339,7 @@ fun TroubleshootModal(
                         ) {
                             Icon(Icons.Outlined.Info, contentDescription = null)
                             Text(
-                                "After granting the permission, come back here. The status refreshes automatically within a few seconds.",
+                                stringResource(R.string.ts_note),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
@@ -354,7 +353,7 @@ fun TroubleshootModal(
                         .padding(horizontal = 20.dp)
                         .defaultMinSize(minHeight = 46.dp),
                 ) {
-                    Text("Got it", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    Text(stringResource(R.string.ts_got_it), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
             }
         }
@@ -362,20 +361,20 @@ fun TroubleshootModal(
 }
 
 private data class PermissionInfo(
-    val label: String,
+    @StringRes val label: Int,
     val icon: ImageVector,
 )
 
 private fun permissionInfo(id: PermissionId): PermissionInfo = when (id) {
-    PermissionId.ACCESSIBILITY -> PermissionInfo("Accessibility Service", Icons.Outlined.Accessibility)
-    PermissionId.USAGE -> PermissionInfo("Usage Access", Icons.Outlined.Analytics)
-    PermissionId.BATTERY -> PermissionInfo("Battery Optimization", Icons.Outlined.BatteryChargingFull)
-    PermissionId.NOTIFICATIONS -> PermissionInfo("Notifications", Icons.Outlined.Notifications)
-    PermissionId.DEVICE_ADMIN -> PermissionInfo("Device Admin", Icons.Outlined.Security)
-    PermissionId.OVERLAY -> PermissionInfo("Appear on Top", Icons.Outlined.Layers)
-    PermissionId.MEDIA -> PermissionInfo("Media Files Access", Icons.Outlined.Layers)
-    PermissionId.VPN -> PermissionInfo("VPN Network Access", Icons.Outlined.Security)
-    PermissionId.EXACT_ALARMS -> PermissionInfo("Exact Alarms", Icons.Outlined.Alarm)
-    PermissionId.FULL_SCREEN_INTENT -> PermissionInfo("Full-screen Alarms", Icons.Outlined.Alarm)
-    PermissionId.LAUNCHER -> PermissionInfo("Home Launcher", Icons.Outlined.Layers)
+    PermissionId.ACCESSIBILITY -> PermissionInfo(R.string.perm_acc_title, Icons.Outlined.Accessibility)
+    PermissionId.USAGE -> PermissionInfo(R.string.perm_use_title, Icons.Outlined.Analytics)
+    PermissionId.BATTERY -> PermissionInfo(R.string.perm_bat_title, Icons.Outlined.BatteryChargingFull)
+    PermissionId.NOTIFICATIONS -> PermissionInfo(R.string.perm_not_title, Icons.Outlined.Notifications)
+    PermissionId.DEVICE_ADMIN -> PermissionInfo(R.string.perm_adm_title, Icons.Outlined.Security)
+    PermissionId.OVERLAY -> PermissionInfo(R.string.perm_ovl_title, Icons.Outlined.Layers)
+    PermissionId.MEDIA -> PermissionInfo(R.string.ts_media, Icons.Outlined.Layers)
+    PermissionId.VPN -> PermissionInfo(R.string.ts_vpn, Icons.Outlined.Security)
+    PermissionId.EXACT_ALARMS -> PermissionInfo(R.string.perm_alm_title, Icons.Outlined.Alarm)
+    PermissionId.FULL_SCREEN_INTENT -> PermissionInfo(R.string.perm_fsi_title, Icons.Outlined.Alarm)
+    PermissionId.LAUNCHER -> PermissionInfo(R.string.perm_lau_title, Icons.Outlined.Layers)
 }
