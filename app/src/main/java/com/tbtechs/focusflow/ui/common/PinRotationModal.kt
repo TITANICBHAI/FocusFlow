@@ -1,5 +1,8 @@
 package com.tbtechs.focusflow.ui.common
 
+import androidx.compose.ui.platform.LocalContext
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +70,7 @@ fun PinRotationModal(
 ) {
     if (!visible) return
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var mode by remember(visible) { mutableStateOf("choose") }
     var password by remember(visible) { mutableStateOf("") }
     var confirmation by remember(visible) { mutableStateOf("") }
@@ -79,10 +83,10 @@ fun PinRotationModal(
 
     fun saveNew(raw: String) {
         when {
-            raw.length < 8 -> { error = "Password must be at least 8 characters."; return }
-            mode == "custom" && raw != confirmation -> { error = "Passwords do not match."; return }
+            raw.length < 8 -> { error = context.getString(R.string.pin_err_short); return }
+            mode == "custom" && raw != confirmation -> { error = context.getString(R.string.pin_err_mismatch); return }
             COMMON_PASSWORDS.contains(raw.lowercase()) -> {
-                error = "This password is too common — choose something unique."
+                error = context.getString(R.string.pin_err_common)
                 return
             }
         }
@@ -90,7 +94,7 @@ fun PinRotationModal(
             saving = true
             val saved = runCatching { onSaveNew(raw) }.getOrDefault(false)
             saving = false
-            if (saved) onComplete() else error = "Could not save the new password."
+            if (saved) onComplete() else error = context.getString(R.string.pin_err_save_rot)
         }
     }
 
@@ -128,18 +132,18 @@ fun PinRotationModal(
                 Text(actionDescription, fontSize = 13.sp, lineHeight = 18.sp, color = DarkTextSecondary)
                 when (mode) {
                     "choose" -> {
-                        Text("Choose the password that will protect this action.", fontSize = 13.sp, color = DarkTextMuted)
+                        Text(stringResource(R.string.pin_rot_choose), fontSize = 13.sp, color = DarkTextMuted)
                         Button(
                             enabled = reuseInfo.canReuse && !saving,
                             onClick = {
                                 if (onKeepSame()) onComplete()
-                                else error = "The daily reuse limit has been reached."
+                                else error = context.getString(R.string.pin_err_reuse)
                             },
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp),
                         ) {
-                            Text("Keep same password (${PinReuseTracker.MAX_DAILY_REUSES - reuseInfo.count} of ${PinReuseTracker.MAX_DAILY_REUSES} left)", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.pin_rot_keep, PinReuseTracker.MAX_DAILY_REUSES - reuseInfo.count, PinReuseTracker.MAX_DAILY_REUSES), fontWeight = FontWeight.SemiBold)
                         }
                         Button(
                             onClick = { mode = "custom"; error = null },
@@ -147,7 +151,7 @@ fun PinRotationModal(
                             colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceVariant),
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp),
                         ) {
-                            Text("Set new password", color = DarkTextPrimary, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.pin_rot_new), color = DarkTextPrimary, fontWeight = FontWeight.SemiBold)
                         }
                         Button(
                             onClick = { mode = "generate"; error = null },
@@ -155,14 +159,14 @@ fun PinRotationModal(
                             colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceVariant),
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp),
                         ) {
-                            Text("Auto-generate", color = DarkTextPrimary, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.pin_rot_auto), color = DarkTextPrimary, fontWeight = FontWeight.SemiBold)
                         }
                         TextButton(
                             onClick = onComplete,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp),
                         ) {
-                            Text("Skip — proceed without changing password", color = DarkTextSecondary)
+                            Text(stringResource(R.string.pin_rot_skip), color = DarkTextSecondary)
                         }
                     }
                     "custom" -> {
@@ -170,12 +174,12 @@ fun PinRotationModal(
                             onClick = { mode = "choose"; error = null },
                             shape = RoundedCornerShape(14.dp),
                         ) {
-                            Text("← Back", color = BrandPrimary)
+                            Text(stringResource(R.string.pin_back), color = BrandPrimary)
                         }
-                        PasswordRotationField(password, "New password (8+ characters)", showPassword, { password = it; error = null }) {
+                        PasswordRotationField(password, stringResource(R.string.pin_rot_new_field), showPassword, { password = it; error = null }) {
                             showPassword = !showPassword
                         }
-                        PasswordRotationField(confirmation, "Confirm password", showConfirmation, { confirmation = it; error = null }) {
+                        PasswordRotationField(confirmation, stringResource(R.string.pin_confirm_field), showConfirmation, { confirmation = it; error = null }) {
                             showConfirmation = !showConfirmation
                         }
                         Text(passwordStrength(password), fontSize = 12.sp, color = DarkTextMuted)
@@ -187,7 +191,7 @@ fun PinRotationModal(
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp),
                         ) {
                             if (saving) CircularProgressIndicator(color = Color.White, modifier = Modifier.size(18.dp))
-                            else Text("Set Password & Continue", fontWeight = FontWeight.SemiBold)
+                            else Text(stringResource(R.string.pin_rot_set_continue), fontWeight = FontWeight.SemiBold)
                         }
                     }
                     else -> {
@@ -195,7 +199,7 @@ fun PinRotationModal(
                             onClick = { mode = "choose"; error = null },
                             shape = RoundedCornerShape(14.dp),
                         ) {
-                            Text("← Back", color = BrandPrimary)
+                            Text(stringResource(R.string.pin_back), color = BrandPrimary)
                         }
                         Box(
                             modifier = Modifier
@@ -221,7 +225,7 @@ fun PinRotationModal(
                                 IconButton(onClick = { generated = rotationPassword(); acknowledged = false }) {
                                     Icon(
                                         Icons.Outlined.Refresh,
-                                        contentDescription = "Generate another password",
+                                        contentDescription = stringResource(R.string.pin_regen_rot),
                                         tint = DarkTextSecondary,
                                         modifier = Modifier.size(20.dp),
                                     )
@@ -229,7 +233,7 @@ fun PinRotationModal(
                             }
                         }
                         Text(
-                            "Write this down now. Only the hash is stored; there is no recovery option.",
+                            stringResource(R.string.pin_write_down_rot),
                             fontSize = 12.sp,
                             lineHeight = 16.sp,
                             color = Color(0xFFFBBF24),
@@ -243,7 +247,7 @@ fun PinRotationModal(
                                     uncheckedColor = DarkBorder,
                                 ),
                             )
-                            Text("I have saved this password somewhere safe", fontSize = 12.sp, color = DarkTextPrimary)
+                            Text(stringResource(R.string.pin_saved_ack), fontSize = 12.sp, color = DarkTextPrimary)
                         }
                         Button(
                             enabled = acknowledged && !saving,
@@ -253,13 +257,13 @@ fun PinRotationModal(
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp),
                         ) {
                             if (saving) CircularProgressIndicator(color = Color.White, modifier = Modifier.size(18.dp))
-                            else Text("Save & Continue", fontWeight = FontWeight.SemiBold)
+                            else Text(stringResource(R.string.pin_save_continue), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
                 error?.let { Text(it, color = Color(0xFFEF4444), fontSize = 12.sp) }
                 Text(
-                    "Passwords are hashed before storage. The raw password is never saved on this device.",
+                    stringResource(R.string.pin_hashed_note),
                     fontSize = 11.sp,
                     color = DarkTextMuted,
                 )
@@ -272,7 +276,7 @@ fun PinRotationModal(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.defaultMinSize(minHeight = 44.dp),
             ) {
-                Text("Cancel", color = DarkTextSecondary)
+                Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
             }
         },
     )
@@ -297,7 +301,7 @@ private fun PasswordRotationField(
             IconButton(onClick = onToggleVisibility) {
                 Icon(
                     if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (visible) "Hide" else "Show",
+                    contentDescription = stringResource(if (visible) R.string.pin_hide else R.string.pin_show),
                     tint = DarkTextSecondary,
                     modifier = Modifier.size(18.dp),
                 )
@@ -321,13 +325,14 @@ private fun rotationPassword(): String {
     return buildString(16) { repeat(16) { append(chars[random.nextInt(chars.length)]) } }
 }
 
+@Composable
 private fun passwordStrength(value: String): String =
     when {
-        value.isEmpty() -> "Use at least 8 characters."
-        value.length < 8 -> "${value.length}/8 characters minimum"
-        value.length >= 16 -> "Very strong"
-        value.length >= 12 -> "Strong"
-        else -> "Fair — try adding symbols or numbers"
+        value.isEmpty() -> stringResource(R.string.pin_str_empty)
+        value.length < 8 -> stringResource(R.string.pin_str_min, value.length)
+        value.length >= 16 -> stringResource(R.string.pin_str_rot_vstrong)
+        value.length >= 12 -> stringResource(R.string.pin_str_rot_strong)
+        else -> stringResource(R.string.pin_str_rot_fair)
     }
 
 private val COMMON_PASSWORDS = setOf(

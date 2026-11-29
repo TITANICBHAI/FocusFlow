@@ -1,5 +1,8 @@
 package com.tbtechs.focusflow.ui.common
 
+import androidx.compose.ui.platform.LocalContext
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,13 +54,14 @@ import com.tbtechs.focusflow.ui.theme.DarkTextSecondary
 fun PinVerifyModal(
     visible: Boolean,
     pinType: PinType,
-    title: String = "Verify Password",
-    description: String = "Enter your password to continue.",
+    title: String = stringResource(R.string.pin_verify_title),
+    description: String = stringResource(R.string.pin_verify_desc),
     verify: (String) -> Boolean,
     onVerified: (String) -> Unit,
     onCancel: () -> Unit,
 ) {
     if (!visible) return
+    val context = LocalContext.current
     var password by remember(visible) { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -65,7 +69,7 @@ fun PinVerifyModal(
 
     fun confirm() {
         if (password.isBlank()) {
-            error = "Enter your password to continue."
+            error = context.getString(R.string.pin_verify_desc)
             return
         }
         if (verify(password)) {
@@ -77,9 +81,10 @@ fun PinVerifyModal(
             attempts += 1
             password = ""
             error = if (attempts >= 3) {
-                "Incorrect password. Check where you stored it when you set it up."
+                context.getString(R.string.pin_wrong_stored)
             } else {
-                "Incorrect password. ${3 - attempts} attempt${if (3 - attempts == 1) "" else "s"} left before lock."
+                val left = 3 - attempts
+                context.getString(if (left == 1) R.string.pin_wrong_left_one else R.string.pin_wrong_left_many, left)
             }
         }
     }
@@ -128,7 +133,7 @@ fun PinVerifyModal(
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = {
                         Text(
-                            if (pinType == PinType.FOCUS) "Focus password" else "Defense password",
+                            stringResource(if (pinType == PinType.FOCUS) R.string.pin_field_focus else R.string.def_pin_field),
                             color = DarkTextMuted,
                             fontSize = 13.sp,
                         )
@@ -139,7 +144,7 @@ fun PinVerifyModal(
                         IconButton(onClick = { showPassword = !showPassword }) {
                             Icon(
                                 if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = if (showPassword) "Hide" else "Show",
+                                contentDescription = stringResource(if (showPassword) R.string.pin_hide else R.string.pin_show),
                                 tint = DarkTextSecondary,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -169,7 +174,7 @@ fun PinVerifyModal(
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 modifier = Modifier.defaultMinSize(minHeight = 44.dp),
             ) {
-                Text("Confirm", fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(stringResource(R.string.def_confirm), fontWeight = FontWeight.SemiBold, color = Color.White)
             }
         },
         dismissButton = {
@@ -178,7 +183,7 @@ fun PinVerifyModal(
                  shape = MaterialTheme.shapes.small,
                 modifier = Modifier.defaultMinSize(minHeight = 44.dp),
             ) {
-                Text("Cancel", color = DarkTextSecondary)
+                Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
             }
         },
     )
