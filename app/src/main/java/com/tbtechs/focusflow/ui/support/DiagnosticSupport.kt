@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.ui.support
 
+import com.tbtechs.focusflow.R
 import android.app.Activity
 import android.content.ClipData
 import android.content.Context
@@ -69,7 +70,7 @@ fun shareDiagnosticsFile(context: Context, report: DiagnosticsReport): Boolean {
             clipData = ClipData.newRawUri("diagnostic log", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startSafely(context, Intent.createChooser(send, "Send diagnostic log"))
+        startSafely(context, Intent.createChooser(send, context.getString(R.string.dg_chooser)))
     } catch (_: Exception) {
         false
     }

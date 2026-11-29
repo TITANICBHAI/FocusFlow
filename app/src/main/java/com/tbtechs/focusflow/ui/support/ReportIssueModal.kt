@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.support
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -151,7 +153,7 @@ fun ReportIssueModal(
                         )
                     }
                     Text(
-                        "Report an Issue",
+                        stringResource(R.string.ri_title),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
@@ -161,7 +163,7 @@ fun ReportIssueModal(
                 IconButton(onClick = onClose, enabled = !busy) {
                     Icon(
                         Icons.Outlined.Close,
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.ef_close),
                         tint = DarkTextSecondary,
                     )
                 }
@@ -187,7 +189,7 @@ fun ReportIssueModal(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        "This opens your email app with a pre-filled draft addressed to tbtechsdev@gmail.com (newest log lines included). Or share the full log as a .txt file. Review everything and tap Send yourself — nothing is transmitted automatically.",
+                        stringResource(R.string.ri_intro, SUPPORT_EMAIL),
                         fontSize = 12.5.sp,
                         lineHeight = 17.sp,
                         color = DarkTextSecondary,
@@ -198,7 +200,7 @@ fun ReportIssueModal(
             // 1. Report Type Selection (12a)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "WHAT WOULD YOU LIKE TO SHARE?",
+                    stringResource(R.string.ri_share_head),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = BrandPrimary,
@@ -238,7 +240,11 @@ fun ReportIssueModal(
                                     )
                                 }
                                 Text(
-                                    text = type.label,
+                                    text = stringResource(when (type) {
+                                        DiagnosticsReportType.BUG -> R.string.ri_type_bug
+                                        DiagnosticsReportType.FEEDBACK -> R.string.ri_type_feedback
+                                        DiagnosticsReportType.REVIEW -> R.string.ri_type_review
+                                    }),
                                     fontSize = 13.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = textColor,
@@ -252,18 +258,14 @@ fun ReportIssueModal(
             // 2. Message / What happened field (12a)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    if (reportType == DiagnosticsReportType.BUG) "WHAT HAPPENED?" else "YOUR MESSAGE",
+                    stringResource(if (reportType == DiagnosticsReportType.BUG) R.string.ri_head_bug else R.string.ri_head_msg),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = BrandPrimary,
                     letterSpacing = 0.5.sp,
                 )
                 Text(
-                    if (reportType == DiagnosticsReportType.BUG) {
-                        "Describe what you were doing, what went wrong, and any error message you noticed."
-                    } else {
-                        "Your feedback helps us refine FocusFlow. Share your suggestions or thoughts."
-                    },
+                    stringResource(if (reportType == DiagnosticsReportType.BUG) R.string.ri_hint_bug else R.string.ri_hint_fb),
                     fontSize = 12.sp,
                     color = DarkTextSecondary,
                     lineHeight = 16.sp,
@@ -277,7 +279,7 @@ fun ReportIssueModal(
                     maxLines = 7,
                     placeholder = {
                         Text(
-                            "e.g. When I turned on Focus Mode, blocked apps opened for a second before closing...",
+                            stringResource(R.string.ri_placeholder),
                             color = DarkTextMuted,
                             fontSize = 13.sp,
                         )
@@ -321,21 +323,21 @@ fun ReportIssueModal(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Include diagnostic logs",
+                            stringResource(R.string.ri_logs_title),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = DarkTextPrimary,
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
-                            "Includes recent app events and device Android version to help troubleshoot.",
+                            stringResource(R.string.ri_logs_desc),
                             fontSize = 12.sp,
                             color = DarkTextSecondary,
                             lineHeight = 16.sp,
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Personal files, contacts, installed-app lists, and location are never collected or included.",
+                            stringResource(R.string.ri_logs_privacy),
                             fontSize = 11.5.sp,
                             color = DarkTextMuted,
                             lineHeight = 15.sp,
@@ -372,9 +374,9 @@ fun ReportIssueModal(
                     busy = false
                     statusSuccess = opened
                     statusMessage = if (opened) {
-                        "Email draft opened in your email app. Tap Send when ready."
+                        context.getString(R.string.ri_ok_draft)
                     } else {
-                        "No email app found. Please email tbtechsdev@gmail.com manually."
+                        context.getString(R.string.ri_no_mail, SUPPORT_EMAIL)
                     }
                 },
                 enabled = !busy,
@@ -393,7 +395,7 @@ fun ReportIssueModal(
                     ) {
                         Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(
-                            "Open Email Draft",
+                            stringResource(R.string.ri_open_draft),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -407,9 +409,9 @@ fun ReportIssueModal(
                         val opened = shareDiagnosticsFile(context, currentReport())
                         statusSuccess = opened
                         statusMessage = if (opened) {
-                            "Pick your email app. The full log is attached as a .txt file."
+                            context.getString(R.string.ri_share_ok)
                         } else {
-                            "Could not prepare the log file. Use Open Email Draft instead."
+                            context.getString(R.string.ri_share_fail)
                         }
                     },
                     enabled = !busy,
@@ -420,7 +422,7 @@ fun ReportIssueModal(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Share full log as .txt", fontSize = 14.sp)
+                    Text(stringResource(R.string.ri_share_log), fontSize = 14.sp)
                 }
             }
 
@@ -434,7 +436,7 @@ fun ReportIssueModal(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 44.dp),
             ) {
-                Text("Cancel", fontSize = 14.sp)
+                Text(stringResource(R.string.def_cancel), fontSize = 14.sp)
             }
 
             Spacer(Modifier.height(16.dp))

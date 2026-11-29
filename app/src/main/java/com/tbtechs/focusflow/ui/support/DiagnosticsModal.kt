@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.support
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,7 +98,7 @@ fun DiagnosticsModal(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "Diagnostics",
+                        stringResource(R.string.dg_title),
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f),
                     )
@@ -107,7 +109,7 @@ fun DiagnosticsModal(
                         },
                         enabled = displayedLogs.isNotEmpty(),
                     ) {
-                        Icon(Icons.Outlined.ContentCopy, contentDescription = "Copy all logs")
+                        Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.dg_copy_all))
                     }
                     IconButton(
                         onClick = { clearConfirmationVisible = true },
@@ -115,12 +117,12 @@ fun DiagnosticsModal(
                     ) {
                         Icon(
                             Icons.Outlined.DeleteOutline,
-                            contentDescription = "Clear logs",
+                            contentDescription = stringResource(R.string.dg_clear_cd),
                             tint = MaterialTheme.colorScheme.error,
                         )
                     }
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Close")
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.ef_close))
                     }
                 }
                 HorizontalDivider()
@@ -139,7 +141,7 @@ fun DiagnosticsModal(
                     DiagnosticLegend(DiagnosticLogLevel.ERROR, MaterialTheme.colorScheme.error)
                     Spacer(Modifier.weight(1f))
                     Text(
-                        "${displayedLogs.size} entries",
+                        stringResource(R.string.dg_entries, displayedLogs.size),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -160,14 +162,14 @@ fun DiagnosticsModal(
                     ) {
                         Icon(Icons.Outlined.Send, contentDescription = null)
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Help us fix this", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.dg_help_title), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "Send these logs only when you choose to report an issue.",
+                                stringResource(R.string.dg_help_body),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
                         Button(onClick = { reportVisible = true }) {
-                            Text("Report")
+                            Text(stringResource(R.string.dg_report))
                         }
                     }
                 }
@@ -198,7 +200,7 @@ fun DiagnosticsModal(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    "No logs yet.",
+                                    stringResource(R.string.dg_none),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -219,7 +221,7 @@ fun DiagnosticsModal(
                     OutlinedButton(onClick = onRefresh, enabled = !loading) {
                         Icon(Icons.Outlined.Refresh, contentDescription = null)
                         Spacer(Modifier.size(6.dp))
-                        Text(if (copied) "Copied" else "Refresh")
+                        Text(stringResource(if (copied) R.string.dg_copied else R.string.perm_refresh))
                     }
                 }
             }
@@ -229,8 +231,8 @@ fun DiagnosticsModal(
     if (clearConfirmationVisible) {
         AlertDialog(
             onDismissRequest = { clearConfirmationVisible = false },
-            title = { Text("Clear logs?") },
-            text = { Text("Delete all diagnostic logs from this device?") },
+            title = { Text(stringResource(R.string.dg_clear_title)) },
+            text = { Text(stringResource(R.string.dg_clear_body)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -239,12 +241,12 @@ fun DiagnosticsModal(
                         onClearLogs()
                     },
                 ) {
-                    Text("Clear")
+                    Text(stringResource(R.string.dg_clear))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { clearConfirmationVisible = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.def_cancel))
                 }
             },
         )
@@ -274,18 +276,18 @@ private fun AlarmCapabilitySnapshotsCard(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Task alarm capabilities", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.dg_alarm_title), style = MaterialTheme.typography.titleSmall)
             if (snapshots.isEmpty()) {
                 Text(
-                    "No schedule or fire snapshot has been recorded yet.",
+                    stringResource(R.string.dg_alarm_none),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 snapshots.forEach { snapshot ->
                     val phaseLabel = when (snapshot.phase) {
-                        "schedule" -> "At schedule"
-                        "fire" -> "At alarm fire"
+                        "schedule" -> stringResource(R.string.dg_phase_schedule)
+                        "fire" -> stringResource(R.string.dg_phase_fire)
                         else -> snapshot.phase
                     }
                     Text(
@@ -303,8 +305,9 @@ private fun AlarmCapabilitySnapshotsCard(
     }
 }
 
+@Composable
 private fun formatSnapshotTime(epochMs: Long): String {
-    if (epochMs <= 0L) return "time unavailable"
+    if (epochMs <= 0L) return stringResource(R.string.dg_time_unavailable)
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS z")
         .withZone(ZoneId.systemDefault())
     return formatter.format(Instant.ofEpochMilli(epochMs))
