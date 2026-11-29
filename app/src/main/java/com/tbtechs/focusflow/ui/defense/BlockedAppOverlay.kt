@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.defense
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,7 +36,7 @@ import com.tbtechs.focusflow.ui.theme.scaledSp
  */
 @Composable
 fun BlockedAppOverlay(
-    appName: String = "This app",
+    appName: String? = null,
     onGoHome: () -> Unit = {},
 ) {
     Column(
@@ -49,26 +51,26 @@ fun BlockedAppOverlay(
             modifier = Modifier.size(56.dp),
         )
         Text(
-            "$appName is blocked",
+            stringResource(R.string.bao_title, appName ?: stringResource(R.string.bao_default_name)),
             color = RefText,
             fontSize = 22.scaledSp,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
             modifier = Modifier.padding(top = 16.dp),
         )
         Text(
-            "FocusFlow is protecting your current focus plan.",
+            stringResource(R.string.bao_body),
             color = RefSecondary,
             fontSize = 13.scaledSp,
             lineHeight = 19.scaledSp,
             modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
         )
         FocusFlowPrimaryButton(
-            text = "Go home",
+            text = stringResource(R.string.bao_home),
             onClick = onGoHome,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            "This restriction will lift when the active focus plan ends.",
+            stringResource(R.string.bao_note),
             color = RefMuted,
             fontSize = 11.scaledSp,
             modifier = Modifier.padding(top = 12.dp),

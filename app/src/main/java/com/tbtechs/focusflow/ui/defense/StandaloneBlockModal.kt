@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.defense
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
@@ -221,8 +223,8 @@ fun StandaloneBlockModal(
 
     fun save() {
         when {
-            selected.isEmpty() -> errorMessage = "Select at least one app to block."
-            until <= System.currentTimeMillis() -> errorMessage = "Choose an expiry time in the future."
+            selected.isEmpty() -> errorMessage = context.getString(R.string.sb_pick_app)
+            until <= System.currentTimeMillis() -> errorMessage = context.getString(R.string.sb_future_expiry)
             locked && sessionPinSet && verifyPin != null -> {
                 pendingSave = true
                 clearPin = ""
@@ -272,7 +274,7 @@ fun StandaloneBlockModal(
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                             ) {
-                                Text("Cancel", color = DarkTextSecondary, fontSize = 15.scaledSp)
+                                Text(stringResource(R.string.def_cancel), color = DarkTextSecondary, fontSize = 15.scaledSp)
                             }
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -287,7 +289,7 @@ fun StandaloneBlockModal(
                                     )
                                 }
                                 Text(
-                                    text = if (locked) "Block Active" else "Standalone Blocking",
+                                    text = stringResource(if (locked) R.string.sb_title_active else R.string.sb_title),
                                     fontSize = 18.scaledSp,
                                     fontWeight = FontWeight.Bold,
                                     color = DarkTextPrimary,
@@ -305,7 +307,7 @@ fun StandaloneBlockModal(
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                             ) {
-                                Text("Save", fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.kw_save), fontWeight = FontWeight.SemiBold)
                             }
                         }
                         HorizontalDivider(color = DarkBorder)
@@ -342,7 +344,7 @@ fun StandaloneBlockModal(
                                         modifier = Modifier.size(20.dp),
                                     )
                                     Text(
-                                        text = "The expiry and existing blocked apps are locked. You can still add apps and extend the block.",
+                                        text = stringResource(R.string.sb_locked_note),
                                         fontSize = 13.scaledSp,
                                         color = Color(0xFFFDE68A),
                                         lineHeight = 18.scaledSp,
@@ -394,13 +396,13 @@ fun StandaloneBlockModal(
                                         verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
                                         Text(
-                                            text = "Want a stronger block?",
+                                            text = stringResource(R.string.sb_stronger_title),
                                             fontSize = 14.scaledSp,
                                             fontWeight = FontWeight.Bold,
                                             color = DarkTextPrimary,
                                         )
                                         Text(
-                                            text = "1. Select Settings in this app list.\n2. In the Defense tab, turn on Protect system controls.",
+                                            text = stringResource(R.string.sb_stronger_body),
                                             fontSize = 12.scaledSp,
                                             lineHeight = 17.scaledSp,
                                             color = DarkTextSecondary,
@@ -415,7 +417,7 @@ fun StandaloneBlockModal(
                                     ) {
                                         Icon(
                                             Icons.Outlined.Close,
-                                            contentDescription = "Dismiss",
+                                            contentDescription = stringResource(R.string.sb_dismiss),
                                             tint = DarkTextMuted,
                                             modifier = Modifier.size(16.dp),
                                         )
@@ -433,7 +435,7 @@ fun StandaloneBlockModal(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = if (locked) "BLOCK UNTIL (LOCKED)" else "BLOCK EXPIRY",
+                            text = stringResource(if (locked) R.string.sb_expiry_locked else R.string.sb_expiry),
                             fontSize = 12.scaledSp,
                             fontWeight = FontWeight.Bold,
                             color = DarkTextMuted,
@@ -513,7 +515,7 @@ fun StandaloneBlockModal(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
-                                    "Add time:",
+                                    stringResource(R.string.sb_add_time),
                                     fontSize = 13.scaledSp,
                                     color = DarkTextSecondary,
                                     fontWeight = FontWeight.Medium,
@@ -528,7 +530,7 @@ fun StandaloneBlockModal(
                                             .padding(horizontal = 12.dp, vertical = 6.dp),
                                     ) {
                                         Text(
-                                            "+${if (minutes >= 60) "${minutes / 60}h" else "${minutes}m"}",
+                                            if (minutes >= 60) stringResource(R.string.sb_add_hr, (minutes / 60).toInt()) else stringResource(R.string.sb_add_min, minutes.toInt()),
                                             fontSize = 13.scaledSp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = BrandPrimary,
@@ -563,14 +565,14 @@ fun StandaloneBlockModal(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
                                     Text(
-                                        text = "PRESETS",
+                                        text = stringResource(R.string.sb_presets),
                                         fontSize = 12.scaledSp,
                                         fontWeight = FontWeight.Bold,
                                         color = DarkTextMuted,
                                         letterSpacing = 0.8.scaledSp,
                                     )
                                     Text(
-                                        text = "+ Save current selection",
+                                        text = stringResource(R.string.sb_save_selection),
                                         fontSize = 12.scaledSp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = if (selected.isNotEmpty()) BrandPrimary else DarkTextMuted,
@@ -585,7 +587,7 @@ fun StandaloneBlockModal(
 
                                 if (presets.isEmpty()) {
                                     Text(
-                                        "Select apps below, then tap “+ Save current selection” to create your first preset.",
+                                        stringResource(R.string.sb_presets_hint),
                                         color = DarkTextSecondary,
                                         fontSize = 12.scaledSp,
                                         lineHeight = 17.scaledSp,
@@ -611,7 +613,7 @@ fun StandaloneBlockModal(
                                             ) {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     Text(
-                                                        "${preset.name} (${preset.packages.size})",
+                                                        stringResource(R.string.sb_preset_chip, preset.name, preset.packages.size),
                                                         fontSize = 13.scaledSp,
                                                         color = DarkTextPrimary,
                                                     )
@@ -621,7 +623,7 @@ fun StandaloneBlockModal(
                                                     ) {
                                                         Icon(
                                                             Icons.Outlined.Delete,
-                                                            contentDescription = "Delete preset",
+                                                            contentDescription = stringResource(R.string.sb_delete_preset_cd),
                                                             tint = DarkTextMuted,
                                                             modifier = Modifier.size(16.dp),
                                                         )
@@ -648,7 +650,7 @@ fun StandaloneBlockModal(
                                 OutlinedTextField(
                                     value = presetName,
                                     onValueChange = { presetName = it },
-                                    placeholder = { Text("Preset name", color = DarkTextMuted) },
+                                    placeholder = { Text(stringResource(R.string.sb_preset_name), color = DarkTextMuted) },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
                                     shape = RoundedCornerShape(12.dp),
@@ -678,10 +680,10 @@ fun StandaloneBlockModal(
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                                 ) {
-                                    Text("Save")
+                                    Text(stringResource(R.string.kw_save))
                                 }
                                 IconButton(onClick = { showPresetForm = false }) {
-                                    Icon(Icons.Outlined.Close, contentDescription = "Cancel", tint = DarkTextMuted)
+                                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.def_cancel), tint = DarkTextMuted)
                                 }
                             }
                         }
@@ -711,13 +713,13 @@ fun StandaloneBlockModal(
                             Icon(Icons.Outlined.Settings, contentDescription = null, tint = DarkTextSecondary, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                "Advanced",
+                                stringResource(R.string.sb_advanced),
                                 fontSize = 14.scaledSp,
                                 modifier = Modifier.weight(1f),
                             )
                             Icon(
                                 imageVector = if (advanced) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                                contentDescription = if (advanced) "Collapse Advanced" else "Expand Advanced",
+                                contentDescription = stringResource(if (advanced) R.string.sb_collapse_adv else R.string.sb_expand_adv),
                                 tint = DarkTextSecondary,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -747,7 +749,7 @@ fun StandaloneBlockModal(
                                     onClick = {
                                         val pkg = manual.trim().lowercase()
                                         if (pkg.contains('.') && isNeverBlockPackage(pkg, context.packageName)) {
-                                            errorMessage = "This system app is protected and cannot be blocked."
+                                            errorMessage = context.getString(R.string.sb_protected_app)
                                         } else if (pkg.contains('.')) {
                                             selected = selected + pkg
                                             manual = ""
@@ -759,7 +761,7 @@ fun StandaloneBlockModal(
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                                 ) {
-                                    Text("Add")
+                                    Text(stringResource(R.string.sb_add))
                                 }
                             }
                         }
@@ -778,14 +780,14 @@ fun StandaloneBlockModal(
                             value = search,
                             onValueChange = { search = it },
                             modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Search installed apps", color = DarkTextMuted) },
+                            placeholder = { Text(stringResource(R.string.sb_search_apps), color = DarkTextMuted) },
                             leadingIcon = {
                                 Icon(Icons.Outlined.Search, contentDescription = null, tint = DarkTextSecondary)
                             },
                             trailingIcon = {
                                 if (search.isNotBlank()) {
                                     IconButton(onClick = { search = "" }) {
-                                        Icon(Icons.Outlined.Close, contentDescription = "Clear search", tint = DarkTextMuted)
+                                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.sb_clear_search_cd), tint = DarkTextMuted)
                                     }
                                 }
                             },
@@ -802,9 +804,9 @@ fun StandaloneBlockModal(
                         )
                         Text(
                             text = if (selected.isEmpty()) {
-                                "Tap apps below to block them"
+                                stringResource(R.string.sb_tap_to_block)
                             } else {
-                                "${selected.size} app${if (selected.size == 1) "" else "s"} selected — tap to toggle"
+                                stringResource(if (selected.size == 1) R.string.sb_n_selected_one else R.string.sb_n_selected_many, selected.size)
                             },
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
@@ -832,13 +834,13 @@ fun StandaloneBlockModal(
                                     modifier = Modifier.size(36.dp),
                                 )
                                 Text(
-                                    text = "Loading installed apps…",
+                                    text = stringResource(R.string.sb_loading_apps),
                                     fontSize = 14.scaledSp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = DarkTextPrimary,
                                 )
                                 Text(
-                                    text = "Scanning device applications",
+                                    text = stringResource(R.string.sb_scanning),
                                     fontSize = 12.scaledSp,
                                     color = DarkTextMuted,
                                 )
@@ -864,7 +866,7 @@ fun StandaloneBlockModal(
                                     modifier = Modifier.size(32.dp),
                                 )
                                 Text(
-                                    text = if (search.isNotBlank()) "No apps matching \"$search\"" else "No installed apps found",
+                                    text = if (search.isNotBlank()) stringResource(R.string.sb_no_match, search) else stringResource(R.string.sb_none_found),
                                     fontSize = 13.5.scaledSp,
                                     color = DarkTextSecondary,
                                 )
@@ -875,7 +877,7 @@ fun StandaloneBlockModal(
                 if (!loadingApps && installedAppsState.error != null) {
                     item {
                         Text(
-                            "Installed apps could not be loaded. Close and reopen this screen to retry.",
+                            stringResource(R.string.sb_load_failed),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -916,7 +918,7 @@ fun StandaloneBlockModal(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Manual Package",
+                                        text = stringResource(R.string.sb_manual_pkg),
                                         fontSize = 14.5.scaledSp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = DarkTextPrimary,
@@ -1038,7 +1040,7 @@ fun StandaloneBlockModal(
                                         modifier = Modifier.size(13.dp),
                                     )
                                     Text(
-                                        text = if (allowance == null) "Add daily allowance" else allowanceSummary(allowance),
+                                        text = if (allowance == null) stringResource(R.string.sb_add_allowance) else allowanceSummary(allowance),
                                         fontSize = 11.scaledSp,
                                         color = if (allowance != null) Color(0xFFFBBF24) else DarkTextSecondary,
                                         modifier = Modifier.weight(1f),
@@ -1072,7 +1074,7 @@ fun StandaloneBlockModal(
                                     modifier = Modifier.size(13.dp),
                                 )
                                 Text(
-                                    text = if (vpnBlocked) "Blocked from internet (VPN)" else "Add network block (VPN)",
+                                    text = if (vpnBlocked) stringResource(R.string.sb_vpn_blocked) else stringResource(R.string.sb_vpn_add),
                                     fontSize = 11.scaledSp,
                                     color = if (vpnBlocked) BrandPrimaryLight else DarkTextSecondary,
                                     modifier = Modifier.weight(1f),
@@ -1111,8 +1113,8 @@ fun StandaloneBlockModal(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Clear Block", fontWeight = FontWeight.Bold) },
-            text = { Text("This disables the standalone block and allows all apps again.") },
+            title = { Text(stringResource(R.string.sb_clear_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.sb_clear_body)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -1128,7 +1130,7 @@ fun StandaloneBlockModal(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Clear", color = Color.White)
+                    Text(stringResource(R.string.sb_clear_btn), color = Color.White)
                 }
             },
             dismissButton = {
@@ -1137,7 +1139,7 @@ fun StandaloneBlockModal(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -1153,12 +1155,12 @@ fun StandaloneBlockModal(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Session Password Required", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.sb_pwd_title), fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
                     value = clearPin,
                     onValueChange = { clearPin = it },
-                    label = { Text("Password", color = DarkTextMuted) },
+                    label = { Text(stringResource(R.string.sb_pwd_label), color = DarkTextMuted) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -1188,7 +1190,7 @@ fun StandaloneBlockModal(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Confirm", color = Color.White)
+                    Text(stringResource(R.string.def_confirm), color = Color.White)
                 }
             },
             dismissButton = {
@@ -1197,7 +1199,7 @@ fun StandaloneBlockModal(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -1231,7 +1233,7 @@ private fun AppSelectionIndicator(
         if (selected) {
             Icon(
                 Icons.Outlined.Block,
-                contentDescription = "Blocked",
+                contentDescription = stringResource(R.string.sb_blocked_cd),
                 tint = Color.White,
                 modifier = Modifier.size(16.dp),
             )
@@ -1258,7 +1260,7 @@ private fun ExpiryLockedChip(
         ) {
             Icon(
                 Icons.Outlined.Lock,
-                contentDescription = "Locked",
+                contentDescription = stringResource(R.string.sb_locked_cd),
                 tint = Color(0xFF9CA3AF),
                 modifier = Modifier.size(16.dp),
             )
@@ -1272,11 +1274,12 @@ private fun ExpiryLockedChip(
     }
 }
 
+@Composable
 private fun allowanceSummary(entry: DailyAllowanceEntry): String =
     when (entry.mode) {
-        "count" -> "${entry.countPerDay}×/day"
-        "interval" -> "${entry.intervalMinutes} min every ${entry.intervalHours} hr"
-        else -> "${entry.budgetMinutes} min/day"
+        "count" -> stringResource(R.string.sb_sum_count, entry.countPerDay)
+        "interval" -> stringResource(R.string.sb_sum_interval, entry.intervalMinutes, entry.intervalHours)
+        else -> stringResource(R.string.sb_sum_budget, entry.budgetMinutes)
     }
 
 @Composable
@@ -1332,7 +1335,7 @@ private fun InlineAllowanceEditor(
                     modifier = Modifier.size(15.dp),
                 )
                 Text(
-                    "Daily allowance:",
+                    stringResource(R.string.sb_daily_allowance_colon),
                     color = Color(0xFFF59E0B),
                     fontSize = 12.5.scaledSp,
                     fontWeight = FontWeight.Bold,
@@ -1350,7 +1353,7 @@ private fun InlineAllowanceEditor(
             ) {
                 Icon(
                     Icons.Outlined.Close,
-                    contentDescription = "Remove daily allowance",
+                    contentDescription = stringResource(R.string.sb_remove_allowance_cd),
                     tint = DarkTextMuted,
                     modifier = Modifier.size(15.dp),
                 )
@@ -1362,19 +1365,19 @@ private fun InlineAllowanceEditor(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             AllowanceModeButton(
-                label = "Count",
+                label = stringResource(R.string.sb_mode_count),
                 selected = entry.mode == "count",
                 onClick = { update(mode = "count") },
                 modifier = Modifier.weight(1f),
             )
             AllowanceModeButton(
-                label = "Time",
+                label = stringResource(R.string.sb_mode_time),
                 selected = entry.mode == "time_budget",
                 onClick = { update(mode = "time_budget") },
                 modifier = Modifier.weight(1f),
             )
             AllowanceModeButton(
-                label = "Interval",
+                label = stringResource(R.string.sb_mode_interval),
                 selected = entry.mode == "interval",
                 onClick = { update(mode = "interval") },
                 modifier = Modifier.weight(1f),
@@ -1383,28 +1386,28 @@ private fun InlineAllowanceEditor(
 
         when (entry.mode) {
             "count" -> AllowanceStepperRow(
-                label = "Opens per day",
+                label = stringResource(R.string.sb_opens_per_day),
                 value = "${entry.countPerDay}",
                 onDecrease = { update(count = entry.countPerDay - 1) },
                 onIncrease = { update(count = entry.countPerDay + 1) },
             )
             "interval" -> {
                 AllowanceStepperRow(
-                    label = "Minutes per window",
-                    value = "${entry.intervalMinutes} min",
+                    label = stringResource(R.string.sb_minutes_per_window),
+                    value = stringResource(R.string.sb_min_short, entry.intervalMinutes),
                     onDecrease = { update(intervalMinutes = entry.intervalMinutes - 1) },
                     onIncrease = { update(intervalMinutes = entry.intervalMinutes + 1) },
                 )
                 AllowanceStepperRow(
-                    label = "Window size",
-                    value = "${entry.intervalHours} hr",
+                    label = stringResource(R.string.sb_window_size),
+                    value = stringResource(R.string.sb_hr_short, entry.intervalHours),
                     onDecrease = { update(intervalHours = entry.intervalHours - 1) },
                     onIncrease = { update(intervalHours = entry.intervalHours + 1) },
                 )
             }
             else -> AllowanceStepperRow(
-                label = "Minutes per day",
-                value = "${entry.budgetMinutes} min",
+                label = stringResource(R.string.sb_minutes_per_day),
+                value = stringResource(R.string.sb_min_short, entry.budgetMinutes),
                 onDecrease = { update(budgetMinutes = entry.budgetMinutes - 1) },
                 onIncrease = { update(budgetMinutes = entry.budgetMinutes + 1) },
             )
@@ -1458,7 +1461,7 @@ private fun AllowanceStepperRow(
             color = DarkTextSecondary,
             fontSize = 12.5.scaledSp,
         )
-        StepperButton(icon = Icons.Outlined.Remove, contentDescription = "Decrease", onClick = onDecrease)
+        StepperButton(icon = Icons.Outlined.Remove, contentDescription = stringResource(R.string.sb_decrease_cd), onClick = onDecrease)
         Text(
             value,
             modifier = Modifier.width(64.dp),
@@ -1467,7 +1470,7 @@ private fun AllowanceStepperRow(
             fontWeight = FontWeight.Bold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
-        StepperButton(icon = Icons.Outlined.Add, contentDescription = "Increase", onClick = onIncrease)
+        StepperButton(icon = Icons.Outlined.Add, contentDescription = stringResource(R.string.sb_increase_cd), onClick = onIncrease)
     }
 }
 
@@ -1523,7 +1526,7 @@ private fun StandaloneAllowanceDialog(
                 AppIcon(app.icon)
                 Column {
                     Text(
-                        text = "Daily Allowance",
+                        text = stringResource(R.string.settings_daily_allowance),
                         fontSize = 16.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
@@ -1543,7 +1546,7 @@ private fun StandaloneAllowanceDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(
-                    text = "Allow limited daily access during active block periods.",
+                    text = stringResource(R.string.sb_dlg_intro),
                     fontSize = 12.5.scaledSp,
                     color = DarkTextSecondary,
                 )
@@ -1558,9 +1561,9 @@ private fun StandaloneAllowanceDialog(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     val modes = listOf(
-                        "time_budget" to "Time Limit",
-                        "count" to "Launches",
-                        "interval" to "Cooldown",
+                        "time_budget" to stringResource(R.string.sb_dlg_mode_time),
+                        "count" to stringResource(R.string.sb_dlg_mode_count),
+                        "interval" to stringResource(R.string.sb_dlg_mode_interval),
                     )
                     modes.forEach { (m, label) ->
                         val isSelected = mode == m
@@ -1586,7 +1589,7 @@ private fun StandaloneAllowanceDialog(
                 when (mode) {
                     "time_budget" -> {
                         Text(
-                            text = "Daily Time Budget",
+                            text = stringResource(R.string.sb_dlg_time_title),
                             fontSize = 12.scaledSp,
                             fontWeight = FontWeight.Medium,
                             color = DarkTextPrimary,
@@ -1610,7 +1613,7 @@ private fun StandaloneAllowanceDialog(
                                         .padding(horizontal = 12.dp, vertical = 6.dp),
                                 ) {
                                     Text(
-                                        text = "${mins}m",
+                                        text = stringResource(R.string.sb_min_short, mins),
                                         fontSize = 12.scaledSp,
                                         fontWeight = FontWeight.Medium,
                                         color = if (isSelected) Color.White else DarkTextPrimary,
@@ -1621,7 +1624,7 @@ private fun StandaloneAllowanceDialog(
                     }
                     "count" -> {
                         Text(
-                            text = "Max Launches Per Day",
+                            text = stringResource(R.string.sb_dlg_count_title),
                             fontSize = 12.scaledSp,
                             fontWeight = FontWeight.Medium,
                             color = DarkTextPrimary,
@@ -1657,7 +1660,7 @@ private fun StandaloneAllowanceDialog(
                     }
                     "interval" -> {
                         Text(
-                            text = "Cooldown Interval Between Opens",
+                            text = stringResource(R.string.sb_dlg_interval_title),
                             fontSize = 12.scaledSp,
                             fontWeight = FontWeight.Medium,
                             color = DarkTextPrimary,
@@ -1682,7 +1685,7 @@ private fun StandaloneAllowanceDialog(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
-                                        text = "${mins}m",
+                                        text = stringResource(R.string.sb_min_short, mins),
                                         fontSize = 12.scaledSp,
                                         fontWeight = FontWeight.Medium,
                                         color = if (isSelected) Color.White else DarkTextPrimary,
@@ -1729,7 +1732,7 @@ private fun StandaloneAllowanceDialog(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.defaultMinSize(minHeight = 44.dp),
             ) {
-                Text("Set Allowance", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.sb_dlg_confirm), color = Color.White, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
@@ -1740,7 +1743,7 @@ private fun StandaloneAllowanceDialog(
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                     ) {
-                        Text("Remove", color = Color(0xFFEF4444), fontSize = 13.scaledSp)
+                        Text(stringResource(R.string.def_remove), color = Color(0xFFEF4444), fontSize = 13.scaledSp)
                     }
                 }
                 TextButton(
@@ -1748,7 +1751,7 @@ private fun StandaloneAllowanceDialog(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Cancel", color = DarkTextSecondary, fontSize = 13.scaledSp)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary, fontSize = 13.scaledSp)
                 }
             }
         },
