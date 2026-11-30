@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.focus
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -202,12 +204,12 @@ fun FocusScreen(
 
     fun confirmPin() {
         if (focusPin.isBlank()) {
-            focusPinError = "Enter your focus session password."
+            focusPinError = context.getString(R.string.fs_pin_enter)
             return
         }
         if (!settingsViewModel.verifyFocusPin(focusPin)) {
             focusPin = ""
-            focusPinError = "Incorrect password. Try again."
+            focusPinError = context.getString(R.string.fs_pin_wrong)
             return
         }
         val hash = pinManager.hash(focusPin)
@@ -357,13 +359,13 @@ fun FocusScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Accessibility permission needed",
+                                stringResource(R.string.fs_acc_needed),
                                 fontSize = 14.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = WarningText,
                             )
                             Text(
-                                "Focus Mode can't block apps without Accessibility access. Tap to open Settings.",
+                                stringResource(R.string.fs_acc_needed_body),
                                 fontSize = 12.scaledSp,
                                 color = WarningText.copy(alpha = 0.88f),
                                 lineHeight = 16.scaledSp,
@@ -499,10 +501,10 @@ fun FocusScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Permissions Required", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.fs_perm_title), fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    "FocusFlow needs Accessibility and Usage Access to block apps during Focus Mode. Grant them in Settings, then try again.",
+                    stringResource(R.string.fs_perm_body),
                 )
             },
             confirmButton = {
@@ -513,11 +515,11 @@ fun FocusScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("Open Permissions") }
+                ) { Text(stringResource(R.string.gs_go_12)) }
             },
             dismissButton = {
                 TextButton(onClick = { showPermissionDialog = false }) {
-                    Text("Not Now", color = DarkTextSecondary)
+                    Text(stringResource(R.string.stats_not_now), color = DarkTextSecondary)
                 }
             },
         )
@@ -529,18 +531,18 @@ fun FocusScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Stop Focus", fontWeight = FontWeight.Bold) },
-            text = { Text("End focus mode for this task? App blocking will stop.") },
+            title = { Text(stringResource(R.string.fs_stop_focus), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.fs_stop_msg)) },
             confirmButton = {
                 Button(
                     onClick = ::stopAfterConfirmation,
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("Stop") }
+                ) { Text(stringResource(R.string.photo_dl_stop)) }
             },
             dismissButton = {
                 TextButton(onClick = { showStopConfirmation = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -552,20 +554,20 @@ fun FocusScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Emergency Override", fontWeight = FontWeight.Bold, color = Color(0xFFEF4444)) },
+            title = { Text(stringResource(R.string.fs_emergency), fontWeight = FontWeight.Bold, color = Color(0xFFEF4444)) },
             text = {
-                Text("This will stop Focus Mode and be logged. Only use it in a genuine emergency.")
+                Text(stringResource(R.string.fs_override_msg))
             },
             confirmButton = {
                 Button(
                     onClick = ::overrideAfterConfirmation,
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("Override") }
+                ) { Text(stringResource(R.string.fs_override_btn)) }
             },
             dismissButton = {
                 TextButton(onClick = { showEmergencyConfirmation = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -582,14 +584,14 @@ fun FocusScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Stop Focus Session", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.fs_stop_session_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Enter your focus session password to end the session and stop all blocking.")
+                    Text(stringResource(R.string.fs_pin_msg))
                     OutlinedTextField(
                         value = focusPin,
                         onValueChange = { focusPin = it; focusPinError = null },
-                        label = { Text("Focus session password", color = DarkTextMuted) },
+                        label = { Text(stringResource(R.string.fs_pin_label), color = DarkTextMuted) },
                         singleLine = true,
                         isError = focusPinError != null,
                         visualTransformation = PasswordVisualTransformation(),
@@ -610,7 +612,7 @@ fun FocusScreen(
                     onClick = ::confirmPin,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("Confirm") }
+                ) { Text(stringResource(R.string.def_confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = {
@@ -618,7 +620,7 @@ fun FocusScreen(
                     pendingPinAction = null
                     focusPin = ""
                     focusPinError = null
-                }) { Text("Cancel", color = DarkTextSecondary) }
+                }) { Text(stringResource(R.string.def_cancel), color = DarkTextSecondary) }
             },
         )
     }
@@ -629,8 +631,8 @@ fun FocusScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Complete task?", fontWeight = FontWeight.Bold) },
-            text = { Text("Mark “${task.title}” as done?") },
+            title = { Text(stringResource(R.string.fs_complete_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.fs_complete_msg, task.title)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -644,11 +646,11 @@ fun FocusScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("Done") }
+                ) { Text(stringResource(R.string.stats_task_done)) }
             },
             dismissButton = {
                 TextButton(onClick = { showCompleteConfirmation = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -660,8 +662,8 @@ fun FocusScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Skip task?", fontWeight = FontWeight.Bold) },
-            text = { Text("Skip “${task.title}”?") },
+            title = { Text(stringResource(R.string.home_skip_task), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.fs_skip_msg, task.title)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -675,11 +677,11 @@ fun FocusScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("Skip") }
+                ) { Text(stringResource(R.string.home_skip_2)) }
             },
             dismissButton = {
                 TextButton(onClick = { showSkipConfirmation = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -723,14 +725,14 @@ private fun ReadyToFocusPanel(
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "Ready to focus?",
+                stringResource(R.string.fs_ready),
                 fontSize = 22.scaledSp,
                 fontWeight = FontWeight.Bold,
                 color = DarkTextPrimary,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Choose a task from Schedule to start a focused session.",
+                stringResource(R.string.fs_ready_sub),
                 fontSize = 15.scaledSp,
                 color = DarkTextSecondary,
                 lineHeight = 22.scaledSp,
@@ -747,7 +749,7 @@ private fun ReadyToFocusPanel(
             ) {
                  Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Open Schedule", fontSize = 15.scaledSp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.gs_go_5), fontSize = 15.scaledSp, fontWeight = FontWeight.SemiBold)
             }
 
             Spacer(Modifier.height(12.dp))
@@ -783,13 +785,13 @@ private fun ReadyToFocusPanel(
                     Spacer(Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Block Apps Without a Task",
+                            stringResource(R.string.sbs_headline_idle),
                             fontSize = 15.scaledSp,
                             fontWeight = FontWeight.SemiBold,
                             color = DarkTextPrimary,
                         )
                         Text(
-                            "Start a standalone block",
+                            stringResource(R.string.fs_standalone_sub),
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
                         )
@@ -833,13 +835,13 @@ private fun OrphanedFocusPanel(onStop: () -> Unit) {
             )
         }
         Text(
-            "Focus session needs attention",
+            stringResource(R.string.fs_attn_title),
             fontSize = 20.scaledSp,
             fontWeight = FontWeight.Bold,
             color = DarkTextPrimary,
         )
         Text(
-            "A focus session is active, but its task is no longer available. Stop the session here to clear blocking safely.",
+            stringResource(R.string.fs_attn_body),
             fontSize = 14.scaledSp,
             color = DarkTextSecondary,
             lineHeight = 20.scaledSp,
@@ -851,7 +853,7 @@ private fun OrphanedFocusPanel(onStop: () -> Unit) {
         ) {
             Icon(Icons.Outlined.StopCircle, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Stop Focus")
+            Text(stringResource(R.string.fs_stop_focus))
         }
     }
 }
@@ -915,12 +917,12 @@ private fun TaskFocusPanel(
                 Text(
                     text = when {
                         isFocusing && settings.pomodoroEnabled -> {
-                            if (focusBreakActive) "Focus Mode Active · Break · apps unlocked"
-                            else "Focus Mode Active · Work"
+                            if (focusBreakActive) stringResource(R.string.fs_status_break)
+                            else stringResource(R.string.fs_status_work)
                         }
-                        isFocusing -> "Focus Mode Active"
-                        displayOverdue -> "Task ended — choose next action"
-                        else -> "Task scheduled"
+                        isFocusing -> stringResource(R.string.fs_status_active)
+                        displayOverdue -> stringResource(R.string.fs_status_ended)
+                        else -> stringResource(R.string.fs_status_scheduled)
                     },
                     fontSize = 14.scaledSp,
                     fontWeight = FontWeight.SemiBold,
@@ -946,7 +948,7 @@ private fun TaskFocusPanel(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = task.remainingLabel(now),
+                        text = task.remainingLabel(now, stringResource(R.string.fs_just_ended)),
                         fontSize = 46.scaledSp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = (-1).scaledSp,
@@ -954,9 +956,9 @@ private fun TaskFocusPanel(
                     )
                     Text(
                         text = when {
-                            timeDisplay.justEnded -> "choose an action"
-                            displayOverdue -> "overdue"
-                            else -> "remaining"
+                            timeDisplay.justEnded -> stringResource(R.string.fs_choose_action)
+                            displayOverdue -> stringResource(R.string.fs_overdue_lc)
+                            else -> stringResource(R.string.fs_remaining)
                         },
                         fontSize = 13.scaledSp,
                         fontWeight = FontWeight.Medium,
@@ -989,7 +991,7 @@ private fun TaskFocusPanel(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                             text = if (displayOverdue) "Overdue" else "${(progress * 100).toInt()}% complete",
+                             text = if (displayOverdue) stringResource(R.string.fs_overdue) else stringResource(R.string.fs_pct_complete, (progress * 100).toInt()),
                             fontSize = 12.scaledSp,
                             color = DarkTextSecondary,
                         )
@@ -1031,7 +1033,7 @@ private fun TaskFocusPanel(
                 ) {
                     Icon(Icons.Outlined.Layers, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("+$otherActiveCount more active task${if (otherActiveCount == 1) "" else "s"}", color = BrandPrimary)
+                    Text(stringResource(if (otherActiveCount == 1) R.string.fs_more_active_one else R.string.fs_more_active_many, otherActiveCount), color = BrandPrimary)
                 }
             }
         }
@@ -1050,13 +1052,13 @@ private fun TaskFocusPanel(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            "Time's up — what next?",
+                            stringResource(R.string.fs_times_up),
                             fontSize = 16.scaledSp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFFCA5A5),
                         )
                         Text(
-                            "This task ran past its scheduled end. Choose an action to resolve it.",
+                            stringResource(R.string.fs_times_up_body),
                             fontSize = 13.scaledSp,
                             color = Color(0xFFFCA5A5).copy(alpha = 0.85f),
                         )
@@ -1073,7 +1075,7 @@ private fun TaskFocusPanel(
                             ) {
                                 Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(3.dp))
-                                Text("Done", fontSize = 12.scaledSp, maxLines = 1, softWrap = false)
+                                Text(stringResource(R.string.stats_task_done), fontSize = 12.scaledSp, maxLines = 1, softWrap = false)
                             }
                             Button(
                                 onClick = onExtend,
@@ -1087,7 +1089,7 @@ private fun TaskFocusPanel(
                             ) {
                                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(3.dp))
-                                Text("Extend", fontSize = 12.scaledSp, maxLines = 1, softWrap = false)
+                                Text(stringResource(R.string.home_extend), fontSize = 12.scaledSp, maxLines = 1, softWrap = false)
                             }
                             OutlinedButton(
                                 onClick = onSkip,
@@ -1100,7 +1102,7 @@ private fun TaskFocusPanel(
                                     vertical = 8.dp,
                                 ),
                             ) {
-                                Text("Skip", fontSize = 12.scaledSp, maxLines = 1, softWrap = false)
+                                Text(stringResource(R.string.home_skip_2), fontSize = 12.scaledSp, maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -1125,7 +1127,7 @@ private fun TaskFocusPanel(
                     ) {
                         Icon(FocusTabIcons.Active, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Activate Focus", fontSize = 16.scaledSp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.fs_activate), fontSize = 16.scaledSp, fontWeight = FontWeight.SemiBold)
                     }
                 } else if (isFocusing) {
                     OutlinedButton(
@@ -1140,7 +1142,7 @@ private fun TaskFocusPanel(
                     ) {
                         Icon(Icons.Outlined.StopCircle, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Stop Focus", fontSize = 15.scaledSp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.fs_stop_focus), fontSize = 15.scaledSp, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -1158,7 +1160,7 @@ private fun TaskFocusPanel(
                         ) {
                             Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Done")
+                            Text(stringResource(R.string.stats_task_done))
                         }
                         OutlinedButton(
                             onClick = onExtend,
@@ -1172,7 +1174,7 @@ private fun TaskFocusPanel(
                         ) {
                             Icon(Icons.Outlined.Alarm, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Extend")
+                            Text(stringResource(R.string.home_extend))
                         }
                     }
                 }
@@ -1195,13 +1197,13 @@ private fun TaskFocusPanel(
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Block apps while I work",
+                                    stringResource(R.string.fs_block_while),
                                     fontSize = 14.scaledSp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = DarkTextPrimary,
                                 )
                                 Text(
-                                    "Run a standalone block alongside this task",
+                                    stringResource(R.string.fs_block_while_sub),
                                     fontSize = 12.scaledSp,
                                     color = DarkTextSecondary,
                                 )
@@ -1224,7 +1226,7 @@ private fun TaskFocusPanel(
                     ) {
                         Icon(Icons.Outlined.Warning, contentDescription = null, tint = Color(0xFFEF4444), modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Emergency Override", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.fs_emergency), fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -1236,7 +1238,7 @@ private fun TaskFocusPanel(
                         Icon(Icons.Outlined.Block, contentDescription = null, tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            "Block running · ${settings.standaloneBlockPackages.size} apps · tap to manage",
+                            stringResource(R.string.fs_block_running, settings.standaloneBlockPackages.size),
                             color = Color(0xFFF87171),
                             fontSize = 13.scaledSp,
                         )
@@ -1249,8 +1251,8 @@ private fun TaskFocusPanel(
         if (isFocusing) {
             item {
                 Text(
-                    text = if (session?.allowedPackages.isNullOrEmpty()) "Allowed: all apps"
-                    else "Allowed: ${session?.allowedPackages?.joinToString()}",
+                    text = if (session?.allowedPackages.isNullOrEmpty()) stringResource(R.string.fs_allowed_all)
+                    else stringResource(R.string.fs_allowed_list, session?.allowedPackages?.joinToString().orEmpty()),
                     modifier = Modifier.padding(horizontal = 24.dp),
                     fontSize = 12.scaledSp,
                     color = DarkTextMuted,
@@ -1296,14 +1298,14 @@ private fun PomodoroStrip(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    if (breakActive) "☕ BREAK" else "🎯 WORK",
+                    if (breakActive) stringResource(R.string.fs_break_hdr) else stringResource(R.string.fs_work_hdr),
                     fontSize = 13.scaledSp,
                     fontWeight = FontWeight.Bold,
                     color = if (breakActive) Color(0xFF10B981) else BrandPrimary,
                 )
                 Text(
-                    if (breakActive) "${breakRemaining.focusDuration()} left"
-                    else "${((workMs - elapsed).coerceAtLeast(0L)).focusDuration()} left",
+                    if (breakActive) stringResource(R.string.fs_left, breakRemaining.focusDuration())
+                    else stringResource(R.string.fs_left, ((workMs - elapsed).coerceAtLeast(0L)).focusDuration()),
                     fontSize = 13.scaledSp,
                     fontWeight = FontWeight.SemiBold,
                     color = DarkTextPrimary,
@@ -1311,11 +1313,11 @@ private fun PomodoroStrip(
             }
             Text(
                 text = if (breakActive) {
-                    "Apps unlocked · blocking resumes in ${breakRemaining.focusDuration()}"
+                    stringResource(R.string.fs_break_unlocked, breakRemaining.focusDuration())
                 } else if (workCompleted) {
-                    "$breakMinutes min rest available · take a break to unlock apps"
+                    stringResource(R.string.fs_rest_available, breakMinutes)
                 } else {
-                    "${((workMs - elapsed).coerceAtLeast(0L)).focusDuration()} left in work session · $breakMinutes min break follows"
+                    stringResource(R.string.fs_work_left, ((workMs - elapsed).coerceAtLeast(0L)).focusDuration(), breakMinutes)
                 },
                 fontSize = 12.scaledSp,
                 color = DarkTextSecondary,
@@ -1331,7 +1333,7 @@ private fun PomodoroStrip(
                     ),
                     border = ButtonDefaults.outlinedButtonBorder.copy(brush = androidx.compose.ui.graphics.SolidColor(DarkBorder)),
                 ) {
-                    Text("End break early")
+                    Text(stringResource(R.string.fs_end_break))
                 }
             } else if (workCompleted) {
                 Button(
@@ -1340,7 +1342,7 @@ private fun PomodoroStrip(
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     shape = RoundedCornerShape(8.dp),
                 ) {
-                    Text("Take $breakMinutes min break")
+                    Text(stringResource(R.string.fs_take_break, breakMinutes))
                 }
             }
         }
@@ -1364,7 +1366,7 @@ private fun FocusPanelSwitcher(activePanel: FocusPanel, onSwitch: (FocusPanel) -
                 inactiveContainerColor = DarkCard,
                 inactiveContentColor = DarkTextSecondary,
             ),
-        ) { Text("Focus Task", fontWeight = FontWeight.SemiBold) }
+        ) { Text(stringResource(R.string.fs_panel_task), fontWeight = FontWeight.SemiBold) }
         SegmentedButton(
             selected = activePanel == FocusPanel.BLOCK,
             onClick = { onSwitch(FocusPanel.BLOCK) },
@@ -1375,7 +1377,7 @@ private fun FocusPanelSwitcher(activePanel: FocusPanel, onSwitch: (FocusPanel) -
                 inactiveContainerColor = DarkCard,
                 inactiveContentColor = DarkTextSecondary,
             ),
-        ) { Text("Block Active", fontWeight = FontWeight.SemiBold) }
+        ) { Text(stringResource(R.string.sb_title_active), fontWeight = FontWeight.SemiBold) }
     }
 }
 
@@ -1443,14 +1445,14 @@ private fun StandaloneBlockPanel(
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                "Apps Blocked",
+                stringResource(R.string.fs_blocked_title),
                 fontSize = 22.scaledSp,
                 fontWeight = FontWeight.Bold,
                 color = DarkTextPrimary,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "Standalone block is running. You can add more apps or extend the time, but cannot stop the block early.",
+                stringResource(R.string.fs_blocked_body),
                 fontSize = 14.scaledSp,
                 color = DarkTextSecondary,
                 lineHeight = 20.scaledSp,
@@ -1473,7 +1475,7 @@ private fun StandaloneBlockPanel(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        "BLOCK EXPIRES IN",
+                        stringResource(R.string.fs_expires_in),
                         fontSize = 12.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = blockAccent,
@@ -1497,7 +1499,10 @@ private fun StandaloneBlockPanel(
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            "${settings.standaloneBlockPackages.size} app${if (settings.standaloneBlockPackages.size == 1) "" else "s"} blocked · cannot stop early",
+                            stringResource(
+                                if (settings.standaloneBlockPackages.size == 1) R.string.fs_n_blocked_one else R.string.fs_n_blocked_many,
+                                settings.standaloneBlockPackages.size,
+                            ),
                             fontSize = 12.scaledSp,
                             color = blockDetailAccent,
                         )
@@ -1513,7 +1518,7 @@ private fun StandaloneBlockPanel(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    "ADD TIME",
+                    stringResource(R.string.fs_add_time),
                     fontSize = 12.scaledSp,
                     fontWeight = FontWeight.Bold,
                     color = DarkTextMuted,
@@ -1566,7 +1571,7 @@ private fun StandaloneBlockPanel(
             ) {
                 Icon(Icons.Outlined.Block, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Add More Apps to Block", fontSize = 15.scaledSp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.fs_add_more), fontSize = 15.scaledSp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -1581,7 +1586,7 @@ private fun QuickPresetStrip(
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                "QUICK PRESETS",
+                stringResource(R.string.fs_presets),
                 fontSize = 12.scaledSp,
                 fontWeight = FontWeight.Bold,
                 color = DarkTextMuted,
@@ -1589,7 +1594,7 @@ private fun QuickPresetStrip(
             )
             if (active) {
                 Text(
-                    "adds apps +1h",
+                    stringResource(R.string.fs_adds_hint),
                     fontSize = 11.scaledSp,
                     color = DarkTextMuted,
                 )
@@ -1597,7 +1602,7 @@ private fun QuickPresetStrip(
         }
         if (presets.isEmpty()) {
             Text(
-                "No saved presets yet. Use Add apps to create one.",
+                stringResource(R.string.fs_no_presets),
                 fontSize = 13.scaledSp,
                 color = DarkTextMuted,
             )
@@ -1625,7 +1630,11 @@ private fun QuickPresetStrip(
                                 color = DarkTextPrimary,
                             )
                             Text(
-                                "${preset.packages.size} app${if (preset.packages.size == 1) "" else "s"} · ${if (active) "add +1h" else "starts 1 hour"}",
+                                stringResource(
+                                    if (preset.packages.size == 1) R.string.fs_preset_one else R.string.fs_preset_many,
+                                    preset.packages.size,
+                                    stringResource(if (active) R.string.fs_preset_add else R.string.fs_preset_start),
+                                ),
                                 fontSize = 11.scaledSp,
                                 color = DarkTextSecondary,
                             )
@@ -1667,11 +1676,11 @@ private fun Task.progressNow(now: Long): Float {
     return ((now - start).toFloat() / (end - start).coerceAtLeast(1L)).coerceIn(0f, 1f)
 }
 
-private fun Task.remainingLabel(now: Long): String {
+private fun Task.remainingLabel(now: Long, justEndedLabel: String): String {
     val remaining = remainingMillis(now)
     val timeDisplay = taskTimeDisplay(parseMillis(endTime), now)
     return when {
-        timeDisplay.justEnded -> "Just ended"
+        timeDisplay.justEnded -> justEndedLabel
         timeDisplay.overdueMinutes != null -> "+${timeDisplay.overdueMinutes}m"
         timeDisplay.secondsRemaining != null -> {
             val seconds = timeDisplay.secondsRemaining
