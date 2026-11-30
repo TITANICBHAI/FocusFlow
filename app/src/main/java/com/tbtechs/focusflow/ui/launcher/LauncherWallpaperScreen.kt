@@ -1,5 +1,8 @@
 package com.tbtechs.focusflow.ui.launcher
 
+import androidx.annotation.StringRes
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.app.WallpaperManager
 import android.content.Intent
 import android.widget.Toast
@@ -87,6 +90,25 @@ import kotlinx.coroutines.withContext
 private const val ADAPTIVE_ID = "adaptive"
 private const val CUSTOM_ID = "custom"
 
+@StringRes
+internal fun wallpaperNameRes(id: String): Int? = when (id) {
+    "midnight" -> R.string.wp_n_midnight
+    "obsidian" -> R.string.wp_n_obsidian
+    "fog" -> R.string.wp_n_fog
+    "aurora" -> R.string.wp_n_aurora
+    "dusk" -> R.string.wp_n_dusk
+    "forest" -> R.string.wp_n_forest
+    "ocean" -> R.string.wp_n_ocean
+    "graphite" -> R.string.wp_n_graphite
+    "nebula" -> R.string.wp_n_nebula
+    "neon" -> R.string.wp_n_neon
+    "ember" -> R.string.wp_n_ember
+    "glacier" -> R.string.wp_n_glacier
+    "lagoon" -> R.string.wp_n_lagoon
+    "sakura" -> R.string.wp_n_sakura
+    else -> null
+}
+
 private class WallpaperTileInfo(
     val id: String,
     val title: String,
@@ -158,7 +180,7 @@ internal fun LauncherWallpaperScreen(
                     }
                     offerPhone = true
                 } else {
-                    Toast.makeText(context, "That image could not be used as a wallpaper.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.wp_err_image), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -197,7 +219,7 @@ internal fun LauncherWallpaperScreen(
             }
             working = false
             if (outcome == null) {
-                Toast.makeText(context, "Couldn't set the phone wallpaper.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.getString(R.string.wp_err_set), Toast.LENGTH_LONG).show()
             } else {
                 Toast.makeText(context, PhoneWallpaper.message(outcome.first), Toast.LENGTH_LONG).show()
                 pendingPicker = outcome.second
@@ -205,12 +227,15 @@ internal fun LauncherWallpaperScreen(
         }
     }
 
-    val tiles = remember {
-        listOf(
-            WallpaperTileInfo(CUSTOM_ID, "Your photo", "From your gallery"),
-            WallpaperTileInfo(ADAPTIVE_ID, "Adaptive", "Follows your phone · best at 70%"),
-        ) +
-            BuiltinWallpapers.all.map { WallpaperTileInfo(it.id, it.name, "Best at ${it.bestAt}%") }
+    val tiles = listOf(
+        WallpaperTileInfo(CUSTOM_ID, stringResource(R.string.wp_your_photo), stringResource(R.string.wp_from_gallery)),
+        WallpaperTileInfo(ADAPTIVE_ID, stringResource(R.string.wp_adaptive), stringResource(R.string.wp_adaptive_hint, 70)),
+    ) + BuiltinWallpapers.all.map {
+        WallpaperTileInfo(
+            it.id,
+            wallpaperNameRes(it.id)?.let { res -> stringResource(res) } ?: it.name,
+            stringResource(R.string.wp_best_at, it.bestAt),
+        )
     }
     val hasWallpaperToShare = customOn || builtinId.isNotEmpty()
     val screenScale = settings.screenTextScales[
@@ -240,11 +265,11 @@ internal fun LauncherWallpaperScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(onClick = onClose) {
-                        Text("‹ Back", color = BrandPrimary, fontSize = 15.scaledSp, fontWeight = FontWeight.SemiBold)
+                        Text("‹ " + stringResource(R.string.perm_back), color = BrandPrimary, fontSize = 15.scaledSp, fontWeight = FontWeight.SemiBold)
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Wallpaper", fontSize = 18.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
-                        Text("For your FocusFlow launcher", fontSize = 12.scaledSp, color = DarkTextMuted)
+                        Text(stringResource(R.string.wp_title), fontSize = 18.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
+                        Text(stringResource(R.string.wp_subtitle), fontSize = 12.scaledSp, color = DarkTextMuted)
                     }
                     if (working) {
                         CircularProgressIndicator(
@@ -263,8 +288,8 @@ internal fun LauncherWallpaperScreen(
                     if (!settings.wallpaperMatchCardDismissed) {
                         item {
                             InfoCard(
-                                title = "Make your phone match",
-                                body = "Recents, switching between apps and the lock screen are drawn by your phone's own launcher. Pick a wallpaper below and you can set the same one there too.",
+                                title = stringResource(R.string.wp_match_title),
+                                body = stringResource(R.string.wp_match_body),
                                 onDismiss = {
                                     settingsViewModel.updateSettings { s -> s.copy(wallpaperMatchCardDismissed = true) }
                                 },
@@ -284,14 +309,14 @@ internal fun LauncherWallpaperScreen(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "Glassiness",
+                                    stringResource(R.string.wp_glass),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.scaledSp,
                                     color = DarkTextPrimary,
                                     modifier = Modifier.weight(1f),
                                 )
                                 Text(
-                                    if (glassDraft.toInt() == 0) "0% · plain black" else "${glassDraft.toInt()}%",
+                                    if (glassDraft.toInt() == 0) stringResource(R.string.wp_glass_zero, 0) else "${glassDraft.toInt()}%",
                                     fontSize = 12.scaledSp,
                                     color = DarkTextSecondary,
                                 )
@@ -307,7 +332,7 @@ internal fun LauncherWallpaperScreen(
                                 colors = SliderDefaults.colors(thumbColor = BrandPrimary, activeTrackColor = BrandPrimary),
                             )
                             Text(
-                                "0% is plain black. Above that your wallpaper shows in full, and the panels get clearer the higher you go. Long-press the launcher's home screen to try it live.",
+                                stringResource(R.string.wp_glass_note, 0),
                                 fontSize = 11.scaledSp,
                                 color = DarkTextMuted,
                                 lineHeight = 15.scaledSp,
@@ -319,10 +344,10 @@ internal fun LauncherWallpaperScreen(
                         // One item holds several elements, so they must sit in a Column or the
                         // list would draw them on top of each other.
                         Column {
-                            SectionLabel("Wallpapers")
+                            SectionLabel(stringResource(R.string.wp_walls))
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                "Drawn by the app, so there is nothing to download. Tap one to use it.",
+                                stringResource(R.string.wp_walls_note),
                                 fontSize = 12.scaledSp,
                                 color = DarkTextMuted,
                             )
@@ -335,7 +360,7 @@ internal fun LauncherWallpaperScreen(
                                     if (tile.id == CUSTOM_ID) {
                                         // Always the first tile: a + until a photo is chosen.
                                         GalleryTile(
-                                            hint = if (customOn) "In use" else tile.hint,
+                                            hint = if (customOn) stringResource(R.string.wp_in_use) else tile.hint,
                                             set = customOn,
                                             selected = customOn,
                                             preview = customPreview,
@@ -387,14 +412,14 @@ internal fun LauncherWallpaperScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        "Use it on your phone too?",
+                        stringResource(R.string.wp_phone_title),
                         fontSize = 18.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
                     )
                     // The warning is not closable: it is the one thing the person must know.
                     Text(
-                        "This replaces your current phone wallpaper, and FocusFlow can't bring the old one back.",
+                        stringResource(R.string.wp_phone_warn),
                         fontSize = 13.scaledSp,
                         color = DarkTextSecondary,
                         lineHeight = 18.scaledSp,
@@ -402,8 +427,8 @@ internal fun LauncherWallpaperScreen(
                     // The explanation is optional, closable, and stays closed.
                     if (!settings.wallpaperPhoneNoteDismissed) {
                         InfoCard(
-                            title = "Why do this?",
-                            body = "The same picture on your home and lock screens makes Recents and app switching match FocusFlow.",
+                            title = stringResource(R.string.wp_why_title),
+                            body = stringResource(R.string.wp_why_body),
                             onDismiss = {
                                 settingsViewModel.updateSettings { s -> s.copy(wallpaperPhoneNoteDismissed = true) }
                             },
@@ -415,20 +440,20 @@ internal fun LauncherWallpaperScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     ) {
-                        Text("Home + lock screen", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.wp_home_lock), color = Color.White, fontWeight = FontWeight.SemiBold)
                     }
                     OutlinedButton(
                         onClick = { applyToPhone(WallpaperManager.FLAG_SYSTEM) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text("Home screen only", color = BrandPrimary)
+                        Text(stringResource(R.string.wp_home_only), color = BrandPrimary)
                     }
                     TextButton(
                         onClick = { offerPhone = false },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Not now", color = DarkTextSecondary)
+                        Text(stringResource(R.string.stats_not_now), color = DarkTextSecondary)
                     }
                 }
             }
@@ -441,10 +466,10 @@ internal fun LauncherWallpaperScreen(
                 containerColor = DarkCard,
                 titleContentColor = DarkTextPrimary,
                 textContentColor = DarkTextSecondary,
-                title = { Text("Finish in the system picker", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.wp_picker_title), fontWeight = FontWeight.Bold) },
                 text = {
                     Text(
-                        "Your phone's own wallpaper screen opens with this picture. Choose Home, Lock or both there.",
+                        stringResource(R.string.wp_picker_body),
                         fontSize = 13.scaledSp,
                     )
                 },
@@ -454,13 +479,13 @@ internal fun LauncherWallpaperScreen(
                         try {
                             context.startActivity(picker)
                         } catch (_: Exception) {
-                            Toast.makeText(context, "Couldn't open the system picker.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.wp_picker_err), Toast.LENGTH_SHORT).show()
                         }
-                    }) { Text("Open system picker", color = BrandPrimary, fontWeight = FontWeight.SemiBold) }
+                    }) { Text(stringResource(R.string.wp_picker_open), color = BrandPrimary, fontWeight = FontWeight.SemiBold) }
                 },
                 dismissButton = {
                     TextButton(onClick = { pendingPicker = null }) {
-                        Text("Not now", color = DarkTextSecondary)
+                        Text(stringResource(R.string.stats_not_now), color = DarkTextSecondary)
                     }
                 },
             )
@@ -493,7 +518,7 @@ private fun InfoCard(title: String, body: String, onDismiss: (() -> Unit)? = nul
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .clickable(onClickLabel = "Dismiss", onClick = onDismiss),
+                    .clickable(onClickLabel = stringResource(R.string.perm_dismiss), onClick = onDismiss),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("✕", color = DarkTextSecondary, fontSize = 14.scaledSp)
@@ -548,7 +573,7 @@ private fun GalleryTile(
                         }
                     },
                 )
-                .clickable(onClickLabel = if (set) "Use your photo" else "Choose a photo") {
+                .clickable(onClickLabel = stringResource(if (set) R.string.wp_use_photo else R.string.wp_choose_photo)) {
                     if (set) onUse() else onPick()
                 },
             contentAlignment = Alignment.Center,
@@ -556,7 +581,7 @@ private fun GalleryTile(
             if (set && preview != null) {
                 Image(
                     bitmap = preview,
-                    contentDescription = "Your photo",
+                    contentDescription = stringResource(R.string.wp_your_photo),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -579,7 +604,7 @@ private fun GalleryTile(
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    listOf("Change" to onPick, "Remove" to onRemove).forEach { (label, action) ->
+                    listOf(stringResource(R.string.home_change) to onPick, stringResource(R.string.home_remove) to onRemove).forEach { (label, action) ->
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
@@ -594,12 +619,12 @@ private fun GalleryTile(
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("+", fontSize = 44.scaledSp, color = DarkTextSecondary, fontWeight = FontWeight.Light)
-                    Text("Add a photo", fontSize = 12.scaledSp, color = DarkTextSecondary)
+                    Text(stringResource(R.string.wp_add_photo), fontSize = 12.scaledSp, color = DarkTextSecondary)
                 }
             }
         }
         Spacer(Modifier.height(4.dp))
-        Text("Your photo", fontSize = 13.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
+        Text(stringResource(R.string.wp_your_photo), fontSize = 13.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
         Text(hint, fontSize = 11.scaledSp, color = DarkTextMuted)
     }
 }
@@ -633,7 +658,7 @@ private fun WallpaperTile(
             if (preview != null) {
                 Image(
                     bitmap = preview,
-                    contentDescription = "$title wallpaper",
+                    contentDescription = stringResource(R.string.wp_tile_cd, title),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )

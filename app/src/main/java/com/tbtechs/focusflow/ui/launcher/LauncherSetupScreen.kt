@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.launcher
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.widget.Toast
 import android.provider.Settings
@@ -175,8 +177,8 @@ fun LauncherSetupScreen(
         containerColor = DarkBackground,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Home Launcher",
-                subtitle = "Customize your FocusFlow launcher",
+                title = stringResource(R.string.perm_lau_title),
+                subtitle = stringResource(R.string.ls_subtitle),
                 onBack = onBack,
             )
         },
@@ -219,7 +221,7 @@ fun LauncherSetupScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Default Home App",
+                                stringResource(R.string.ls_default_title),
                                 fontSize = 13.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextPrimary,
@@ -227,9 +229,9 @@ fun LauncherSetupScreen(
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = when (defaultLauncher) {
-                                    true -> "FocusFlow is active as your default launcher"
-                                    false -> "Choose FocusFlow in Android Home settings"
-                                    null -> "Checking Android Home settings…"
+                                    true -> stringResource(R.string.ls_def_on)
+                                    false -> stringResource(R.string.ls_def_off)
+                                    null -> stringResource(R.string.ls_def_checking)
                                 },
                                 fontSize = 11.scaledSp,
                                 color = if (defaultLauncher == true) Color(0xFF34D399) else DarkTextSecondary,
@@ -248,7 +250,7 @@ fun LauncherSetupScreen(
                             ),
                             colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                         ) {
-                            Text("Open", fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            Text(stringResource(R.string.def_open), fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold, color = Color.White)
                         }
                     }
                 }
@@ -270,16 +272,16 @@ fun LauncherSetupScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Icon(Icons.Outlined.Lock, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(18.dp))
-                                Text("Default home app is locked", fontWeight = FontWeight.Bold, color = Color(0xFFFBBF24))
+                                Text(stringResource(R.string.ls_locked_title), fontWeight = FontWeight.Bold, color = Color(0xFFFBBF24))
                             }
                             Text(
-                                "A block is running, so the shortcut to Android's default home settings is hidden. Everything else here still works.",
+                                stringResource(R.string.ls_locked_body),
                                 fontSize = 12.scaledSp,
                                 color = Color(0xFFFDE68A),
                             )
                             if (settings.pinProtectionEnabled) {
                                 TextButton(onClick = { pinText = ""; pinError = false; showPinGate = true }) {
-                                    Text("Enter password to show it", color = Color(0xFFFBBF24), fontSize = 12.scaledSp)
+                                    Text(stringResource(R.string.ls_enter_pwd), color = Color(0xFFFBBF24), fontSize = 12.scaledSp)
                                 }
                             }
                         }
@@ -290,7 +292,7 @@ fun LauncherSetupScreen(
             // Look: Glassiness, drawer layout, wallpaper
             item {
                 Text(
-                    "LAUNCHER LOOK",
+                    stringResource(R.string.ls_look),
                     fontSize = 12.scaledSp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
@@ -311,14 +313,14 @@ fun LauncherSetupScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                "Glassiness",
+                                stringResource(R.string.wp_glass),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.scaledSp,
                                 color = DarkTextPrimary,
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
-                                if (glassDraft.toInt() == 0) "0% · plain black" else "${glassDraft.toInt()}%",
+                                if (glassDraft.toInt() == 0) stringResource(R.string.wp_glass_zero, 0) else "${glassDraft.toInt()}%",
                                 fontSize = 12.scaledSp,
                                 color = DarkTextSecondary,
                             )
@@ -337,7 +339,7 @@ fun LauncherSetupScreen(
                             ),
                         )
                         Text(
-                            "0% is a plain black launcher. Higher values fade in your wallpaper and turn every panel into frosted glass. You can also change it from the launcher's ⋮ menu.",
+                            stringResource(R.string.ls_glass_note, 0),
                             fontSize = 11.scaledSp,
                             color = DarkTextSecondary,
                         )
@@ -347,7 +349,7 @@ fun LauncherSetupScreen(
 
             item {
                 Text(
-                    "APP DRAWER LAYOUT",
+                    stringResource(R.string.ls_layout),
                     fontSize = 12.scaledSp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
@@ -363,14 +365,14 @@ fun LauncherSetupScreen(
                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     LauncherSegment(
-                        label = "Grid",
+                        label = stringResource(R.string.ls_grid),
                         selected = settings.launcherDrawerLayout != "list",
                         onClick = {
                             settingsViewModel.updateSettings { s -> s.copy(launcherDrawerLayout = "grid") }
                         },
                     )
                     LauncherSegment(
-                        label = "List",
+                        label = stringResource(R.string.ls_list),
                         selected = settings.launcherDrawerLayout == "list",
                         onClick = {
                             settingsViewModel.updateSettings { s -> s.copy(launcherDrawerLayout = "list") }
@@ -382,13 +384,15 @@ fun LauncherSetupScreen(
             item {
                 // The whole row opens the Wallpaper screen: a name, the current choice, and ›.
                 LauncherPickerRow(
-                    title = "Wallpaper",
+                    title = stringResource(R.string.wp_title),
                     count = 0,
                     subtitle = when {
-                        !settings.launcherWallpaperUri.isNullOrBlank() -> "Your own photo"
+                        !settings.launcherWallpaperUri.isNullOrBlank() -> stringResource(R.string.ls_own_photo)
                         BuiltinWallpapers.byId(settings.launcherBuiltinWallpaper) != null ->
-                            BuiltinWallpapers.byId(settings.launcherBuiltinWallpaper)!!.name
-                        else -> "Adaptive · follows your phone"
+                            BuiltinWallpapers.byId(settings.launcherBuiltinWallpaper)!!.let { spec ->
+                                wallpaperNameRes(spec.id)?.let { res -> stringResource(res) } ?: spec.name
+                            }
+                        else -> stringResource(R.string.ls_adaptive)
                     },
                     onClick = { showWallpaperScreen = true },
                 )
@@ -411,14 +415,14 @@ fun LauncherSetupScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Lock Launcher During Block",
+                                stringResource(R.string.ls_lock_title),
                                 fontSize = 13.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextPrimary,
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                "Prevent switching out of FocusFlow launcher while a standalone block is active.",
+                                stringResource(R.string.ls_lock_desc),
                                 fontSize = 11.scaledSp,
                                 color = DarkTextSecondary,
                             )
@@ -429,7 +433,7 @@ fun LauncherSetupScreen(
                                 if (!enabled && locked) {
                                     Toast.makeText(
                                         context,
-                                        "This can't be turned off while a block is running.",
+                                        context.getString(R.string.ls_lock_toast),
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                 } else {
@@ -446,7 +450,7 @@ fun LauncherSetupScreen(
             // Focus tools and hidden apps: full lists open in a picker.
             item {
                 Text(
-                    "APPS",
+                    stringResource(R.string.ls_apps),
                     fontSize = 12.scaledSp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
@@ -455,15 +459,15 @@ fun LauncherSetupScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LauncherPickerRow(
-                        title = "Focus tools",
+                        title = stringResource(R.string.ls_focus_tools),
                         count = settings.focusToolPackages.size,
-                        subtitle = "Kept close in the drawer's Focus tools filter",
+                        subtitle = stringResource(R.string.ls_focus_tools_sub),
                         onClick = { showFocusToolsPicker = true },
                     )
                     LauncherPickerRow(
-                        title = "Hidden apps",
+                        title = stringResource(R.string.ls_hidden),
                         count = settings.launcherHiddenPackages.size,
-                        subtitle = "Out of the drawer and search. Unhiding asks for your password if you set one",
+                        subtitle = stringResource(R.string.ls_hidden_sub),
                         onClick = { showHiddenPicker = true },
                     )
                 }
@@ -476,8 +480,8 @@ fun LauncherSetupScreen(
         LocalFocusFlowTextScale provides screenScale(RouteTextScaleContext.DEFENSE_FOCUS_TOOLS_PICKER_SCREEN),
     ) {
         AppPickerDialog(
-            title = "Focus tools",
-            description = "Pick the apps for the Focus tools filter.",
+            title = stringResource(R.string.ls_focus_tools),
+            description = stringResource(R.string.ls_ft_desc),
             apps = installedApps,
             loading = appsLoading,
             error = installedAppsState.error != null,
@@ -496,8 +500,8 @@ fun LauncherSetupScreen(
         LocalFocusFlowTextScale provides screenScale(RouteTextScaleContext.DEFENSE_HIDDEN_APPS_PICKER_SCREEN),
     ) {
         AppPickerDialog(
-            title = "Hidden apps",
-            description = "Switch on any app to hide it from the drawer and search.",
+            title = stringResource(R.string.ls_hidden),
+            description = stringResource(R.string.ls_hid_desc),
             apps = installedApps,
             loading = appsLoading,
             error = installedAppsState.error != null,
@@ -512,7 +516,7 @@ fun LauncherSetupScreen(
                         }
                     locked -> Toast.makeText(
                         context,
-                        "Apps can't be unhidden while a block is running.",
+                        context.getString(R.string.ls_unhide_toast),
                         Toast.LENGTH_LONG,
                     ).show()
                     settings.pinProtectionEnabled -> {
@@ -541,13 +545,13 @@ fun LauncherSetupScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Password required", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.ls_pwd_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
                         value = pinText,
                         onValueChange = { pinText = it; pinError = false },
-                        label = { Text("Password", color = DarkTextMuted) },
+                        label = { Text(stringResource(R.string.sb_pwd_label), color = DarkTextMuted) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         isError = pinError,
@@ -559,7 +563,7 @@ fun LauncherSetupScreen(
                         ),
                     )
                     if (pinError) {
-                        Text("That password is not right.", fontSize = 12.scaledSp, color = Color(0xFFEF4444))
+                        Text(stringResource(R.string.ls_pwd_wrong), fontSize = 12.scaledSp, color = Color(0xFFEF4444))
                     }
                 }
             },
@@ -584,11 +588,11 @@ fun LauncherSetupScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("Continue") }
+                ) { Text(stringResource(R.string.ls_continue)) }
             },
             dismissButton = {
                 TextButton(onClick = { showPinGate = false; pendingUnhide = null }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -629,11 +633,11 @@ private fun AppSearchField(value: String, onValueChange: (String) -> Unit) {
         trailingIcon = {
             if (value.isNotBlank()) {
                 IconButton(onClick = { onValueChange("") }) {
-                    Icon(Icons.Outlined.Clear, contentDescription = "Clear search", tint = DarkTextSecondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Clear, contentDescription = stringResource(R.string.aps_clear_search), tint = DarkTextSecondary, modifier = Modifier.size(18.dp))
                 }
             }
         },
-        placeholder = { Text("Search installed apps", color = DarkTextMuted, fontSize = 13.scaledSp) },
+        placeholder = { Text(stringResource(R.string.sb_search_apps), color = DarkTextMuted, fontSize = 13.scaledSp) },
         shape = RoundedCornerShape(10.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = DarkSurfaceVariant,
@@ -764,7 +768,7 @@ private fun AppPickerDialog(
                     Text(description, fontSize = 12.scaledSp, color = DarkTextMuted)
                 }
                 TextButton(onClick = onDismiss) {
-                    Text("Done", color = BrandPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.photo_mgmt_done), color = BrandPrimary, fontWeight = FontWeight.SemiBold)
                 }
             }
             Spacer(modifier = Modifier.height(10.dp))
@@ -782,7 +786,7 @@ private fun AppPickerDialog(
             }
             if (!loading && error) {
                 Text(
-                    "Installed apps could not be loaded. Close this and reopen to retry.",
+                    stringResource(R.string.ls_load_err),
                     modifier = Modifier.padding(vertical = 12.dp),
                     fontSize = 12.scaledSp,
                     color = DarkTextSecondary,

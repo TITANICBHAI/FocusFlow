@@ -1,5 +1,8 @@
 package com.tbtechs.focusflow.ui.launcher
 
+import androidx.annotation.StringRes
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -84,25 +87,25 @@ import com.tbtechs.focusflow.ui.theme.DarkTextSecondary
 import com.tbtechs.focusflow.ui.theme.scaledSp
 
 private data class SensitiveApp(
-    val reason: String,
+    @StringRes val reason: Int,
     val category: String,
 )
 
 private val sensitiveApps = mapOf(
-    "com.android.phone" to SensitiveApp("Phone service", "System"),
-    "com.google.android.dialer" to SensitiveApp("Phone dialer", "System"),
-    "com.samsung.android.dialer" to SensitiveApp("Phone dialer", "System"),
-    "com.android.server.telecom" to SensitiveApp("Emergency calls", "System"),
-    "com.google.android.apps.messaging" to SensitiveApp("SMS / 2FA verification", "Communication"),
-    "com.samsung.android.messaging" to SensitiveApp("SMS / 2FA verification", "Communication"),
-    "com.android.mms" to SensitiveApp("SMS / 2FA verification", "Communication"),
-    "com.whatsapp" to SensitiveApp("Messaging & calls", "Communication"),
-    "com.whatsapp.w4b" to SensitiveApp("Messaging & calls (Business)", "Communication"),
-    "com.android.settings" to SensitiveApp("System Settings", "System"),
-    "com.google.android.calculator" to SensitiveApp("Calculator utility", "Utility"),
-    "com.google.android.calendar" to SensitiveApp("Calendar schedule", "Productivity"),
-    "com.google.android.deskclock" to SensitiveApp("Clock & Alarms", "Utility"),
-    "com.sec.android.app.clockpackage" to SensitiveApp("Clock & Alarms", "Utility"),
+    "com.android.phone" to SensitiveApp(R.string.aps_r_phone, "System"),
+    "com.google.android.dialer" to SensitiveApp(R.string.aps_r_dialer, "System"),
+    "com.samsung.android.dialer" to SensitiveApp(R.string.aps_r_dialer, "System"),
+    "com.android.server.telecom" to SensitiveApp(R.string.aps_r_emergency, "System"),
+    "com.google.android.apps.messaging" to SensitiveApp(R.string.aps_r_sms, "Communication"),
+    "com.samsung.android.messaging" to SensitiveApp(R.string.aps_r_sms, "Communication"),
+    "com.android.mms" to SensitiveApp(R.string.aps_r_sms, "Communication"),
+    "com.whatsapp" to SensitiveApp(R.string.aps_r_msg, "Communication"),
+    "com.whatsapp.w4b" to SensitiveApp(R.string.aps_r_msg_biz, "Communication"),
+    "com.android.settings" to SensitiveApp(R.string.aps_r_settings, "System"),
+    "com.google.android.calculator" to SensitiveApp(R.string.aps_r_calc, "Utility"),
+    "com.google.android.calendar" to SensitiveApp(R.string.aps_r_cal, "Productivity"),
+    "com.google.android.deskclock" to SensitiveApp(R.string.aps_r_clock, "Utility"),
+    "com.sec.android.app.clockpackage" to SensitiveApp(R.string.aps_r_clock, "Utility"),
 )
 
 /**
@@ -113,7 +116,7 @@ private val sensitiveApps = mapOf(
 @Composable
 fun AppPickerSheet(
     visible: Boolean,
-    title: String = "Allowed During Focus",
+    title: String = stringResource(R.string.aps_title_default),
     initialSelected: List<String>,
     noneWhenEmpty: Boolean = false,
     presets: List<AllowedAppPreset> = emptyList(),
@@ -140,7 +143,10 @@ fun AppPickerSheet(
     val appsState = rememberInstalledApps(installedAppsRepository)
     val apps = appsState.apps
     val loading = appsState.loading
-    val loadError = appsState.error?.let { "Installed apps could not be loaded. Close and try again." }
+    val loadErrorText = stringResource(R.string.aps_load_error)
+    val notInstalledLabel = stringResource(R.string.aps_not_installed)
+    val detailsUnavailableLabel = stringResource(R.string.aps_details_unavailable)
+    val loadError = appsState.error?.let { loadErrorText }
 
     val initialWasBlockAll = remember(initialSelected) {
         initialSelected.contains(BLOCK_ALL_SENTINEL)
@@ -162,7 +168,7 @@ fun AppPickerSheet(
         }
     }
 
-    val missingSelectedApps = remember(selected, apps, loading, loadError) {
+    val missingSelectedApps = remember(selected, apps, loading, loadError, notInstalledLabel, detailsUnavailableLabel) {
         if (loading) {
             emptyList()
         } else {
@@ -172,7 +178,7 @@ fun AppPickerSheet(
                 .map { packageName ->
                     missingInstalledAppInfo(
                         packageName = packageName,
-                        label = if (loadError == null) "App not installed" else "App details unavailable",
+                        label = if (loadError == null) notInstalledLabel else detailsUnavailableLabel,
                     )
                 }
                 .toList()
@@ -203,12 +209,16 @@ fun AppPickerSheet(
     val sensitiveSelectedCount = selected.count { it in sensitiveApps }
     val allAppsSelected = apps.isNotEmpty() && selected.size == apps.size
     val selectionSummary = when {
-        allAppsSelected -> "All apps allowed"
-        selected.isEmpty() -> "All apps blocked"
+        allAppsSelected -> stringResource(R.string.aps_sum_all_allowed)
+        selected.isEmpty() -> stringResource(R.string.aps_sum_all_blocked)
         selected.all { it in sensitiveApps } ->
-            "All apps blocked · $sensitiveSelectedCount sensitive kept allowed"
+            stringResource(R.string.aps_sum_blocked_sens, sensitiveSelectedCount)
         else ->
-            "${selected.size} app${if (selected.size == 1) "" else "s"} allowed · ${apps.size - selected.size} blocked"
+            stringResource(
+                if (selected.size == 1) R.string.aps_sum_one else R.string.aps_sum_many,
+                selected.size,
+                apps.size - selected.size,
+            )
     }
     val hasNonSensitiveSelection = selected.any { it !in sensitiveApps }
 
@@ -241,7 +251,7 @@ fun AppPickerSheet(
                         modifier = Modifier.width(68.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                     ) {
-                        Text("Cancel", fontSize = 14.scaledSp, color = DarkTextSecondary)
+                        Text(stringResource(R.string.def_cancel), fontSize = 14.scaledSp, color = DarkTextSecondary)
                     }
                     Box(
                         modifier = Modifier.weight(1f),
@@ -263,7 +273,7 @@ fun AppPickerSheet(
                         modifier = Modifier.width(68.dp),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                     ) {
-                        Text("Save", fontSize = 14.scaledSp, fontWeight = FontWeight.Bold, color = BrandPrimary)
+                        Text(stringResource(R.string.home_save), fontSize = 14.scaledSp, fontWeight = FontWeight.Bold, color = BrandPrimary)
                     }
                 }
 
@@ -284,7 +294,7 @@ fun AppPickerSheet(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                         Text(
-                            "PRESETS",
+                            stringResource(R.string.aps_presets),
                             fontSize = 12.scaledSp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.8.scaledSp,
@@ -308,7 +318,7 @@ fun AppPickerSheet(
                                 modifier = Modifier.size(14.dp),
                             )
                             Spacer(Modifier.width(4.dp))
-                            Text("Save current", fontSize = 11.scaledSp, color = BrandPrimary)
+                            Text(stringResource(R.string.aps_save_current), fontSize = 11.scaledSp, color = BrandPrimary)
                         }
                         }
                     }
@@ -316,7 +326,7 @@ fun AppPickerSheet(
                         if (presets.isEmpty() && !showPresetInput) {
                             item {
                                 Text(
-                            "No presets yet — save the current selection as a named preset.",
+                            stringResource(R.string.aps_no_presets),
                             fontSize = 12.scaledSp,
                             color = DarkTextMuted,
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
@@ -356,7 +366,7 @@ fun AppPickerSheet(
                                         Text(preset.name, fontSize = 11.scaledSp, color = DarkTextPrimary)
                                         Icon(
                                             Icons.Outlined.Delete,
-                                            contentDescription = "Delete preset",
+                                            contentDescription = stringResource(R.string.aps_delete_preset_cd),
                                             tint = DarkTextMuted,
                                             modifier = Modifier
                                                 .size(12.dp)
@@ -380,7 +390,7 @@ fun AppPickerSheet(
                                 onValueChange = { presetName = it.take(32) },
                                 modifier = Modifier.weight(1f),
                                 singleLine = true,
-                                placeholder = { Text("Preset name", color = DarkTextMuted, fontSize = 11.scaledSp) },
+                                placeholder = { Text(stringResource(R.string.aps_preset_name), color = DarkTextMuted, fontSize = 11.scaledSp) },
                                 shape = RoundedCornerShape(10.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedContainerColor = DarkCard,
@@ -408,7 +418,7 @@ fun AppPickerSheet(
                                 },
                                 enabled = presetName.isNotBlank(),
                             ) {
-                                Text("Save", color = BrandPrimary)
+                                Text(stringResource(R.string.home_save), color = BrandPrimary)
                             }
                             TextButton(
                                 onClick = {
@@ -416,7 +426,7 @@ fun AppPickerSheet(
                                     showPresetInput = false
                                 },
                             ) {
-                                Text("Cancel", color = DarkTextSecondary)
+                                Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                             }
                                 }
                             }
@@ -436,7 +446,7 @@ fun AppPickerSheet(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                         PickerAction(
-                            label = "Select All",
+                            label = stringResource(R.string.aps_select_all),
                             enabled = apps.isNotEmpty() && !allAppsSelected,
                             onClick = {
                                 autoSelectAll = false
@@ -444,7 +454,7 @@ fun AppPickerSheet(
                             },
                         )
                         PickerAction(
-                            label = "Deselect All",
+                            label = stringResource(R.string.aps_deselect_all),
                             enabled = hasNonSensitiveSelection,
                             onClick = {
                                 autoSelectAll = false
@@ -473,13 +483,13 @@ fun AppPickerSheet(
                                 modifier = Modifier.size(18.dp),
                             )
                         },
-                        placeholder = { Text("Search by name or package...", color = DarkTextMuted, fontSize = 14.scaledSp) },
+                        placeholder = { Text(stringResource(R.string.aps_search_hint), color = DarkTextMuted, fontSize = 14.scaledSp) },
                         trailingIcon = {
                             if (search.isNotBlank()) {
                                 IconButton(onClick = { search = "" }) {
                                     Icon(
                                         Icons.Outlined.Close,
-                                        contentDescription = "Clear search",
+                                        contentDescription = stringResource(R.string.aps_clear_search),
                                         tint = DarkTextSecondary,
                                         modifier = Modifier.size(16.dp),
                                     )
@@ -517,7 +527,7 @@ fun AppPickerSheet(
                                     modifier = Modifier.size(14.dp),
                                 )
                                 Text(
-                                    "Checked apps are allowed during Focus. Sensitive apps warn before blocking. Phone and launcher protections stay usable.",
+                                    stringResource(R.string.aps_info),
                                     modifier = Modifier.weight(1f),
                                     fontSize = 10.scaledSp,
                                     lineHeight = 14.scaledSp,
@@ -535,7 +545,7 @@ fun AppPickerSheet(
                                 ) {
                                     Icon(
                                         Icons.Outlined.Close,
-                                        contentDescription = "Dismiss information",
+                                        contentDescription = stringResource(R.string.aps_dismiss_info),
                                         tint = DarkTextMuted,
                                         modifier = Modifier.size(14.dp),
                                     )
@@ -570,7 +580,7 @@ fun AppPickerSheet(
                             ) {
                                 Icon(Icons.Outlined.Apps, contentDescription = null, tint = DarkTextMuted, modifier = Modifier.size(28.dp))
                                 Spacer(modifier = Modifier.height(6.dp))
-                                Text("No matching apps found", fontSize = 13.scaledSp, color = DarkTextSecondary)
+                                Text(stringResource(R.string.aps_no_match), fontSize = 13.scaledSp, color = DarkTextSecondary)
                             }
                         }
                         else -> items(filteredApps, key = { it.packageName }) { app ->
@@ -598,7 +608,7 @@ fun AppPickerSheet(
                             ) {
                                 CircularProgressIndicator(color = BrandPrimary, modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.width(6.dp))
-                                Text("Loading more apps…", fontSize = 10.scaledSp, color = DarkTextMuted)
+                                Text(stringResource(R.string.settings_loading_more_apps), fontSize = 10.scaledSp, color = DarkTextMuted)
                             }
                         }
                     }
@@ -614,10 +624,10 @@ fun AppPickerSheet(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Block ${sensitive.reason}?") },
+            title = { Text(stringResource(R.string.aps_block_title, stringResource(sensitive.reason))) },
             text = {
                 Text(
-                    "Blocking this system app can prevent incoming phone calls, verification messages, or alarms. Are you sure you want to block it?",
+                    stringResource(R.string.aps_block_msg),
                     fontSize = 13.scaledSp,
                 )
             },
@@ -632,7 +642,7 @@ fun AppPickerSheet(
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                 ) {
-                    Text("Block anyway", color = Color.White)
+                    Text(stringResource(R.string.aps_block_anyway), color = Color.White)
                 }
             },
             dismissButton = {
@@ -641,7 +651,7 @@ fun AppPickerSheet(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Keep allowed", color = DarkTextSecondary)
+                    Text(stringResource(R.string.aps_keep_allowed), color = DarkTextSecondary)
                 }
             },
         )
@@ -654,8 +664,8 @@ fun AppPickerSheet(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Delete preset?") },
-            text = { Text("Delete preset “${preset.name}”?", fontSize = 13.scaledSp) },
+            title = { Text(stringResource(R.string.aps_delete_preset_title)) },
+            text = { Text(stringResource(R.string.aps_delete_preset_msg, preset.name), fontSize = 13.scaledSp) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -666,7 +676,7 @@ fun AppPickerSheet(
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                 ) {
-                    Text("Delete", color = Color.White)
+                    Text(stringResource(R.string.home_delete), color = Color.White)
                 }
             },
             dismissButton = {
@@ -675,7 +685,7 @@ fun AppPickerSheet(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -746,7 +756,7 @@ private fun AppPickerRow(
                                 .padding(horizontal = 4.dp, vertical = 1.dp),
                         ) {
                             Text(
-                                "Sensitive",
+                                stringResource(R.string.aps_sensitive),
                                 fontSize = 8.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF6D5BD0),
@@ -778,7 +788,7 @@ private fun AppPickerRow(
                 if (checked) {
                     Icon(
                         Icons.Outlined.Check,
-                        contentDescription = "Allowed",
+                        contentDescription = stringResource(R.string.aps_allowed),
                         tint = Color.White,
                         modifier = Modifier.size(11.dp),
                     )

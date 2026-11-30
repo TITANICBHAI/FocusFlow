@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.launcher
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -114,11 +116,15 @@ fun VpnBlockListScreen(
         )
     }
     val installedAppsState = rememberInstalledApps(installedAppsRepository)
+    val notInstalledLabel = stringResource(R.string.aps_not_installed)
+    val detailsUnavailableLabel = stringResource(R.string.aps_details_unavailable)
     val apps = remember(
         installedAppsState.apps,
         installedAppsState.loading,
         installedAppsState.error,
         selected,
+        notInstalledLabel,
+        detailsUnavailableLabel,
     ) {
         val catalogPackages = installedAppsState.apps.mapTo(mutableSetOf()) { it.packageName }
         val installed = installedAppsState.apps.filterNot { it.packageName in systemNeverBlock }
@@ -131,9 +137,9 @@ fun VpnBlockListScreen(
                     missingInstalledAppInfo(
                         packageName,
                         if (installedAppsState.error == null) {
-                            "App not installed"
+                            notInstalledLabel
                         } else {
-                            "App details unavailable"
+                            detailsUnavailableLabel
                         },
                     )
                 }
@@ -165,7 +171,7 @@ fun VpnBlockListScreen(
 
     fun save() {
         if (removing && locked) {
-            error = "VPN-blocked apps cannot be removed while Focus Mode or a Standalone Block is active."
+            error = context.getString(R.string.vpn_err_locked)
             return
         }
         if (removing && settings.pinProtectionEnabled && !pinDialog) {
@@ -177,7 +183,7 @@ fun VpnBlockListScreen(
             error = null
             try {
                 if (removing && settings.pinProtectionEnabled && !settingsViewModel.verifyPin(pin)) {
-                    error = "Incorrect defense password."
+                    error = context.getString(R.string.kw_pin_incorrect)
                     return@launch
                 }
                 if (selected.isNotEmpty() && !vpnRepository.isVpnPermissionGranted()) {
@@ -210,7 +216,7 @@ fun VpnBlockListScreen(
                 pin = ""
                 onBack()
             } catch (exception: Exception) {
-                error = exception.message ?: "Could not save the VPN block list."
+                error = exception.message ?: context.getString(R.string.vpn_err_save)
             } finally {
                 saving = false
             }
@@ -221,9 +227,9 @@ fun VpnBlockListScreen(
         containerColor = DarkBackground,
         topBar = {
             FocusFlowInternalHeader(
-                title = "VPN Block List",
-                subtitle = if (selected.isEmpty()) "Cut internet access — no overlay needed"
-                else "${selected.size} app${if (selected.size == 1) "" else "s"} network-blocked 24/7",
+                title = stringResource(R.string.vpn_title),
+                subtitle = if (selected.isEmpty()) stringResource(R.string.vpn_sub_empty)
+                else stringResource(if (selected.size == 1) R.string.vpn_sub_one else R.string.vpn_sub_many, selected.size),
                 onBack = onBack,
                 trailing = {
                     if (selected.isNotEmpty()) {
@@ -231,7 +237,7 @@ fun VpnBlockListScreen(
                             onClick = { clearDialog = true },
                             enabled = !saving,
                         ) {
-                            Icon(Icons.Outlined.DeleteSweep, contentDescription = "Clear all", tint = Color(0xFFEF4444))
+                            Icon(Icons.Outlined.DeleteSweep, contentDescription = stringResource(R.string.settings_clear_all), tint = Color(0xFFEF4444))
                         }
                     }
                 },
@@ -258,8 +264,8 @@ fun VpnBlockListScreen(
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp))
                     } else {
                         Text(
-                            text = if (selected.isEmpty()) "Save (No apps selected)"
-                            else "Save ${selected.size} Blocked App${if (selected.size == 1) "" else "s"}",
+                            text = if (selected.isEmpty()) stringResource(R.string.vpn_save_none)
+                            else stringResource(if (selected.size == 1) R.string.vpn_save_one else R.string.vpn_save_many, selected.size),
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.scaledSp,
                             color = Color.White,
@@ -305,14 +311,14 @@ fun VpnBlockListScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "24/7 Network Isolation",
+                            text = stringResource(R.string.vpn_iso_title),
                             fontSize = 13.scaledSp,
                             fontWeight = FontWeight.Bold,
                             color = DarkTextPrimary,
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Selected apps have all internet access routed to an offline loopback VPN. No external servers or sessions required. Operates in addition to visual overlays.",
+                            text = stringResource(R.string.vpn_iso_desc),
                             fontSize = 11.scaledSp,
                             lineHeight = 17.scaledSp,
                             color = DarkTextSecondary,
@@ -331,7 +337,7 @@ fun VpnBlockListScreen(
                         .padding(12.dp),
                 ) {
                     Text(
-                        "Removing blocked apps is locked while Focus Mode or Standalone Block is active.",
+                        stringResource(R.string.vpn_locked_note),
                         color = Color(0xFFFBBF24),
                         fontSize = 12.scaledSp,
                     )
@@ -354,7 +360,7 @@ fun VpnBlockListScreen(
                         }
                     }
                 },
-                placeholder = { Text("Search installed apps", color = DarkTextMuted, fontSize = 13.scaledSp) },
+                placeholder = { Text(stringResource(R.string.sb_search_apps), color = DarkTextMuted, fontSize = 13.scaledSp) },
                 shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = DarkSurfaceVariant,
@@ -385,7 +391,7 @@ fun VpnBlockListScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        if (search.isBlank()) "No installed apps found" else "No apps match \"$search\"",
+                        if (search.isBlank()) stringResource(R.string.sb_none_found) else stringResource(R.string.settings_no_apps_match, search),
                         color = DarkTextSecondary,
                         fontSize = 14.scaledSp,
                     )
@@ -436,7 +442,7 @@ fun VpnBlockListScreen(
                                                     .padding(horizontal = 5.dp, vertical = 1.dp),
                                             ) {
                                                 Text(
-                                                    "Overlay",
+                                                    stringResource(R.string.vpn_overlay),
                                                     fontSize = 9.scaledSp,
                                                     color = Color(0xFFD1D5DB),
                                                     fontWeight = FontWeight.Bold,
@@ -476,7 +482,7 @@ fun VpnBlockListScreen(
                                     strokeWidth = 2.dp,
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Loading more apps…", color = DarkTextMuted, fontSize = 11.scaledSp)
+                                Text(stringResource(R.string.settings_loading_more_apps), color = DarkTextMuted, fontSize = 11.scaledSp)
                             }
                         }
                     }
@@ -491,8 +497,8 @@ fun VpnBlockListScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Clear VPN Block List?") },
-            text = { Text("This will re-enable network connectivity for all apps on this list.", fontSize = 13.scaledSp) },
+            title = { Text(stringResource(R.string.vpn_clear_title)) },
+            text = { Text(stringResource(R.string.vpn_clear_msg), fontSize = 13.scaledSp) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -501,12 +507,12 @@ fun VpnBlockListScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                 ) {
-                    Text("Clear All", color = Color.White)
+                    Text(stringResource(R.string.kw_clear_all), color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { clearDialog = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -521,12 +527,12 @@ fun VpnBlockListScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Defense Password Required") },
+            title = { Text(stringResource(R.string.kw_pin_title)) },
             text = {
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { pin = it },
-                    placeholder = { Text("Enter Defense Password", color = DarkTextMuted, fontSize = 13.scaledSp) },
+                    placeholder = { Text(stringResource(R.string.vpn_pin_hint), color = DarkTextMuted, fontSize = 13.scaledSp) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -544,7 +550,7 @@ fun VpnBlockListScreen(
                     onClick = ::save,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 ) {
-                    Text("Verify & Save", color = Color.White)
+                    Text(stringResource(R.string.vpn_verify_save), color = Color.White)
                 }
             },
             dismissButton = {
@@ -552,7 +558,7 @@ fun VpnBlockListScreen(
                     pinDialog = false
                     pin = ""
                 }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -560,9 +566,9 @@ fun VpnBlockListScreen(
 
     val requestVpnConsent = rememberVpnConsentRequester(vpnRepository) { outcome ->
         error = if (outcome.isGranted) {
-            "VPN permission granted. Tap Save again."
+            context.getString(R.string.vpn_consent_ok)
         } else {
-            "VPN permission was not granted. Your list was not saved."
+            context.getString(R.string.vpn_consent_no)
         }
     }
 
