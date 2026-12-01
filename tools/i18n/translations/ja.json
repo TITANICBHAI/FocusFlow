@@ -2299,5 +2299,6 @@
  "prof_d_fri": "金",
  "prof_df_fri": "金曜日",
  "prof_d_sat": "土",
- "prof_df_sat": "土曜日"
+ "prof_df_sat": "土曜日",
+ "lang_system_default": "システムの既定"
 }

@@ -71,6 +71,10 @@ private const val STATE_DAY_RATING_REQUEST_NONCE = "focusflow.state.DAY_RATING_R
  * activity and is intentionally not part of this NavHost.
  */
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.tbtechs.focusflow.ui.settings.AppLanguage.wrap(newBase))
+    }
+
     private val vpnRepository by lazy {
         VpnRepository(applicationContext, AppModule.restoreGate)
     }

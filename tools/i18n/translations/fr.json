@@ -2299,5 +2299,6 @@
  "prof_d_fri": "Ven",
  "prof_df_fri": "Vendredi",
  "prof_d_sat": "Sam",
- "prof_df_sat": "Samedi"
+ "prof_df_sat": "Samedi",
+ "lang_system_default": "Par défaut du système"
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Languages FocusFlow is translated into. Android 13+ lists them under Settings - Apps - FocusFlow - Language. -->
+<!-- Languages FocusFlow is translated into. Android 13+ also lists them under Settings - Apps - FocusFlow - Language. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
     <locale android:name="de" />

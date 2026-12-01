@@ -157,6 +157,7 @@ fun SettingsScreen(
     val isLoading by appBootViewModel.isLoading.collectAsState()
     val isDbReady by appBootViewModel.isDbReady.collectAsState()
     val context = LocalContext.current
+    var showLanguageDialog by remember { mutableStateOf(false) }
     val exportState by backupViewModel.exportState.collectAsState()
     val importState by backupViewModel.importState.collectAsState()
     val pendingImportEnvelope by backupViewModel.pendingImportEnvelope.collectAsState()
@@ -365,25 +366,13 @@ fun SettingsScreen(
                         description = stringResource(R.string.settings_adjust_text_size_across_focusflow),
                         onClick = onOpenTextSize,
                     )
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                        HorizontalDivider(color = DarkBorder, thickness = 1.dp)
-                        SettingsActionRow(
-                            icon = Icons.Outlined.Language,
-                            title = stringResource(R.string.settings_language),
-                            description = stringResource(R.string.settings_language_desc),
-                            onClick = {
-                                try {
-                                    context.startActivity(
-                                        Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS)
-                                            .setData(Uri.fromParts("package", context.packageName, null))
-                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                    )
-                                } catch (_: Exception) {
-                                    // No locale page on this device; nothing to open.
-                                }
-                            },
-                        )
-                    }
+                    HorizontalDivider(color = DarkBorder, thickness = 1.dp)
+                    SettingsActionRow(
+                        icon = Icons.Outlined.Language,
+                        title = stringResource(R.string.settings_language),
+                        description = stringResource(R.string.settings_language_desc),
+                        onClick = { showLanguageDialog = true },
+                    )
                 }
             }
 
@@ -949,6 +938,10 @@ fun SettingsScreen(
                 }
             },
         )
+    }
+
+    if (showLanguageDialog) {
+        LanguagePickerDialog(onDismiss = { showLanguageDialog = false })
     }
 
     exportNotice?.let { state ->

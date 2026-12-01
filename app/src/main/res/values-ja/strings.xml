@@ -2301,4 +2301,5 @@
     <string name="prof_df_fri">金曜日</string>
     <string name="prof_d_sat">土</string>
     <string name="prof_df_sat">土曜日</string>
+    <string name="lang_system_default">システムの既定</string>
 </resources>

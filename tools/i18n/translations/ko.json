@@ -2299,5 +2299,6 @@
  "prof_d_fri": "금",
  "prof_df_fri": "금요일",
  "prof_d_sat": "토",
- "prof_df_sat": "토요일"
+ "prof_df_sat": "토요일",
+ "lang_system_default": "시스템 기본값"
 }

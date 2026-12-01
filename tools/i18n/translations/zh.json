@@ -2299,5 +2299,6 @@
  "prof_d_fri": "周五",
  "prof_df_fri": "星期五",
  "prof_d_sat": "周六",
- "prof_df_sat": "星期六"
+ "prof_df_sat": "星期六",
+ "lang_system_default": "跟随系统"
 }

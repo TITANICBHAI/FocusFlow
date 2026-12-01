@@ -2301,4 +2301,5 @@
     <string name="prof_df_fri">Viernes</string>
     <string name="prof_d_sat">Sáb</string>
     <string name="prof_df_sat">Sábado</string>
+    <string name="lang_system_default">Predeterminado del sistema</string>
 </resources>
