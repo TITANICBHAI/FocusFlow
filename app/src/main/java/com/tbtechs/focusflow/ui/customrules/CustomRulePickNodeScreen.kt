@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,7 +81,7 @@ fun CustomRulePickNodeScreen(
             putExtra(Intent.EXTRA_SUBJECT, "FocusFlow screen scan")
             putExtra(Intent.EXTRA_TEXT, result.toExportText())
         }
-        runCatching { context.startActivity(Intent.createChooser(send, "Export scan")) }
+        runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.crc_export_chooser))) }
     }
     var note by remember { mutableStateOf<String?>(null) }
     var suggestion by remember { mutableStateOf<NodeSnapshot?>(null) }
@@ -101,13 +103,13 @@ fun CustomRulePickNodeScreen(
         if (!node.hasStableHandle()) {
             // With no id, text or description a rule on this would match every element of its type.
             // Nothing is added; point at a named element next to it instead.
-            val kind = node.className?.substringAfterLast('.') ?: "element"
+            val kind = node.className?.substringAfterLast('.') ?: context.getString(R.string.crp_element)
             val near = nearbyWithHandle(nodes, node)
             suggestion = near
             note = if (near != null) {
-                "That $kind has no id, text or label of its own, so it can't be used alone. Use the named element next to it instead?"
+                context.getString(R.string.crp_no_handle_near, kind)
             } else {
-                "That $kind has no id, text or label of its own, so it can't be used alone. Tap a nearby element that shows a name, or text."
+                context.getString(R.string.crp_no_handle, kind)
             }
             return
         }
@@ -119,7 +121,7 @@ fun CustomRulePickNodeScreen(
             val already = matcher in rule.matchers
             val full = rule.matchers.size >= CustomScreenRules.MAX_MATCHERS
             if (already || full) {
-                note = if (already) "Already added." else "A rule can have at most ${CustomScreenRules.MAX_MATCHERS} matchers."
+                note = if (already) context.getString(R.string.crp_already) else context.getString(R.string.crp_max_matchers, CustomScreenRules.MAX_MATCHERS)
                 rule.copy(packageName = pkg.ifBlank { rule.packageName })
             } else {
                 added = true
@@ -137,11 +139,11 @@ fun CustomRulePickNodeScreen(
         containerColor = DarkBackground,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Choose element",
-                subtitle = listOfNotNull("Beta", capture?.packageName?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                title = stringResource(R.string.crc_choose),
+                subtitle = listOfNotNull(stringResource(R.string.crc_beta), capture?.packageName?.takeIf { it.isNotBlank() }).joinToString(" · "),
                 onBack = onBack,
                 trailing = {
-                    TextButton(onClick = ::exportScan, enabled = nodes.isNotEmpty()) { Text("Export") }
+                    TextButton(onClick = ::exportScan, enabled = nodes.isNotEmpty()) { Text(stringResource(R.string.crp_export)) }
                 },
             )
         },
@@ -163,15 +165,15 @@ fun CustomRulePickNodeScreen(
                     val label = near.text?.takeIf { it.isNotBlank() }
                         ?: near.desc?.takeIf { it.isNotBlank() }
                         ?: near.idSuffix()
-                        ?: "named element"
+                        ?: stringResource(R.string.crp_named_element)
                     RuleButton(
-                        text = "Use \"${label.take(30)}\" instead",
+                        text = stringResource(R.string.crp_use_instead, label.take(30)),
                         filled = false,
                         onClick = { pick(near) },
                     )
                 }
                 RuleButton(
-                    text = "Done ($picked selected)",
+                    text = stringResource(R.string.crp_done_n, picked),
                     enabled = picked > 0,
                     onClick = onDone,
                 )
@@ -187,18 +189,18 @@ fun CustomRulePickNodeScreen(
         ) {
             Spacer(modifier = Modifier.height(2.dp))
             RuleSegments(
-                labels = listOf("Screen view", "Text list"),
+                labels = listOf(stringResource(R.string.crp_seg_screen), stringResource(R.string.crp_seg_list)),
                 selectedIndex = mode,
                 onSelect = { mode = it },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onBack) { Text("Capture again") }
-                TextButton(onClick = onOpenGuide) { Text("Guide · AI assistant") }
+                TextButton(onClick = onBack) { Text(stringResource(R.string.crp_capture_again)) }
+                TextButton(onClick = onOpenGuide) { Text(stringResource(R.string.crp_guide_ai)) }
             }
             if (nodes.isEmpty()) {
                 RuleCard {
                     Text(
-                        text = "Nothing captured yet. Go back and capture a screen first.",
+                        text = stringResource(R.string.crp_none_yet),
                         fontSize = 13.scaledSp,
                         color = DarkTextSecondary,
                     )
@@ -207,14 +209,14 @@ fun CustomRulePickNodeScreen(
                 if (screenBox == null) {
                     RuleCard {
                         Text(
-                            text = "This scan has no usable positions, so it can't be drawn. Use the list instead.",
+                            text = stringResource(R.string.crp_no_positions),
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
                         )
                     }
                 } else {
                     Text(
-                        text = "Beta · rebuilt from the element scan (not a screenshot). Tap anything to select it.",
+                        text = stringResource(R.string.crp_beta_note),
                         fontSize = 12.scaledSp,
                         color = DarkTextMuted,
                     )
@@ -232,10 +234,10 @@ fun CustomRulePickNodeScreen(
                     val node = selected?.let { nodes.getOrNull(it) }
                     if (node != null) {
                         NodeRow(node = node, onClick = { pick(node) })
-                        RuleButton(text = "Add this element", onClick = { pick(node) })
+                        RuleButton(text = stringResource(R.string.crp_add_element), onClick = { pick(node) })
                     } else {
                         Text(
-                            text = "Nothing selected. Faint elements have no name or text and can't be used alone; tap one and FocusFlow suggests a named one nearby.",
+                            text = stringResource(R.string.crp_nothing_selected),
                             fontSize = 12.scaledSp,
                             color = DarkTextMuted,
                         )
@@ -244,7 +246,7 @@ fun CustomRulePickNodeScreen(
             } else {
                 RuleTextField(
                     value = search,
-                    label = "Search id, text, description or class",
+                    label = stringResource(R.string.crp_search),
                     onValueChange = { search = it },
                 )
                 LazyColumn(
@@ -276,7 +278,7 @@ private fun NodeRow(node: NodeSnapshot, onClick: () -> Unit) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = node.className?.substringAfterLast('.') ?: "View",
+                text = node.className?.substringAfterLast('.') ?: stringResource(R.string.crp_view),
                 fontSize = 13.scaledSp,
                 fontWeight = FontWeight.SemiBold,
                 color = DarkTextPrimary,
@@ -291,14 +293,14 @@ private fun NodeRow(node: NodeSnapshot, onClick: () -> Unit) {
             Text(text = node.bounds, fontSize = 11.scaledSp, color = DarkTextMuted)
             if (node.selected) {
                 Text(
-                    text = "selected when scanned: the rule will only match while it stays selected",
+                    text = stringResource(R.string.crp_selected_note),
                     fontSize = 11.scaledSp,
                     color = DarkTextSecondary,
                 )
             }
             if (!stable) {
                 Text(
-                    text = "no id, text or label: can't be used alone",
+                    text = stringResource(R.string.crp_unstable_note),
                     fontSize = 11.scaledSp,
                     color = DarkTextMuted,
                 )

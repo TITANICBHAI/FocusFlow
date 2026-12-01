@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,6 +60,7 @@ internal fun CaptureScreenMap(
     val outline = DarkTextMuted
     val faint = DarkBorder
     val accent = BrandPrimary
+    val mapDescription = stringResource(R.string.crc_map_cd, visible.size)
 
     Canvas(
         modifier = modifier
@@ -66,7 +69,7 @@ internal fun CaptureScreenMap(
             .clip(RoundedCornerShape(12.dp))
             .background(DarkBackground)
             .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
-            .semantics { contentDescription = "Map of ${visible.size} scanned elements. Tap one to select it." }
+            .semantics { contentDescription = mapDescription }
             .pointerInput(nodes, screen) {
                 detectTapGestures { tap ->
                     val scale = size.width.toFloat() / screen.width.toFloat()

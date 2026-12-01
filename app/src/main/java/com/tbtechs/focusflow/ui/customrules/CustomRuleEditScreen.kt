@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -79,7 +81,7 @@ fun CustomRuleEditScreen(
     if (rule == null) {
         Scaffold(
             containerColor = DarkBackground,
-            topBar = { FocusFlowInternalHeader(title = "Rule", onBack = onBack) },
+            topBar = { FocusFlowInternalHeader(title = stringResource(R.string.cre_rule), onBack = onBack) },
         ) { padding -> Box(modifier = Modifier.fillMaxSize().padding(padding)) }
         return
     }
@@ -116,7 +118,7 @@ fun CustomRuleEditScreen(
         contentWindowInsets = RuleScreenInsets,
         topBar = {
             FocusFlowInternalHeader(
-                title = if (isExisting) "Edit rule" else "New rule",
+                title = stringResource(if (isExisting) R.string.cre_edit else R.string.cre_new),
                 onBack = onBack,
             )
         },
@@ -135,7 +137,7 @@ fun CustomRuleEditScreen(
                 RuleCard {
                     RuleTextField(
                         value = rule.name,
-                        label = "Rule name",
+                        label = stringResource(R.string.cre_name),
                         onValueChange = { v ->
                             saveError = null
                             viewModel.updateDraft { it.copy(name = v) }
@@ -144,7 +146,7 @@ fun CustomRuleEditScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     RuleTextField(
                         value = rule.packageName,
-                        label = "App package (e.g. com.instagram.android)",
+                        label = stringResource(R.string.cre_pkg),
                         onValueChange = { v ->
                             saveError = null
                             viewModel.updateDraft { it.copy(packageName = v) }
@@ -158,14 +160,14 @@ fun CustomRuleEditScreen(
                                 viewModel.updateDraft { it.copy(packageName = capturedPackage) }
                             },
                         ) {
-                            Text("Use captured app ($capturedPackage)", fontSize = 13.scaledSp)
+                            Text(stringResource(R.string.cre_use_captured, capturedPackage), fontSize = 13.scaledSp)
                         }
                     }
                 }
 
                 RuleCard {
                     Text(
-                        text = "Block when",
+                        text = stringResource(R.string.cre_block_when),
                         fontSize = 13.scaledSp,
                         fontWeight = FontWeight.SemiBold,
                         color = DarkTextPrimary,
@@ -175,12 +177,12 @@ fun CustomRuleEditScreen(
                         FilterChip(
                             selected = rule.matchMode == MatchMode.ALL,
                             onClick = { viewModel.updateDraft { it.copy(matchMode = MatchMode.ALL) } },
-                            label = { Text("All matchers match") },
+                            label = { Text(stringResource(R.string.cre_all)) },
                         )
                         FilterChip(
                             selected = rule.matchMode == MatchMode.ANY,
                             onClick = { viewModel.updateDraft { it.copy(matchMode = MatchMode.ANY) } },
-                            label = { Text("Any matcher matches") },
+                            label = { Text(stringResource(R.string.cre_any)) },
                         )
                     }
                 }
@@ -193,7 +195,7 @@ fun CustomRuleEditScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(
-                                text = "Matcher ${index + 1}",
+                                text = stringResource(R.string.cre_matcher_n, index + 1),
                                 fontSize = 14.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextPrimary,
@@ -208,39 +210,39 @@ fun CustomRuleEditScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Delete,
-                                    contentDescription = "Remove matcher ${index + 1}",
+                                    contentDescription = stringResource(R.string.cre_remove_matcher_cd, index + 1),
                                     tint = RuleDanger,
                                 )
                             }
                         }
                         RuleTextField(
                             value = matcher.viewIdSuffix.orEmpty(),
-                            label = "View id suffix",
+                            label = stringResource(R.string.cre_f_viewid),
                             onValueChange = { v -> updateMatcher(index) { it.copy(viewIdSuffix = v.ifEmpty { null }) } },
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         RuleTextField(
                             value = matcher.className.orEmpty(),
-                            label = "Class name",
+                            label = stringResource(R.string.cre_f_class),
                             onValueChange = { v -> updateMatcher(index) { it.copy(className = v.ifEmpty { null }) } },
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         RuleTextField(
                             value = matcher.textContains.orEmpty(),
-                            label = "Text contains",
+                            label = stringResource(R.string.cre_f_text),
                             onValueChange = { v -> updateMatcher(index) { it.copy(textContains = v.ifEmpty { null }) } },
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         RuleTextField(
                             value = matcher.descContains.orEmpty(),
-                            label = "Description contains",
+                            label = stringResource(R.string.cre_f_desc),
                             onValueChange = { v -> updateMatcher(index) { it.copy(descContains = v.ifEmpty { null }) } },
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         if (!matcher.isEmpty() && matcher.isTooBroad()) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Only a class name: this would match every element of that type, so it can't be saved. Fill in a view id, text or description, or remove this matcher.",
+                                text = stringResource(R.string.cre_too_broad),
                                 fontSize = 12.scaledSp,
                                 lineHeight = 17.scaledSp,
                                 color = RuleDanger,
@@ -255,7 +257,7 @@ fun CustomRuleEditScreen(
                 }
 
                 RuleButton(
-                    text = "Add matcher",
+                    text = stringResource(R.string.cre_add_matcher),
                     filled = false,
                     enabled = rule.matchers.size < CustomScreenRules.MAX_MATCHERS,
                     onClick = {
@@ -264,7 +266,7 @@ fun CustomRuleEditScreen(
                     },
                 )
                 Text(
-                    text = "Each matcher needs a view id, some text or a description. A class name alone is not enough: it would match everything of that type.",
+                    text = stringResource(R.string.cre_matcher_hint),
                     fontSize = 11.scaledSp,
                     color = DarkTextMuted,
                 )
@@ -272,7 +274,7 @@ fun CustomRuleEditScreen(
                 CustomRuleTestCard(rule = rule)
 
                 RuleButton(
-                    text = "Save",
+                    text = stringResource(R.string.home_save),
                     onClick = {
                         saveError = null
                         if (storedIsEnabled) {
@@ -291,7 +293,7 @@ fun CustomRuleEditScreen(
                         onClick = { confirmDelete = true },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Delete rule", color = RuleDanger, fontSize = 14.scaledSp)
+                        Text(stringResource(R.string.cre_delete_rule), color = RuleDanger, fontSize = 14.scaledSp)
                     }
                 }
 
@@ -313,8 +315,8 @@ fun CustomRuleEditScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Delete rule?") },
-            text = { Text("“${rule.name.ifBlank { "This rule" }}” will be removed.") },
+            title = { Text(stringResource(R.string.cre_delete_q)) },
+            text = { Text(stringResource(R.string.cre_delete_msg, rule.name.ifBlank { stringResource(R.string.cre_this_rule) })) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -325,11 +327,11 @@ fun CustomRuleEditScreen(
                             doDelete()
                         }
                     },
-                ) { Text("Delete", color = RuleDanger) }
+                ) { Text(stringResource(R.string.home_delete), color = RuleDanger) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -356,17 +358,13 @@ private fun SelectedOnlyRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Only when selected",
+                text = stringResource(R.string.cre_sel_only),
                 fontSize = 14.scaledSp,
                 fontWeight = FontWeight.Bold,
                 color = DarkTextPrimary,
             )
             Text(
-                text = if (checked) {
-                    "On: counts only while this tab or button is the highlighted one."
-                } else {
-                    "Off: counts whenever it is on screen, highlighted or not."
-                },
+                text = stringResource(if (checked) R.string.cre_sel_on else R.string.cre_sel_off),
                 fontSize = 11.scaledSp,
                 color = DarkTextSecondary,
             )

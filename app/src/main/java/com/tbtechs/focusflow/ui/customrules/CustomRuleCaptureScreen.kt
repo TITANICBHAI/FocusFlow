@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -91,8 +93,8 @@ fun CustomRuleCaptureScreen(
         contentWindowInsets = RuleScreenInsets,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Capture a screen",
-                subtitle = "Beta",
+                title = stringResource(R.string.crc_title),
+                subtitle = stringResource(R.string.crc_beta),
                 onBack = onBack,
             )
         },
@@ -109,14 +111,14 @@ fun CustomRuleCaptureScreen(
 
             RuleCard {
                 Text(
-                    text = "How it works",
+                    text = stringResource(R.string.crc_how_t),
                     fontSize = 15.scaledSp,
                     fontWeight = FontWeight.Bold,
                     color = DarkTextPrimary,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Tap Start, switch to the app, open the screen you want to block, and wait. FocusFlow captures it after the countdown.",
+                    text = stringResource(R.string.crc_how_b),
                     fontSize = 13.scaledSp,
                     lineHeight = 18.scaledSp,
                     color = DarkTextSecondary,
@@ -125,7 +127,7 @@ fun CustomRuleCaptureScreen(
 
             RuleCard {
                 Text(
-                    text = "Countdown",
+                    text = stringResource(R.string.crc_countdown),
                     fontSize = 13.scaledSp,
                     fontWeight = FontWeight.SemiBold,
                     color = DarkTextPrimary,
@@ -136,7 +138,7 @@ fun CustomRuleCaptureScreen(
                         FilterChip(
                             selected = delaySeconds == seconds,
                             onClick = { delaySeconds = seconds },
-                            label = { Text("$seconds seconds") },
+                            label = { Text(stringResource(R.string.crc_seconds, seconds)) },
                         )
                     }
                 }
@@ -145,14 +147,14 @@ fun CustomRuleCaptureScreen(
             if (serviceMissing) {
                 RuleCard {
                     Text(
-                        text = "Turn on the FocusFlow accessibility service first",
+                        text = stringResource(R.string.crc_need_service),
                         fontSize = 13.scaledSp,
                         lineHeight = 18.scaledSp,
                         color = DarkTextPrimary,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     RuleButton(
-                        text = "Open permissions",
+                        text = stringResource(R.string.crc_open_perms),
                         filled = false,
                         onClick = onOpenPermissions,
                     )
@@ -160,7 +162,7 @@ fun CustomRuleCaptureScreen(
             }
 
             RuleButton(
-                text = if (secondsLeft > 0) "Capturing in $secondsLeft…" else "Start",
+                text = if (secondsLeft > 0) stringResource(R.string.crc_capturing_in, secondsLeft) else stringResource(R.string.crc_start),
                 enabled = secondsLeft == 0,
                 onClick = {
                     val service = AppBlockerAccessibilityService.instance
@@ -180,7 +182,7 @@ fun CustomRuleCaptureScreen(
                 if (result.nodes.isEmpty()) {
                     RuleCard {
                         Text(
-                            text = "Nothing was captured. Switch to the other app first, then wait for the countdown to finish.",
+                            text = stringResource(R.string.crc_nothing),
                             fontSize = 13.scaledSp,
                             lineHeight = 18.scaledSp,
                             color = DarkTextSecondary,
@@ -189,19 +191,19 @@ fun CustomRuleCaptureScreen(
                 } else {
                     RuleCard {
                         Text(
-                            text = "Captured ${result.nodes.size} elements from ${result.packageName}",
+                            text = stringResource(if (result.nodes.size == 1) R.string.crc_captured_one else R.string.crc_captured_many, result.nodes.size, result.packageName),
                             fontSize = 13.scaledSp,
                             lineHeight = 18.scaledSp,
                             color = DarkTextPrimary,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         RuleButton(
-                            text = "Choose element",
+                            text = stringResource(R.string.crc_choose),
                             onClick = onOpenPick,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         RuleButton(
-                            text = "Export scan (beta)",
+                            text = stringResource(R.string.crc_export),
                             filled = false,
                             onClick = {
                                 val send = Intent(Intent.ACTION_SEND).apply {
@@ -210,13 +212,13 @@ fun CustomRuleCaptureScreen(
                                     putExtra(Intent.EXTRA_TEXT, result.toExportText())
                                 }
                                 runCatching {
-                                    context.startActivity(Intent.createChooser(send, "Export scan"))
+                                    context.startActivity(Intent.createChooser(send, context.getString(R.string.crc_export_chooser)))
                                 }
                             },
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "The export lists every element and any text that was visible on that screen. Check it before sharing.",
+                            text = stringResource(R.string.crc_export_note),
                             fontSize = 11.scaledSp,
                             lineHeight = 15.scaledSp,
                             color = DarkTextMuted,
@@ -226,13 +228,13 @@ fun CustomRuleCaptureScreen(
             }
 
             RuleButton(
-                text = "Guide: use an AI assistant (beta)",
+                text = stringResource(R.string.crc_guide_ai),
                 filled = false,
                 onClick = onOpenGuide,
             )
 
             Text(
-                text = "Passwords and typed text are never captured.",
+                text = stringResource(R.string.crc_never),
                 fontSize = 11.scaledSp,
                 color = DarkTextMuted,
             )

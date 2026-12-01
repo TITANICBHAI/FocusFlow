@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
@@ -84,7 +85,7 @@ class CustomRulesViewModel(private val appContext: Context) : ViewModel() {
         val current = CustomRuleStore.read(prefs)
         val exists = current.any { it.id == clean.id }
         if (!exists && current.size >= CustomScreenRules.MAX_RULES) {
-            return "You can have at most ${CustomScreenRules.MAX_RULES} rules."
+            return appContext.getString(R.string.cr_vm_max, CustomScreenRules.MAX_RULES)
         }
         val next = if (exists) {
             // Enabling is only done from the toggles; an edit never changes it.
@@ -145,7 +146,7 @@ class CustomRulesViewModel(private val appContext: Context) : ViewModel() {
         val overflow = parsed.accepted.size - room
         return ImportResult(
             accepted = parsed.accepted.take(room),
-            rejected = parsed.rejected + "$overflow rule(s) not added: the limit is ${CustomScreenRules.MAX_RULES} rules.",
+            rejected = parsed.rejected + appContext.getString(R.string.cr_vm_overflow, overflow, CustomScreenRules.MAX_RULES),
             duplicates = parsed.duplicates,
         )
     }

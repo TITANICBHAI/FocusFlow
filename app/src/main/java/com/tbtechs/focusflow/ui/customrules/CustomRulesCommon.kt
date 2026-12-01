@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,10 +61,14 @@ internal fun Modifier.ruleScreenBody(padding: PaddingValues): Modifier =
     this.padding(padding).navigationBarsPadding()
 
 /** What the user is trying to do to an enabled rule. Each one needs the same permission. */
-internal enum class GuardedChange(val title: String, val past: String) {
-    DISABLE("Disable", "turned off"),
-    EDIT("Edit", "edited"),
-    DELETE("Delete", "deleted"),
+internal enum class GuardedChange(
+    @androidx.annotation.StringRes val blocked: Int,
+    @androidx.annotation.StringRes val pinTitle: Int,
+    @androidx.annotation.StringRes val pinDescription: Int,
+) {
+    DISABLE(R.string.cr_guard_dis_blocked, R.string.cr_guard_dis_pin_t, R.string.cr_guard_dis_pin_d),
+    EDIT(R.string.cr_guard_edit_blocked, R.string.cr_guard_edit_pin_t, R.string.cr_guard_edit_pin_d),
+    DELETE(R.string.cr_guard_del_blocked, R.string.cr_guard_del_pin_t, R.string.cr_guard_del_pin_d),
 }
 
 /**
@@ -72,6 +77,7 @@ internal enum class GuardedChange(val title: String, val past: String) {
  * password protection is on, otherwise allowed. Holds the PIN prompt and notice it may show.
  */
 internal class DisableGuard(
+    private val context: android.content.Context,
     private val decision: () -> DisableDecision,
     private val verifyPin: (String) -> Boolean,
 ) {
@@ -86,14 +92,14 @@ internal class DisableGuard(
                 noticeId += 1
                 notice = InAppNotice(
                     id = noticeId,
-                    message = "$ruleName can't be ${change.past} while a Focus session or Standalone block is running.",
+                    message = context.getString(change.blocked, ruleName),
                     tone = InAppNoticeTone.WARNING,
                 )
             }
             DisableDecision.NEED_PIN -> {
                 pinPrompt = PinAction(
-                    title = "${change.title} $ruleName",
-                    description = "Enter your defense password to ${change.title.lowercase()} $ruleName.",
+                    title = context.getString(change.pinTitle, ruleName),
+                    description = context.getString(change.pinDescription, ruleName),
                     action = action,
                     verify = verifyPin,
                 )
@@ -107,6 +113,7 @@ internal fun rememberDisableGuard(
     settingsViewModel: SettingsViewModel,
     isFocusActive: Boolean,
 ): DisableGuard {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val settings by settingsViewModel.settings.collectAsState()
     // Same expression as the Defense tab.
     val standaloneActive = settings.standaloneBlockActive &&
@@ -118,8 +125,9 @@ internal fun rememberDisableGuard(
             pinProtectionEnabled = settings.pinProtectionEnabled,
         ),
     )
-    return remember(settingsViewModel) {
+    return remember(settingsViewModel, context) {
         DisableGuard(
+            context = context,
             decision = { latest.value },
             verifyPin = settingsViewModel::verifyPin,
         )
