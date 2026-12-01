@@ -250,7 +250,7 @@ fun BlockedWordsModal(
                 )
                 if (localWords.isNotEmpty() && !locked) {
                     TextButton(onClick = { requestRemoval { confirmClear = true } }) {
-                        Text("Clear all", color = Color(0xFFEF4444), fontSize = 12.scaledSp)
+                        Text(stringResource(R.string.settings_clear_all), color = Color(0xFFEF4444), fontSize = 12.scaledSp)
                     }
                 }
             }

@@ -80,7 +80,7 @@ internal fun ScheduleDatePickerDialog(
                     if (millis != null) onPick(millis.fromPickerMillis()) else onDismiss()
                 },
                 shape = RoundedCornerShape(14.dp),
-            ) { Text("OK", color = BrandPrimary) }
+            ) { Text(stringResource(R.string.def_ok), color = BrandPrimary) }
         },
         dismissButton = {
             Row {

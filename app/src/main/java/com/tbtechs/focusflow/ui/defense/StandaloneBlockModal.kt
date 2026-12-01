@@ -1097,7 +1097,7 @@ fun StandaloneBlockModal(
                         ) {
                             Icon(Icons.Outlined.Delete, contentDescription = null, tint = Color(0xFFEF4444))
                             Spacer(Modifier.width(8.dp))
-                            Text("Clear Block", color = Color(0xFFEF4444), fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.sb_clear_title), color = Color(0xFFEF4444), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

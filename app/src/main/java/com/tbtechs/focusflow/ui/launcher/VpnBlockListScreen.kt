@@ -356,7 +356,7 @@ fun VpnBlockListScreen(
                 trailingIcon = {
                     if (search.isNotBlank()) {
                         IconButton(onClick = { search = "" }) {
-                            Icon(Icons.Outlined.Clear, contentDescription = "Clear", tint = DarkTextSecondary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Outlined.Clear, contentDescription = stringResource(R.string.settings_clear), tint = DarkTextSecondary, modifier = Modifier.size(18.dp))
                         }
                     }
                 },

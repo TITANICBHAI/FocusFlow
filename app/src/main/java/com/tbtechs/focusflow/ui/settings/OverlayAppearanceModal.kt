@@ -313,7 +313,7 @@ fun OverlayAppearanceModal(
                         FocusFlowSecondaryButton(text = stringResource(R.string.home_cancel), onClick = { message = null }, modifier = Modifier.weight(1f))
                         FocusFlowPrimaryButton(text = stringResource(R.string.settings_open_settings), onClick = { message = null; openAppSettings() }, modifier = Modifier.weight(1f))
                     } else {
-                        FocusFlowPrimaryButton(text = "OK", onClick = { message = null })
+                        FocusFlowPrimaryButton(text = stringResource(R.string.def_ok), onClick = { message = null })
                     }
                 }
             }

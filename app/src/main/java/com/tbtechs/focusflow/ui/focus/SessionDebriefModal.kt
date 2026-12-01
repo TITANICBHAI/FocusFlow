@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.focus
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,19 +53,18 @@ fun SessionDebriefModal(
     val delta = (plannedMinutes ?: actualMinutes.toInt()) - actualMinutes
     val timing = when {
         plannedMinutes == null -> ""
-        delta >= 2 -> " You finished $delta minutes ahead of schedule."
-        delta <= -2 -> " You ran ${-delta} minutes over the plan."
+        delta >= 2 -> stringResource(R.string.sd_ahead, delta)
+        delta <= -2 -> stringResource(R.string.sd_over, -delta)
         else -> ""
     }
     val clean = session.overrideCount == 0
-    val title = if (clean) "Clean session" else "Tough session"
-    val insight = if (clean) {
-        "Zero blocked-app attempts.$timing"
-    } else {
-        "${session.overrideCount} blocked-app attempt${
-            if (session.overrideCount == 1) "" else "s"
-        } during this session.$timing"
+    val title = stringResource(if (clean) R.string.sd_clean else R.string.sd_tough)
+    val attempts = when {
+        clean -> stringResource(R.string.sd_zero)
+        session.overrideCount == 1 -> stringResource(R.string.sd_one)
+        else -> stringResource(R.string.sd_many, session.overrideCount)
     }
+    val insight = if (timing.isEmpty()) attempts else "$attempts $timing"
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -91,11 +92,11 @@ fun SessionDebriefModal(
                     )
                     Text(title, modifier = Modifier.weight(1f), color = RefText, fontSize = 18.scaledSp, fontWeight = FontWeight.Bold)
                     IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Dismiss session debrief", tint = RefSecondary)
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.sd_dismiss_cd), tint = RefSecondary)
                     }
                 }
                 Text(
-                    "SESSION DEBRIEF",
+                    stringResource(R.string.sd_head),
                     color = RefSecondary,
                     fontSize = 11.scaledSp,
                     fontWeight = FontWeight.SemiBold,
@@ -103,7 +104,7 @@ fun SessionDebriefModal(
                     modifier = Modifier.padding(top = 16.dp),
                 )
                 Text(
-                    session.taskTitle ?: "Focus session",
+                    session.taskTitle ?: stringResource(R.string.sd_default_title),
                     color = RefText,
                     fontSize = 22.scaledSp,
                     fontWeight = FontWeight.Bold,
@@ -117,7 +118,7 @@ fun SessionDebriefModal(
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 FocusFlowPrimaryButton(
-                    text = "Done",
+                    text = stringResource(R.string.photo_mgmt_done),
                     onClick = onDismiss,
                     modifier = Modifier.padding(top = 20.dp),
                 )

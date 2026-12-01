@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.focus
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -151,7 +153,7 @@ fun ExtendModal(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 40.dp),
             ) {
-                Text("Cancel", color = DarkTextSecondary, fontSize = 13.scaledSp)
+                Text(stringResource(R.string.def_cancel), color = DarkTextSecondary, fontSize = 13.scaledSp)
             }
 
             Spacer(Modifier.height(8.dp))

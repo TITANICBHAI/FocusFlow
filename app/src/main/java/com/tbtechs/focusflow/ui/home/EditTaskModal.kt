@@ -481,7 +481,7 @@ fun EditTaskModal(
                     },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
-                ) { Text("OK", color = BrandPrimary) }
+                ) { Text(stringResource(R.string.def_ok), color = BrandPrimary) }
             },
             dismissButton = {
                 TextButton(

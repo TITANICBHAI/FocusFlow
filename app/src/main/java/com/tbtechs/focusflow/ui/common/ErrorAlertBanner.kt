@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.common
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -87,7 +89,7 @@ fun ErrorAlertBanner(
                         text = if (errorCount == 1) {
                             "${event.tag}: ${event.message}"
                         } else {
-                            "$errorCount errors detected · ${event.message}"
+                            stringResource(R.string.eb_n, errorCount, event.message)
                         },
                         modifier = Modifier.weight(1f),
                         maxLines = 2,
@@ -102,10 +104,10 @@ fun ErrorAlertBanner(
                         onViewLogs()
                     }) {
                         Icon(Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("View logs", fontSize = 12.sp, color = RefSecondary)
+                        Text(stringResource(R.string.eb_logs), fontSize = 12.sp, color = RefSecondary)
                     }
                     IconButton(onClick = { dismissed = true; errorCount = 0 }) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Dismiss")
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.sb_dismiss))
                     }
                 }
             }

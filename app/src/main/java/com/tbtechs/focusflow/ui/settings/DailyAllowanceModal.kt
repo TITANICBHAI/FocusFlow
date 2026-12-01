@@ -686,7 +686,7 @@ fun DailyAllowanceModal(
                 Text(notice.title, fontSize = 18.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
                 Text(notice.body, fontSize = 11.scaledSp, lineHeight = 17.scaledSp, color = DarkTextSecondary, modifier = Modifier.padding(top = 8.dp))
                 FocusFlowPrimaryButton(
-                    text = "OK",
+                    text = stringResource(R.string.def_ok),
                     onClick = { message = null },
                     modifier = Modifier.padding(top = 12.dp),
                 )

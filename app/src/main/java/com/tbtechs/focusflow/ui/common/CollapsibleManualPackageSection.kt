@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.common
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,6 +68,7 @@ fun CollapsibleManualPackageSection(
     var expanded by remember { mutableStateOf(false) }
     var packageInput by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    val invalidPackageMessage = stringResource(R.string.mp_invalid)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -93,14 +96,14 @@ fun CollapsibleManualPackageSection(
                 modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(8.dp))
-            Text("Advanced", fontSize = 14.scaledSp, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.sb_advanced), fontSize = 14.scaledSp, modifier = Modifier.weight(1f))
             Icon(
                 imageVector = if (expanded) {
                     Icons.Outlined.KeyboardArrowUp
                 } else {
                     Icons.Outlined.KeyboardArrowDown
                 },
-                contentDescription = if (expanded) "Collapse Advanced" else "Expand Advanced",
+                contentDescription = stringResource(if (expanded) R.string.sb_collapse_adv else R.string.sb_expand_adv),
                 tint = DarkTextSecondary,
                 modifier = Modifier.size(20.dp),
             )
@@ -141,7 +144,7 @@ fun CollapsibleManualPackageSection(
                     onClick = {
                         val normalized = normalizeManualPackageName(packageInput)
                         if (normalized == null) {
-                            error = "Enter a valid Android package name, such as com.example.app."
+                            error = invalidPackageMessage
                         } else {
                             val addError = onAddPackage(normalized)
                             if (addError == null) {
@@ -157,7 +160,7 @@ fun CollapsibleManualPackageSection(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                 ) {
-                    Text("Add")
+                    Text(stringResource(R.string.sb_add))
                 }
             }
             error?.let { message ->

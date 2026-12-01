@@ -882,7 +882,7 @@ fun SettingsScreen(
                     onClick = { notice = null },
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("OK") }
+                ) { Text(stringResource(R.string.def_ok)) }
             },
         )
     }
@@ -979,7 +979,7 @@ fun SettingsScreen(
                         importErrorNotice = null
                         backupViewModel.resetImport()
                     },
-                ) { Text("OK", color = BrandPrimary) }
+                ) { Text(stringResource(R.string.def_ok), color = BrandPrimary) }
             },
         )
     }

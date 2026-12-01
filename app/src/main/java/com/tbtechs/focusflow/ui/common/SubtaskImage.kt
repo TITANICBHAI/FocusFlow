@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.common
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -103,12 +105,13 @@ fun SubtaskImageView(
 
 @Composable
 private fun SubtaskImageUnavailable(description: String) {
+    val unavailableCd = stringResource(R.string.si_unavailable_cd, description)
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .semantics(mergeDescendants = true) {
-                contentDescription = "Image unavailable: $description"
+                contentDescription = unavailableCd
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -121,7 +124,7 @@ private fun SubtaskImageUnavailable(description: String) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "Image unavailable",
+                text = stringResource(R.string.si_unavailable),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall,
             )
