@@ -23,6 +23,6 @@ fun LocalOnlyNotice(onDismiss: () -> Unit) = StatsCard {
             Text(stringResource(R.string.stats_your_data_stays_here), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.stats_focusflow_does_not_collect_upload), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, "Dismiss privacy notice") }
+        IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, stringResource(R.string.stx_dismiss_notice)) }
     }
 }

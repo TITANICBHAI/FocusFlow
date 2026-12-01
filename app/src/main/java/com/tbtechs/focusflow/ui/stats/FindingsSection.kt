@@ -91,7 +91,7 @@ fun FindingsSection(
     val watching = activeFindings.filter { it.state == "aware" }
     if (watching.isNotEmpty()) {
         Text(
-            "WATCHING",
+            stringResource(R.string.stx_watching),
             style = MaterialTheme.typography.labelLarge,
             color = DarkTextSecondary,
             modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
@@ -141,7 +141,7 @@ private fun ClarifyingQuestionCard(
     StatsCard {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                "A question",
+                stringResource(R.string.stx_question),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.secondary,

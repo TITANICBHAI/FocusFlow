@@ -53,7 +53,7 @@ import com.tbtechs.focusflow.ui.theme.scaledSp
 @Composable
 internal fun UsageDataGuideScreen(onBack: () -> Unit) {
     val dimensions = LocalFocusFlowDimensions.current
-    val sections = remember { usageDataGuide() }
+    val sections = localizedUsageDataGuide()
     var expanded by rememberSaveable { mutableStateOf(0) }
 
     Scaffold(
@@ -78,8 +78,8 @@ internal fun UsageDataGuideScreen(onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(USAGE_GUIDE_TITLE, fontSize = 24.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
-            Text(USAGE_GUIDE_SUBTITLE, fontSize = 14.scaledSp, color = DarkTextSecondary)
+            Text(stringResource(R.string.ud_title), fontSize = 24.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
+            Text(stringResource(R.string.ud_subtitle), fontSize = 14.scaledSp, color = DarkTextSecondary)
             sections.forEachIndexed { index, section ->
                 GuideSectionCard(
                     section = section,

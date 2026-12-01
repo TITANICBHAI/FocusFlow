@@ -119,7 +119,7 @@ fun StatsInsightsExperience(
                 }
                 Column(modifier = androidx.compose.ui.Modifier.weight(1f)) {
                     Text(
-                        "YOUR ACTIVITY",
+                        stringResource(R.string.stx_activity),
                         fontSize = 10.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,

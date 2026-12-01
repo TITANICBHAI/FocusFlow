@@ -93,13 +93,13 @@ fun ExtendModal(
                 }
                 Column {
                     Text(
-                        "Need more time?",
+                        stringResource(R.string.ex_title),
                         fontSize = 18.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
                     )
                     Text(
-                        "Extend “$taskName”",
+                        stringResource(R.string.ex_sub, taskName),
                         fontSize = 13.scaledSp,
                         color = DarkTextSecondary,
                     )
@@ -107,7 +107,7 @@ fun ExtendModal(
             }
 
             Text(
-                "Choose how much extra time to add. Subsequent tasks will shift forward automatically.",
+                stringResource(R.string.ex_body),
                 fontSize = 13.scaledSp,
                 color = DarkTextSecondary,
                 lineHeight = 20.scaledSp,

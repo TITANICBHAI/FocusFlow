@@ -84,7 +84,7 @@ internal fun ReflexAppCard(
             Text(stringResource(R.string.stats_you_said_you_open_this), style = MaterialTheme.typography.labelLarge)
             Text(app.appName, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Text(
-                "If opening it is a reflex, a short block gives you a pause before you do.",
+                stringResource(R.string.stx_reflex),
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
