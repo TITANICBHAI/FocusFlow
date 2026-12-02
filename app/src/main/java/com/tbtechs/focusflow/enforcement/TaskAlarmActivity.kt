@@ -1,11 +1,13 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.R
 import com.tbtechs.focusflow.enforcement.ForegroundTaskService
 import com.tbtechs.focusflow.enforcement.receivers.NotificationActionReceiver
 import com.tbtechs.focusflow.data.repository.TaskEndAlarmIdentity
 import com.tbtechs.focusflow.data.repository.AlarmRuntimeDiagnostics
 
 import android.app.Activity
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -100,6 +102,10 @@ class TaskAlarmActivity : Activity() {
     }
 
     // ─── Lifecycle ────────────────────────────────────────────────────────────
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -260,7 +266,7 @@ class TaskAlarmActivity : Activity() {
         })
 
         col.addView(TextView(this).apply {
-            text = "Time's up"
+            text = getString(R.string.ta_times_up)
             textSize = 14f
             setTextColor(Color.parseColor("#FFB169"))
             gravity = Gravity.CENTER
@@ -272,7 +278,7 @@ class TaskAlarmActivity : Activity() {
         })
 
         col.addView(TextView(this).apply {
-            text = if (taskName.isNotEmpty()) taskName else "Your task has ended"
+            text = if (taskName.isNotEmpty()) taskName else getString(R.string.ta_ended)
             textSize = 26f
             setTextColor(Color.parseColor("#FFFFFF"))
             gravity = Gravity.CENTER
@@ -283,9 +289,9 @@ class TaskAlarmActivity : Activity() {
             ).apply { bottomMargin = dp(48) }
         })
 
-        col.addView(buildButton("\u2713  Done",      "#22C55E") { onDoneTapped() })
-        col.addView(buildButton("+15m  Extend",     "#6366F1") { onExtendTapped() })
-        col.addView(buildButton("Skip",              "#444466") { onSkipTapped() })
+        col.addView(buildButton(getString(R.string.ta_done), "#22C55E") { onDoneTapped() })
+        col.addView(buildButton(getString(R.string.ta_extend), "#6366F1") { onExtendTapped() })
+        col.addView(buildButton(getString(R.string.nt_act_skip), "#444466") { onSkipTapped() })
 
         root.addView(col)
         setContentView(root)

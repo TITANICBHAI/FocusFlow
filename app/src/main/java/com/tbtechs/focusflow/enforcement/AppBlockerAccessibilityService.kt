@@ -2995,7 +2995,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             ).apply { bottomMargin = dp(20) }
         })
         col.addView(TextView(this).apply {            // "[App] is blocked"
-            text = if (appName.isNotEmpty()) "\u201C$appName\u201D is blocked" else "App Blocked"
+            text = if (appName.isNotEmpty()) overlayWords.getString(R.string.bo_blocked_named, appName) else overlayWords.getString(R.string.nt_app_blocked_title)
             textSize = 15f; setTextColor(Color.parseColor("#FF6B6B"))
             gravity = Gravity.CENTER; letterSpacing = 0.12f
             layoutParams = LinearLayout.LayoutParams(
@@ -3004,7 +3004,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         })
         if (blockReason.isNotEmpty()) {               // reason heading + label — why this app is blocked
             col.addView(TextView(this).apply {
-                text = "WHY THIS APP IS BLOCKED"
+                text = overlayWords.getString(R.string.bo_why)
                 textSize = 11f
                 setTextColor(Color.parseColor("#D7D7F0"))
                 gravity = Gravity.CENTER
@@ -3075,7 +3075,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         wOverlayCountdownProgress = countdownProgress
         col.addView(countdownContainer)
         col.addView(TextView(this).apply {            // sub-label
-            text = "Stay focused. You\u2019ve got this."
+            text = overlayWords.getString(R.string.bo_tagline)
             textSize = 13f; setTextColor(Color.parseColor("#55556A")); gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -3274,7 +3274,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         val label = wOverlayCountdownLabel ?: return
         val progress = wOverlayCountdownProgress ?: return
         val remainingSeconds = ((remainingMs + 999L) / 1000L).coerceAtLeast(0L)
-        label.text = "Back, Home, and close available in ${remainingSeconds}s"
+        label.text = overlayWords.getString(R.string.bo_countdown_nav, remainingSeconds.toInt())
         val fraction = if (wOverlayCountdownTotalMs > 0L) {
             (remainingMs.toDouble() / wOverlayCountdownTotalMs.toDouble()).coerceIn(0.0, 1.0)
         } else {
@@ -3283,8 +3283,12 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         progress.progress = (fraction * progress.max).toInt()
     }
 
+    private val overlayWords: android.content.Context
+        get() = AppLanguage.localized(applicationContext)
+
     /** Picks a quote for the overlay (fixed → custom pool → defaults). */
     private fun resolveOverlayQuote(): String {
+        val defaults = BlockOverlayController.localizedDefaultQuotes(overlayWords)
         val fixed = prefs.getString("block_overlay_quote", "") ?: ""
         if (fixed.isNotEmpty()) return fixed
         val customJson = prefs.getString("block_overlay_quotes", "") ?: ""
@@ -3292,9 +3296,9 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             try {
                 val arr = JSONArray(customJson)
                 (0 until arr.length()).map { arr.getString(it) }.takeIf { it.isNotEmpty() }
-                    ?: BlockOverlayController.DEFAULT_QUOTES
-            } catch (_: Exception) { BlockOverlayController.DEFAULT_QUOTES }
-        } else BlockOverlayController.DEFAULT_QUOTES
+                    ?: defaults
+            } catch (_: Exception) { defaults }
+        } else defaults
         return pool.random()
     }
 

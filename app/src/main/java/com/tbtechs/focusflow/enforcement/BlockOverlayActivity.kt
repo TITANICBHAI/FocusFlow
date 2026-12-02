@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.R
 import android.app.Activity
 import android.app.WallpaperManager
 import android.content.SharedPreferences
@@ -20,6 +21,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import com.tbtechs.focusflow.data.images.WallpaperLoader
 import com.tbtechs.focusflow.MainActivity
+import com.tbtechs.focusflow.data.repository.BlockOverlayController
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import org.json.JSONArray
 
 /**
@@ -83,23 +86,6 @@ class BlockOverlayActivity : Activity() {
         )
 
 
-        private val DEFAULT_QUOTES = listOf(
-            "The present moment is the only time over which we have dominion.",
-            "Focus is the art of knowing what to ignore.",
-            "Deep work is the superpower of the 21st century.",
-            "Your future self is watching. Don't let them down.",
-            "One task at a time. One step at a time. One breath at a time.",
-            "Discipline is choosing between what you want now and what you want most.",
-            "The successful warrior is the average person with laser-like focus.",
-            "Where attention goes, energy flows.",
-            "Distraction is the enemy of vision.",
-            "Every time you resist the urge to check, you grow stronger.",
-            "You don't need to check your phone. The world can wait.",
-            "Protect your attention like you protect your money.",
-            "Clarity comes from action, not thought.",
-            "Small disciplines repeated with consistency lead to great achievements.",
-            "The cost of distraction is the loss of the life you could have built."
-        )
     }
 
     private lateinit var prefs: SharedPreferences
@@ -147,6 +133,10 @@ class BlockOverlayActivity : Activity() {
     }
 
     // ─── Lifecycle ────────────────────────────────────────────────────────────
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -421,7 +411,7 @@ class BlockOverlayActivity : Activity() {
     }
 
     private fun buildBlockedLabel(): TextView = TextView(this).apply {
-        text = if (blockedName.isNotEmpty()) "\u201C$blockedName\u201D is blocked" else "App Blocked"
+        text = if (blockedName.isNotEmpty()) getString(R.string.bo_blocked_named, blockedName) else getString(R.string.nt_app_blocked_title)
         textSize = 15f * textScale
         setTextColor(Color.parseColor("#FF6B6B"))
         gravity = Gravity.CENTER
@@ -433,7 +423,7 @@ class BlockOverlayActivity : Activity() {
     }
 
     private fun buildReasonHeading(): TextView = TextView(this).apply {
-        text = "WHY THIS APP IS BLOCKED"
+        text = getString(R.string.bo_why)
         textSize = 11f * textScale
         setTextColor(Color.parseColor("#D7D7F0"))
         gravity = Gravity.CENTER
@@ -513,7 +503,7 @@ class BlockOverlayActivity : Activity() {
     }
 
     private fun buildSubLabel(): TextView = TextView(this).apply {
-        text = "Stay focused. You\u2019ve got this."
+        text = getString(R.string.bo_tagline)
         textSize = 13f * textScale
         setTextColor(Color.parseColor("#55556A"))
         gravity = Gravity.CENTER
@@ -658,13 +648,14 @@ class BlockOverlayActivity : Activity() {
         if (fixed.isNotEmpty()) return fixed
 
         val customJson = prefs.getString("block_overlay_quotes", "") ?: ""
+        val defaults = BlockOverlayController.localizedDefaultQuotes(this)
         val pool: List<String> = if (customJson.isNotEmpty()) {
             try {
                 val arr = JSONArray(customJson)
                 (0 until arr.length()).map { arr.getString(it) }.takeIf { it.isNotEmpty() }
-                    ?: DEFAULT_QUOTES
-            } catch (_: Exception) { DEFAULT_QUOTES }
-        } else DEFAULT_QUOTES
+                    ?: defaults
+            } catch (_: Exception) { defaults }
+        } else defaults
 
         return pool.random()
     }
@@ -672,7 +663,7 @@ class BlockOverlayActivity : Activity() {
     private fun updateCountdown(remainingMs: Long) {
         if (!::countdownLabel.isInitialized || !::countdownProgress.isInitialized) return
         val remainingSeconds = ((remainingMs + 999L) / 1000L).coerceAtLeast(0L)
-        countdownLabel.text = "Close button available in ${remainingSeconds}s"
+        countdownLabel.text = getString(R.string.bo_countdown_close, remainingSeconds.toInt())
         val fraction = if (countdownTotalMs > 0L) {
             (remainingMs.toDouble() / countdownTotalMs.toDouble()).coerceIn(0.0, 1.0)
         } else {
