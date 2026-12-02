@@ -3061,4 +3061,6 @@
     <string name="ta_ended">Votre tâche est terminée</string>
     <string name="ta_done">✓  Terminé</string>
     <string name="ta_extend">+15 min  Prolonger</string>
+    <string name="fsi_title">Autoriser les alarmes de tâche en plein écran ?</string>
+    <string name="fsi_body">À partir d’Android 14, les notifications de fin de tâche peuvent s’afficher sans ouvrir l’écran d’alarme tant que l’accès aux alarmes en plein écran n’est pas autorisé.</string>
 </resources>

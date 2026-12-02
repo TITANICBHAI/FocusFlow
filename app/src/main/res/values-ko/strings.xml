@@ -3061,4 +3061,6 @@
     <string name="ta_ended">작업이 끝났어요</string>
     <string name="ta_done">✓  완료</string>
     <string name="ta_extend">+15분  연장</string>
+    <string name="fsi_title">작업 알람을 전체 화면으로 표시할까요?</string>
+    <string name="fsi_body">Android 14 이상에서는 전체 화면 알람 접근을 허용하지 않으면 작업 종료 알림이 알람 화면을 열지 않고 표시될 수 있어요.</string>
 </resources>

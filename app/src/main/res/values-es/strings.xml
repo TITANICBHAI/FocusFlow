@@ -3061,4 +3061,6 @@
     <string name="ta_ended">Tu tarea ha terminado</string>
     <string name="ta_done">✓  Hecho</string>
     <string name="ta_extend">+15 min  Ampliar</string>
+    <string name="fsi_title">¿Permitir alarmas de tareas a pantalla completa?</string>
+    <string name="fsi_body">En Android 14 y posteriores, las notificaciones de fin de tarea pueden aparecer sin abrir la pantalla de alarma si no se permite el acceso a alarmas a pantalla completa.</string>
 </resources>

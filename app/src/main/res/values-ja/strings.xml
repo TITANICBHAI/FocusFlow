@@ -3061,4 +3061,6 @@
     <string name="ta_ended">タスクが終了しました</string>
     <string name="ta_done">✓  完了</string>
     <string name="ta_extend">+15分  延長</string>
+    <string name="fsi_title">タスクのフルスクリーンアラームを許可しますか？</string>
+    <string name="fsi_body">Android 14 以降では、フルスクリーンアラームのアクセスを許可しないと、タスク終了の通知がアラーム画面を開かずに表示されることがあります。</string>
 </resources>

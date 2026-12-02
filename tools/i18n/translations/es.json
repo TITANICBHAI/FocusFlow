@@ -3059,5 +3059,7 @@
  "ta_times_up": "Se acabó el tiempo",
  "ta_ended": "Tu tarea ha terminado",
  "ta_done": "✓  Hecho",
- "ta_extend": "+15 min  Ampliar"
+ "ta_extend": "+15 min  Ampliar",
+ "fsi_title": "¿Permitir alarmas de tareas a pantalla completa?",
+ "fsi_body": "En Android 14 y posteriores, las notificaciones de fin de tarea pueden aparecer sin abrir la pantalla de alarma si no se permite el acceso a alarmas a pantalla completa."
 }

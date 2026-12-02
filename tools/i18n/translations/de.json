@@ -3059,5 +3059,7 @@
  "ta_times_up": "Zeit ist um",
  "ta_ended": "Deine Aufgabe ist beendet",
  "ta_done": "✓  Erledigt",
- "ta_extend": "+15 Min.  Verlängern"
+ "ta_extend": "+15 Min.  Verlängern",
+ "fsi_title": "Vollbild-Aufgabenalarme erlauben?",
+ "fsi_body": "Ab Android 14 erscheinen Benachrichtigungen zum Aufgabenende möglicherweise ohne den Alarmbildschirm, solange der Vollbild-Alarmzugriff nicht erlaubt ist."
 }

@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow
 
+import androidx.compose.ui.res.stringResource
 import com.tbtechs.focusflow.R
 import android.content.Intent
 import android.os.Build
@@ -580,12 +581,9 @@ private fun FocusFlowRoot(
         if (showFullScreenIntentPrompt) {
             AlertDialog(
                 onDismissRequest = { showFullScreenIntentPrompt = false },
-                title = { Text("Allow full-screen task alarms?") },
+                title = { Text(stringResource(R.string.fsi_title)) },
                 text = {
-                    Text(
-                        "On Android 14 and later, task-end notifications may appear without " +
-                            "opening the alarm screen unless full-screen alarm access is allowed.",
-                    )
+                    Text(stringResource(R.string.fsi_body))
                 },
                 confirmButton = {
                     TextButton(
@@ -601,12 +599,12 @@ private fun FocusFlowRoot(
                             }
                         },
                     ) {
-                        Text("Open settings")
+                        Text(stringResource(R.string.settings_open_settings))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showFullScreenIntentPrompt = false }) {
-                        Text("Not now")
+                        Text(stringResource(R.string.uar_not_now))
                     }
                 },
             )

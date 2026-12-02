@@ -3059,5 +3059,7 @@
  "ta_times_up": "Le temps est écoulé",
  "ta_ended": "Votre tâche est terminée",
  "ta_done": "✓  Terminé",
- "ta_extend": "+15 min  Prolonger"
+ "ta_extend": "+15 min  Prolonger",
+ "fsi_title": "Autoriser les alarmes de tâche en plein écran ?",
+ "fsi_body": "À partir d’Android 14, les notifications de fin de tâche peuvent s’afficher sans ouvrir l’écran d’alarme tant que l’accès aux alarmes en plein écran n’est pas autorisé."
 }

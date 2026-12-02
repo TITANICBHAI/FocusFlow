@@ -3062,4 +3062,6 @@
     <string name="ta_ended">Your task has ended</string>
     <string name="ta_done">✓  Done</string>
     <string name="ta_extend">+15m  Extend</string>
+    <string name="fsi_title">Allow full-screen task alarms?</string>
+    <string name="fsi_body">On Android 14 and later, task-end notifications may appear without opening the alarm screen unless full-screen alarm access is allowed.</string>
 </resources>
