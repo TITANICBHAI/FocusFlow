@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.widget
 
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -168,7 +169,8 @@ class FocusFlowWidget : AppWidgetProvider() {
 
         // ─── Drawing ──────────────────────────────────────────────────────────
 
-        private fun buildViews(context: Context, snap: WidgetSnapshot, nowMs: Long): RemoteViews {
+        private fun buildViews(base: Context, snap: WidgetSnapshot, nowMs: Long): RemoteViews {
+            val context = AppLanguage.localized(base)
             val views = RemoteViews(context.packageName, R.layout.widget_focusflow)
             val accent = parseColor(snap.colorHex)
             val progress = when (snap.mode) {
@@ -179,22 +181,27 @@ class FocusFlowWidget : AppWidgetProvider() {
 
             when (snap.mode) {
                 WidgetMode.ACTIVE -> {
-                    views.setTextViewText(R.id.widget_label, "NOW$dayStats")
+                    views.setTextViewText(R.id.widget_label, context.getString(R.string.wg_now) + dayStats)
                     views.setTextViewText(R.id.widget_title, snap.title)
-                    val following = snap.followingTitle?.let { " · Next: $it" }.orEmpty()
+                    val until = formatTime(context, snap.endMs)
                     views.setTextViewText(
                         R.id.widget_detail,
-                        "Until ${formatTime(context, snap.endMs)}$following",
+                        snap.followingTitle?.let { context.getString(R.string.wg_until_next, until, it) }
+                            ?: context.getString(R.string.wg_until, until),
                     )
                     showCountdown(views, snap.endMs, nowMs, accent)
                 }
                 WidgetMode.NEXT -> {
-                    views.setTextViewText(R.id.widget_label, "NEXT UP$dayStats")
+                    views.setTextViewText(R.id.widget_label, context.getString(R.string.wg_next_up) + dayStats)
                     views.setTextViewText(R.id.widget_title, snap.title)
-                    val day = if (snap.startsToday) "" else "${weekday(snap.startMs)} "
+                    val startsAt = formatTime(context, snap.startMs)
                     views.setTextViewText(
                         R.id.widget_detail,
-                        "Starts $day${formatTime(context, snap.startMs)}",
+                        if (snap.startsToday) {
+                            context.getString(R.string.wg_starts, startsAt)
+                        } else {
+                            context.getString(R.string.wg_starts_day, weekday(context, snap.startMs), startsAt)
+                        },
                     )
                     showCountdown(views, snap.startMs, nowMs, accent)
                 }
@@ -203,14 +210,14 @@ class FocusFlowWidget : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_label, "FOCUSFLOW")
                     views.setTextViewText(
                         R.id.widget_title,
-                        if (allDone) "All done for today" else "Nothing scheduled",
+                        if (allDone) context.getString(R.string.wg_all_done) else context.getString(R.string.wg_none),
                     )
                     views.setTextViewText(
                         R.id.widget_detail,
                         if (snap.totalToday > 0) {
-                            "${snap.doneToday}/${snap.totalToday} tasks done today"
+                            context.getString(R.string.wg_done_count, snap.doneToday, snap.totalToday)
                         } else {
-                            "Tap to plan your day"
+                            context.getString(R.string.wg_plan)
                         },
                     )
                     hideCountdown(views)
@@ -274,8 +281,9 @@ class FocusFlowWidget : AppWidgetProvider() {
         private fun formatTime(context: Context, epochMs: Long): String =
             android.text.format.DateFormat.getTimeFormat(context).format(Date(epochMs))
 
-        private fun weekday(epochMs: Long): String =
-            SimpleDateFormat("EEE", Locale.getDefault()).format(Date(epochMs))
+        private fun weekday(context: Context, epochMs: Long): String =
+            SimpleDateFormat("EEE", context.resources.configuration.locales[0] ?: Locale.getDefault())
+                .format(Date(epochMs))
 
         private fun openAppIntent(context: Context, route: String): PendingIntent {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("focusflow://app/$route")).apply {

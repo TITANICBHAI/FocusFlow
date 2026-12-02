@@ -14,10 +14,12 @@ import com.tbtechs.focusflow.enforcement.AppBlockerAccessibilityService
 import com.tbtechs.focusflow.enforcement.receivers.NotificationActionReceiver
 import com.tbtechs.focusflow.notifications.status.StatusCardAction
 import com.tbtechs.focusflow.notifications.status.TaskActionIntents
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
 /**
@@ -89,14 +91,16 @@ object LiveTaskStatusNotificationPublisher {
     }
 
     private fun buildNotification(
-        context: Context,
+        base: Context,
         liveTask: LiveTask,
         nowMs: Long,
-    ) = NotificationCompat.Builder(context, NotificationChannels.LIVE_TASK_STATUS)
+    ): android.app.Notification {
+        val context = AppLanguage.localized(base)
+        return NotificationCompat.Builder(context, NotificationChannels.LIVE_TASK_STATUS)
         .setSmallIcon(R.mipmap.ic_launcher)
-        .setContentTitle("In progress · ${liveTask.task.title}")
-        .setContentText("Ends at ${formatEndTime(liveTask.endMs)}")
-        .setSubText("Live task status")
+        .setContentTitle(context.getString(R.string.nt_live_title, liveTask.task.title))
+        .setContentText(context.getString(R.string.nt_live_ends, formatEndTime(context, liveTask.endMs)))
+        .setSubText(context.getString(R.string.nt_live_sub))
         .setCategory(NotificationCompat.CATEGORY_PROGRESS)
         .setOngoing(true)
         .setOnlyAlertOnce(true)
@@ -108,25 +112,26 @@ object LiveTaskStatusNotificationPublisher {
         .setContentIntent(openTaskPendingIntent(context, liveTask.task.id))
         .addAction(
             0,
-            "✓ Done",
+            context.getString(R.string.nt_act_done),
             TaskActionIntents.pendingIntent(context, liveTask.task.id, StatusCardAction.DONE),
         )
         .addAction(
             0,
-            "+15m",
+            context.getString(R.string.nt_act_plus15),
             TaskActionIntents.pendingIntent(context, liveTask.task.id, StatusCardAction.EXTEND_15),
         )
         .addAction(
             0,
-            "+30m",
+            context.getString(R.string.nt_act_plus30),
             TaskActionIntents.pendingIntent(context, liveTask.task.id, StatusCardAction.EXTEND_30),
         )
         .addAction(
             0,
-            "Skip",
+            context.getString(R.string.nt_act_skip),
             TaskActionIntents.pendingIntent(context, liveTask.task.id, StatusCardAction.SKIP),
         )
         .build()
+    }
 
     private fun openTaskPendingIntent(context: Context, taskId: String): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -149,10 +154,13 @@ object LiveTaskStatusNotificationPublisher {
             .recoverCatching { OffsetDateTime.parse(value).toInstant().toEpochMilli() }
             .getOrNull()
 
-    private fun formatEndTime(endMs: Long): String =
+    private fun formatEndTime(context: Context, endMs: Long): String =
         Instant.ofEpochMilli(endMs)
             .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
+            .format(
+                DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+                    .withLocale(context.resources.configuration.locales[0] ?: Locale.getDefault()),
+            )
 
     private data class LiveTask(
         val task: Task,

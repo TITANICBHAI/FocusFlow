@@ -20,6 +20,7 @@ object PhoneNudgePlanner {
         insights: List<PhoneInsight>,
         isDistraction: (String) -> Boolean,
         bedTimeMinutes: Int?,
+        strings: NudgeStrings = EnglishNudgeStrings,
     ): List<HabitNudge> {
         val ordered = insights
             .filter { it.kind != InsightKind.DATA_NOTE }
@@ -29,8 +30,8 @@ object PhoneNudgePlanner {
         ordered.firstOrNull { it.kind == InsightKind.LATE_NIGHT_SHIFT && it.direction == TrendDirection.UP }?.let {
             nudges += HabitNudge(
                 minuteOfDay = NudgeSchedule.lateNightMinute(bedTimeMinutes),
-                title = "Wind down tonight",
-                text = "Late-night screen time is creeping up. Put the phone down a little earlier?",
+                title = strings.windDownTitle(),
+                text = strings.phoneLateNight(),
             )
         }
 
@@ -43,13 +44,13 @@ object PhoneNudgePlanner {
             when (insight.kind) {
                 InsightKind.APP_SURGE -> nudges += HabitNudge(
                     minuteOfDay = minute,
-                    title = "$name is taking more of your day",
-                    text = "You use it most around ${NudgeSchedule.hourText(hour)}. Start a short block first?",
+                    title = strings.surgeTitle(name),
+                    text = strings.surgeText(strings.hourText(hour)),
                 )
                 InsightKind.TIME_OF_DAY_HABIT -> nudges += HabitNudge(
                     minuteOfDay = minute,
-                    title = "Your $name hour is coming",
-                    text = "You usually open it around ${NudgeSchedule.hourText(hour)}. Take a break first?",
+                    title = strings.habitTitle(name),
+                    text = strings.habitText(strings.hourText(hour)),
                 )
                 else -> Unit
             }

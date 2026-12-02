@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.data.repository
 
+import com.tbtechs.focusflow.notifications.EnglishReminderStrings
+import com.tbtechs.focusflow.notifications.ReminderStrings
 import android.util.Log
 import com.tbtechs.focusflow.data.model.CanonicalTimestamp
 import com.tbtechs.focusflow.data.model.Task
@@ -57,6 +59,7 @@ class TaskAlarmReconciler(
     private val cancelReminderNotification: (String) -> Unit,
     private val syncLiveTaskStatus: (List<Task>, Long) -> Unit = { _, _ -> },
     private val clock: () -> Long = System::currentTimeMillis,
+    private val reminderStrings: () -> ReminderStrings = { EnglishReminderStrings },
 ) {
     private val reconcileMutex = Mutex()
 
@@ -130,6 +133,7 @@ class TaskAlarmReconciler(
                     atStartReminderEnabled = settings.taskAtStartReminderEnabled,
                     midSessionRemindersEnabled = settings.taskMidSessionRemindersEnabled,
                     wrapUpReminderEnabled = settings.taskWrapUpReminderEnabled,
+                    strings = reminderStrings(),
                 )
                 reminderChainScheduler.rearm(reminderPlan, reminderNowMs)
                 syncLiveTaskStatus(tasks, reminderNowMs)

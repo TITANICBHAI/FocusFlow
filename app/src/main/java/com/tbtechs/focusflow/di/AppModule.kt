@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.di
 
+import com.tbtechs.focusflow.notifications.ResourceReminderStrings
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import android.content.Context
 import androidx.room.Room
 import com.tbtechs.focusflow.notifications.AndroidReminderChainAlarmDriver
@@ -333,6 +335,7 @@ object AppModule {
                 LiveTaskStatusNotificationPublisher.sync(app, tasks, nowMs)
                 FocusFlowWidget.onTasksChanged(app, tasks, nowMs)
             },
+            reminderStrings = { ResourceReminderStrings(AppLanguage.localized(app)) },
         )
         schedulerEngine = SchedulerEngine()
 

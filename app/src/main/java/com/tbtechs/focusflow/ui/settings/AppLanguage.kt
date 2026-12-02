@@ -85,10 +85,21 @@ object AppLanguage {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
         val code = base.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "").orEmpty()
         if (code.isEmpty()) return base
-        val locale = Locale.forLanguageTag(code)
-        Locale.setDefault(locale)
+        Locale.setDefault(Locale.forLanguageTag(code))
+        return localized(base)
+    }
+
+    /**
+     * A context whose resources follow the in-app language, for text shown outside the main window
+     * (notifications, toasts, services). Android 13+ already applies the choice to every context, so
+     * this only does work on Android 10-12. It leaves the process default locale alone.
+     */
+    fun localized(base: Context): Context {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
+        val code = base.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "").orEmpty()
+        if (code.isEmpty()) return base
         val config = android.content.res.Configuration(base.resources.configuration)
-        config.setLocale(locale)
+        config.setLocale(Locale.forLanguageTag(code))
         return base.createConfigurationContext(config)
     }
 

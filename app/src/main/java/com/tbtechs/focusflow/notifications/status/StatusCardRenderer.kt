@@ -62,7 +62,7 @@ object StatusCardRenderer {
             }
             builder.addAction(
                 0,
-                action.label,
+                context.getString(action.labelRes),
                 TaskActionIntents.pendingIntent(context, taskId, action),
             )
         }

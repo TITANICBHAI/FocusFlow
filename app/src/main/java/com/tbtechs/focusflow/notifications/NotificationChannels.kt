@@ -1,6 +1,8 @@
 package com.tbtechs.focusflow.notifications
 
+import com.tbtechs.focusflow.R
 import android.app.NotificationChannel
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import android.app.NotificationManager
 import android.content.Context
 import android.graphics.Color
@@ -32,13 +34,14 @@ object NotificationChannels {
     const val RESISTANCE_NAME = "Resistance"
 
     fun createAll(context: Context) {
+        val words = AppLanguage.localized(context.applicationContext)
         val channels = listOf(
             NotificationChannel(
                 TASK_REMINDERS,
-                TASK_REMINDERS_NAME,
+                words.getString(R.string.nt_ch_reminders_name),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "Task start, check-in, and end reminders."
+                description = words.getString(R.string.nt_ch_reminders_desc)
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0L, 250L, 250L, 250L)
                 enableLights(true)
@@ -55,20 +58,20 @@ object NotificationChannels {
             },
             NotificationChannel(
                 LIVE_TASK_STATUS,
-                LIVE_TASK_STATUS_NAME,
+                words.getString(R.string.nt_ch_live_name),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Ongoing status and controls for the task currently in progress."
+                description = words.getString(R.string.nt_ch_live_desc)
                 setShowBadge(false)
                 setSound(null, null)
                 enableVibration(false)
             },
             NotificationChannel(
                 MORNING_DIGEST,
-                MORNING_DIGEST_NAME,
+                words.getString(R.string.nt_ch_morning_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Daily focus-performance summary."
+                description = words.getString(R.string.nt_ch_morning_desc)
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0L, 200L)
                 enableLights(true)
@@ -85,10 +88,10 @@ object NotificationChannels {
             },
             NotificationChannel(
                 WEEKLY_REPORT,
-                WEEKLY_REPORT_NAME,
+                words.getString(R.string.nt_ch_weekly_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Weekly focus-performance report."
+                description = words.getString(R.string.nt_ch_weekly_desc)
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0L, 200L)
                 enableLights(true)
@@ -105,48 +108,48 @@ object NotificationChannels {
             },
             NotificationChannel(
                 ACHIEVEMENTS,
-                ACHIEVEMENTS_NAME,
+                words.getString(R.string.nt_ch_ach_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Achievement unlocks and milestone celebrations."
+                description = words.getString(R.string.nt_ch_ach_desc)
                 setShowBadge(true)
                 enableVibration(true)
             },
             NotificationChannel(
                 INSIGHTS,
-                INSIGHTS_NAME,
+                words.getString(R.string.nt_ch_insights_name),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "One-time focus pattern discoveries."
+                description = words.getString(R.string.nt_ch_insights_desc)
                 setShowBadge(false)
                 enableVibration(false)
                 setSound(null, null)
             },
             NotificationChannel(
                 RESISTANCE,
-                RESISTANCE_NAME,
+                words.getString(R.string.nt_ch_resist_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Opt-in blocked-app resistance alerts."
+                description = words.getString(R.string.nt_ch_resist_desc)
                 setShowBadge(true)
                 enableVibration(true)
             },
             NotificationChannel(
                 DAY_RATING,
-                "Day rating",
+                words.getString(R.string.nt_ch_rating_name),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Daily prompt to rate your day"
+                description = words.getString(R.string.nt_ch_rating_desc)
                 setSound(null, null)
                 enableVibration(false)
                 setShowBadge(false)
             },
             NotificationChannel(
                 HABIT_NUDGES,
-                "Habit heads-ups",
+                words.getString(R.string.nt_ch_habit_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Opt-in heads-ups shortly before the times your own usage data says you slip."
+                description = words.getString(R.string.nt_ch_habit_desc)
                 setShowBadge(false)
             },
         )

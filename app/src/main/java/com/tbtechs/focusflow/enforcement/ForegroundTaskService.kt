@@ -24,11 +24,13 @@ import com.tbtechs.focusflow.data.repository.TaskEndAlarmIdentity
 import com.tbtechs.focusflow.enforcement.health.AccessibilityStateChangeTracker
 import com.tbtechs.focusflow.enforcement.health.EnforcementHealth
 import com.tbtechs.focusflow.enforcement.health.EnforcementHealthReader
+import com.tbtechs.focusflow.notifications.status.ResourceStatusCardStrings
 import com.tbtechs.focusflow.notifications.status.StatusCardClock
 import com.tbtechs.focusflow.notifications.status.StatusCardMapper
 import com.tbtechs.focusflow.notifications.status.StatusCardModel
 import com.tbtechs.focusflow.notifications.status.StatusCardRenderer
 import com.tbtechs.focusflow.R
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 
 
 import com.tbtechs.focusflow.widget.FocusFlowWidget
@@ -113,6 +115,7 @@ class ForegroundTaskService : Service() {
         /** The single authoritative definition of the task-end notification channel. */
         fun ensureTaskAlarmChannel(context: Context) {
             val app = context.applicationContext
+            val words = AppLanguage.localized(app)
             val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                 ?: return
             if (manager.getNotificationChannel(TASK_ALARM_CHANNEL) != null) return
@@ -126,10 +129,10 @@ class ForegroundTaskService : Service() {
             )
             val channel = NotificationChannel(
                 TASK_ALARM_CHANNEL,
-                "Task End Alarm",
+                words.getString(R.string.nt_ch_alarm_name),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "Wakes the device when a task ends."
+                description = words.getString(R.string.nt_ch_alarm_desc)
                 enableLights(true)
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0L, 600L, 600L, 600L)
@@ -143,15 +146,16 @@ class ForegroundTaskService : Service() {
 
         private fun ensureQuietTaskEndChannel(context: Context) {
             val app = context.applicationContext
+            val words = AppLanguage.localized(app)
             val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                 ?: return
             if (manager.getNotificationChannel(TASK_END_QUIET_CHANNEL) != null) return
             val channel = NotificationChannel(
                 TASK_END_QUIET_CHANNEL,
-                "Task End Notifications",
+                words.getString(R.string.nt_ch_quiet_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "A quiet notification when a scheduled task ends."
+                description = words.getString(R.string.nt_ch_quiet_desc)
                 setSound(null, null)
                 enableVibration(false)
                 setBypassDnd(false)
@@ -204,15 +208,16 @@ class ForegroundTaskService : Service() {
                     ringAlarm = ringAlarm,
                 )
 
-                val displayName = if (endedTaskName.isNotEmpty()) endedTaskName else "Your task"
+                val words = AppLanguage.localized(app)
+                val displayName = if (endedTaskName.isNotEmpty()) endedTaskName else words.getString(R.string.nt_your_task)
 
                 val notification = NotificationCompat.Builder(
                     app,
                     if (ringAlarm) TASK_ALARM_CHANNEL else TASK_END_QUIET_CHANNEL,
                 )
                     .setSmallIcon(R.mipmap.ic_launcher)
-                    .setContentTitle("\u23F0 Time's up")
-                    .setContentText("$displayName has ended — tap to choose")
+                    .setContentTitle(words.getString(R.string.nt_times_up_title))
+                    .setContentText(words.getString(R.string.nt_times_up_text, displayName))
                     .setContentIntent(fullScreenPi)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                     .setAutoCancel(true)
@@ -809,10 +814,10 @@ class ForegroundTaskService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            CHANNEL_NAME,
+            AppLanguage.localized(this).getString(R.string.nt_ch_active_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Keeps FocusFlow running and shows your active task"
+            description = AppLanguage.localized(this@ForegroundTaskService).getString(R.string.nt_ch_active_desc)
             setShowBadge(false)
         }
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -845,8 +850,10 @@ class ForegroundTaskService : Service() {
         locale = Locale.getDefault(),
     )
 
+    private fun statusCardStrings() = ResourceStatusCardStrings(AppLanguage.localized(this))
+
     private fun renderStatusCard(model: StatusCardModel): Notification =
-        StatusCardRenderer.render(this, CHANNEL_ID, model)
+        StatusCardRenderer.render(AppLanguage.localized(this), CHANNEL_ID, model)
 
     private fun refreshEnforcementHealth() {
         enforcementHealthRefreshJob?.cancel()
@@ -880,6 +887,7 @@ class ForegroundTaskService : Service() {
                 clock = notificationClock(),
                 needsAttention = enforcementHealth.needsAttention,
                 healthKnown = enforcementHealth.isKnown,
+                strings = statusCardStrings(),
             ),
         )
 
@@ -893,6 +901,7 @@ class ForegroundTaskService : Service() {
                 remainingMs = remainingMs,
                 nextName = nextName,
                 clock = notificationClock(),
+                strings = statusCardStrings(),
             ),
         )
 
@@ -908,6 +917,7 @@ class ForegroundTaskService : Service() {
                 taskName = taskName,
                 breakUntilMs = breakUntilMs,
                 clock = notificationClock(),
+                strings = statusCardStrings(),
             ),
         )
 
@@ -1127,9 +1137,10 @@ class ForegroundTaskService : Service() {
         )
 
         // Ensure the block-alert channel exists
+        val words = AppLanguage.localized(applicationContext)
         val nm = getSystemService(NotificationManager::class.java)
         val ch = NotificationChannel(
-            BLOCK_ALERT_CHANNEL, "Block Alert", NotificationManager.IMPORTANCE_HIGH
+            BLOCK_ALERT_CHANNEL, words.getString(R.string.nt_ch_block_alert_name), NotificationManager.IMPORTANCE_HIGH
         ).apply {
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             setBypassDnd(true)
@@ -1142,8 +1153,8 @@ class ForegroundTaskService : Service() {
             BLOCK_ALERT_CHANNEL
         ).apply {
             setSmallIcon(android.R.drawable.ic_lock_lock)
-            setContentTitle("App Blocked")
-            setContentText("\u201C$appName\u201D is blocked during this session.")
+            setContentTitle(words.getString(R.string.nt_app_blocked_title))
+            setContentText(words.getString(R.string.nt_app_blocked_text, appName))
             setFullScreenIntent(pi, true)
             setAutoCancel(true)
             setVisibility(android.app.Notification.VISIBILITY_PUBLIC)

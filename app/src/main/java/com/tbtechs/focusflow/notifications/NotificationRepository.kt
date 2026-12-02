@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.notifications
 
+import com.tbtechs.focusflow.R
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -17,6 +19,7 @@ import com.tbtechs.focusflow.domain.TaskStatus
 import java.time.Clock
 import java.time.Instant
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -46,6 +49,7 @@ class NotificationRepository(
     private val taskRepository: TaskRepository? = null,
 ) {
     private val appContext = context.applicationContext
+    private val words: Context get() = AppLanguage.localized(appContext)
     private val writeMutex = Mutex()
 
     suspend fun requestPermissions(): Boolean {
@@ -115,8 +119,11 @@ class NotificationRepository(
             schedule(
                 NotificationRequest(
                     identifier = STANDALONE_EXPIRY_ID,
-                    title = "🔓 App Block Expiring Soon",
-                    body = "Your block on $blockedCount app${if (blockedCount != 1) "s" else ""} expires in 5 minutes.",
+                    title = words.getString(R.string.nt_ex_title),
+                    body = words.getString(
+                        if (blockedCount == 1) R.string.nt_ex_body_one else R.string.nt_ex_body_many,
+                        blockedCount,
+                    ),
                     data = mapOf("type" to "standalone-expiry"),
                     channelId = NotificationChannels.TASK_REMINDERS,
                     trigger = NotificationTrigger.AtMillis(warnAt),
@@ -152,38 +159,38 @@ class NotificationRepository(
         val focusMin = completed.sumOf { it.durationMinutes }
         val focusHrs = focusMin / 60
         val focusRem = focusMin % 60
-        val timeString = if (focusHrs > 0) {
-            "$focusHrs${if (focusRem > 0) "h ${focusRem}m" else "h"}"
-        } else {
-            "${focusMin}m"
-        }
+        val timeString = ResourceReminderStrings(words).duration(focusMin)
         val firstName = profile.name
             ?.trim()
             ?.split(Regex("\\s+"))
             ?.firstOrNull()
             ?.takeIf(String::isNotBlank)
         val greeting = if (firstName != null) {
-            "Good morning, $firstName! ☀️"
+            words.getString(R.string.nt_md_greet_name, firstName)
         } else {
-            "Good morning! ☀️"
+            words.getString(R.string.nt_md_greet)
         }
 
         val body = if (total.isEmpty()) {
-            "No tasks were scheduled yesterday. Ready to make today count?"
+            words.getString(R.string.nt_md_none)
         } else {
             val names = completed.take(3).joinToString(", ") { it.title }
             val namesString = if (names.isNotEmpty()) {
-                " · ✅ $names${if (completed.size > 3) " +${completed.size - 3} more" else ""}"
+                " · ✅ $names" + if (completed.size > 3) {
+                    " " + words.getString(R.string.nt_md_more, completed.size - 3)
+                } else {
+                    ""
+                }
             } else {
                 ""
             }
             val skippedString = if (skipped.isNotEmpty()) {
-                " · ⏭ ${skipped.size} skipped"
+                " · ⏭ " + words.getString(R.string.nt_md_skipped, skipped.size)
             } else {
                 ""
             }
-            val time = if (focusMin > 0) " · $timeString focused" else ""
-            "Yesterday: ${completed.size}/${total.size} tasks done$time$namesString$skippedString"
+            val time = if (focusMin > 0) " · " + words.getString(R.string.nt_md_focused, timeString) else ""
+            words.getString(R.string.nt_md_yday, completed.size, total.size) + time + namesString + skippedString
         }
 
         runCatching { scheduler.cancel(MORNING_DIGEST_ID) }
@@ -222,9 +229,9 @@ class NotificationRepository(
                     ?.split(Regex("\\s+"))
                     ?.firstOrNull()
                     ?.takeIf(String::isNotBlank)
-                    ?.let { "$it's weekly review 📊" }
-                    ?: "Weekly review 📊",
-                body = "Tap to see how your week went — focus time, streaks, and completed tasks.",
+                    ?.let { words.getString(R.string.nt_wr_title_name, it) }
+                    ?: words.getString(R.string.nt_wr_title),
+                body = words.getString(R.string.nt_wr_body),
                 data = mapOf("type" to "weekly-report"),
                 channelId = NotificationChannels.WEEKLY_REPORT,
                 trigger = NotificationTrigger.Weekly(
@@ -255,7 +262,7 @@ class NotificationRepository(
         val snapshot = processor.buildAnalyticsSnapshot(ANALYTICS_YESTERDAY)
         val insight = engine.buildInsights(snapshot)
             .firstOrNull { it.category != "nothing_to_report" }
-        return insight?.body ?: MORNING_DIGEST_FALLBACK
+        return insight?.body ?: words.getString(R.string.nt_md_fallback)
     }
 
     /**
@@ -272,7 +279,7 @@ class NotificationRepository(
         val snapshot = processor.buildAnalyticsSnapshot(ANALYTICS_WEEK)
         val standout = engine.syncWeeklyStandout(snapshot)
         return if (standout.category == "nothing_to_report") {
-            WEEKLY_REPORT_FALLBACK
+            words.getString(R.string.nt_wr_fallback)
         } else {
             standout.body
         }
@@ -300,10 +307,16 @@ class NotificationRepository(
         ).sortedBy { parseInstant(it.startTime) }
         val first = tasks.firstOrNull() ?: return null
         val firstStart = parseInstant(first.startTime).atZone(clock.zone)
-        val firstTime = firstStart.format(
-            DateTimeFormatter.ofPattern("HH:mm 'on' EEEE", Locale.getDefault()),
+        val shown = words.resources.configuration.locales[0] ?: Locale.getDefault()
+        val firstTime = firstStart.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(shown))
+        val firstDay = firstStart.format(DateTimeFormatter.ofPattern("EEEE", shown))
+        return words.getString(
+            if (tasks.size == 1) R.string.nt_wa_one else R.string.nt_wa_many,
+            tasks.size,
+            first.title,
+            firstTime,
+            firstDay,
         )
-        return "You have ${tasks.size} tasks scheduled. First up: ${first.title} at $firstTime."
     }
 
     suspend fun fireLateStartWarning(task: Task, minutesLate: Int) {
@@ -311,8 +324,11 @@ class NotificationRepository(
         scheduler.schedule(
             NotificationRequest(
                 identifier = "${task.id}-late",
-                title = "⏰ You're late: ${task.title}",
-                body = "This task was supposed to start ${minutesLate}m ago.",
+                title = words.getString(R.string.nt_late_title, task.title),
+                body = words.getString(
+                    R.string.nt_late_body,
+                    ResourceReminderStrings(words).duration(minutesLate),
+                ),
                 data = mapOf(
                     "taskId" to task.id,
                     "type" to "LATE_START_WARNING",
@@ -339,7 +355,12 @@ class NotificationRepository(
                 MAX_SCHEDULED_NOTIFICATIONS - scheduler.getScheduledNotifications().size,
             ),
         )
-        val plan = ReminderPlanner.plan(uniqueTasks, clock.millis(), clock.zone)
+        val plan = ReminderPlanner.plan(
+            uniqueTasks,
+            clock.millis(),
+            clock.zone,
+            strings = ResourceReminderStrings(AppLanguage.localized(appContext)),
+        )
         for (slot in plan.filter { it.kind != ReminderKind.LIVE_STATUS_START }) {
             if (budget.remaining <= 0) break
             schedule(
@@ -407,8 +428,6 @@ class NotificationRepository(
         private const val STANDALONE_EXPIRY_ID = "standalone-expiry"
         private const val MORNING_DIGEST_ID = "morning-digest"
         private const val WEEKLY_REPORT_ID = "weekly-report"
-        private const val MORNING_DIGEST_FALLBACK = "Ordinary day yesterday. You showed up."
-        private const val WEEKLY_REPORT_FALLBACK = "Consistent week. Nothing stood out."
         private const val MAX_SCHEDULED_NOTIFICATIONS = 450
         private const val FIVE_MINUTES_MS = 5 * 60_000L
     }

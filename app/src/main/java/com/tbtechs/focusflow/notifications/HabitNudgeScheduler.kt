@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.notifications
 
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -74,17 +75,18 @@ object HabitNudgeScheduler {
         val bedTime = bedTimeMinutes(preferences(app))
         val findings = runCatching { AppModule.findingRepository.getActiveFindings() }
             .getOrDefault(emptyList())
-        val fromFindings = HabitNudgePlanner.plan(findings, bedTime)
-        val fromPhone = runCatching { phoneHabitNudges(bedTime) }.getOrDefault(emptyList())
+        val strings = ResourceNudgeStrings(AppLanguage.localized(app))
+        val fromFindings = HabitNudgePlanner.plan(findings, bedTime, strings)
+        val fromPhone = runCatching { phoneHabitNudges(bedTime, strings) }.getOrDefault(emptyList())
         return NudgeSchedule.merge(fromFindings, fromPhone)
     }
 
-    private suspend fun phoneHabitNudges(bedTime: Int?): List<HabitNudge> {
+    private suspend fun phoneHabitNudges(bedTime: Int?, strings: NudgeStrings): List<HabitNudge> {
         val ready = AppModule.phoneBehaviourRepository.loadInsightInput() as? PhoneInsightInputResult.Ready
             ?: return emptyList()
         val input = ready.input
         val insights = withContext(Dispatchers.Default) { PhoneInsightEngine().generate(input) }
-        return PhoneNudgePlanner.plan(insights, { pkg -> input.categoryOf(pkg).isDistraction }, bedTime)
+        return PhoneNudgePlanner.plan(insights, { pkg -> input.categoryOf(pkg).isDistraction }, bedTime, strings)
     }
 
     private fun cancelAll(context: Context) {

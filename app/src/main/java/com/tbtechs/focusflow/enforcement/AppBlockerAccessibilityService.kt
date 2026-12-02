@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.R
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import com.tbtechs.focusflow.data.images.WallpaperLoader
 import com.tbtechs.focusflow.enforcement.receivers.FocusDayDeviceAdminReceiver
 import com.tbtechs.focusflow.enforcement.receivers.NotificationActionReceiver
@@ -3503,8 +3505,9 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val nm = getSystemService(NotificationManager::class.java) ?: return
+            val words = AppLanguage.localized(applicationContext)
             val ch = NotificationChannel(
-                BLOCK_ALERT_CHANNEL, "Block Alert", NotificationManager.IMPORTANCE_HIGH
+                BLOCK_ALERT_CHANNEL, words.getString(R.string.nt_ch_block_alert_name), NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 setBypassDnd(true)
@@ -3515,8 +3518,8 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                 BLOCK_ALERT_CHANNEL
             ).apply {
                 setSmallIcon(android.R.drawable.ic_lock_lock)
-                setContentTitle("\u201C$appName\u201D is blocked")
-                setContentText(if (blockReason.isNotEmpty()) blockReason else "Active during this session.")
+                setContentTitle(words.getString(R.string.nt_blocked_title, appName))
+                setContentText(if (blockReason.isNotEmpty()) blockReason else words.getString(R.string.nt_blocked_default_reason))
                 setFullScreenIntent(pi, true)
                 setAutoCancel(true)
                 setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -3634,12 +3637,13 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         if (!focusActive && !saActive && !alwaysBlockActive) return
 
         val taskName = prefs.getString("task_name", null)
-        val title    = "Block enforcement active"
+        val words    = AppLanguage.localized(applicationContext)
+        val title    = words.getString(R.string.nt_enf_title)
         val text     = when {
-            !taskName.isNullOrBlank() -> "Working on: $taskName"
-            focusActive               -> "Focus session is running"
-            saActive                  -> "Standalone block is running"
-            else                      -> "App blocking is always on"
+            !taskName.isNullOrBlank() -> words.getString(R.string.nt_enf_working, taskName)
+            focusActive               -> words.getString(R.string.nt_enf_focus)
+            saActive                  -> words.getString(R.string.nt_enf_standalone)
+            else                      -> words.getString(R.string.nt_enf_always)
         }
 
         try {
@@ -3648,7 +3652,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             val existing = nm.getNotificationChannel(BLOCK_ALERT_CHANNEL)
             if (existing == null) {
                 val ch = android.app.NotificationChannel(
-                    BLOCK_ALERT_CHANNEL, "Block Alert",
+                    BLOCK_ALERT_CHANNEL, words.getString(R.string.nt_ch_block_alert_name),
                     android.app.NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     setBypassDnd(true)
@@ -4615,7 +4619,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         CaptureHolder.snapshot.value = CaptureResult(rootPkg, nodes, System.currentTimeMillis())
         android.widget.Toast.makeText(
             this,
-            "FocusFlow captured ${nodes.size} elements — open FocusFlow to continue",
+            AppLanguage.localized(this).getString(R.string.nt_captured, nodes.size),
             android.widget.Toast.LENGTH_LONG,
         ).show()
     }

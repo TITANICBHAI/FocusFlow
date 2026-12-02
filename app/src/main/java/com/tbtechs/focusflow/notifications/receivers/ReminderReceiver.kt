@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.notifications.receivers
 
+import com.tbtechs.focusflow.notifications.ResourceReminderStrings
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -69,6 +71,7 @@ class ReminderReceiver : BroadcastReceiver() {
                             midSessionRemindersEnabled = settings.taskMidSessionRemindersEnabled,
                             wrapUpReminderEnabled = settings.taskWrapUpReminderEnabled,
                             includeDueSlots = true,
+                            strings = ResourceReminderStrings(AppLanguage.localized(appContext)),
                         )
                         val dueReminderSlots = ReminderDelivery.dueSlots(firePlan, nowMs)
                             .filter { it.kind != ReminderKind.LIVE_STATUS_START }
@@ -110,6 +113,7 @@ class ReminderReceiver : BroadcastReceiver() {
                             atStartReminderEnabled = settings.taskAtStartReminderEnabled,
                             midSessionRemindersEnabled = settings.taskMidSessionRemindersEnabled,
                             wrapUpReminderEnabled = settings.taskWrapUpReminderEnabled,
+                            strings = ResourceReminderStrings(AppLanguage.localized(appContext)),
                         )
                         AppModule.reminderChainScheduler.rearm(nextPlan, replanNowMs)
                     }

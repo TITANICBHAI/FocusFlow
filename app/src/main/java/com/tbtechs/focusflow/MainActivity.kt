@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow
 
+import com.tbtechs.focusflow.R
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -218,7 +219,7 @@ class MainActivity : ComponentActivity() {
                 externalBackupImportNonce++
                 return Routes.SETTINGS
             }
-            Toast.makeText(this, "That is not a .focusflow file.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.nt_not_ff_file), Toast.LENGTH_LONG).show()
         }
 
         return Routes.fromLink(uri?.scheme, uri?.host, uri?.path)
@@ -457,7 +458,7 @@ private fun FocusFlowRoot(
                 .apply()
             Toast.makeText(
                 context,
-                "That action expired — open the task to try again.",
+                context.getString(R.string.nt_action_expired),
                 Toast.LENGTH_LONG,
             ).show()
             return@LaunchedEffect

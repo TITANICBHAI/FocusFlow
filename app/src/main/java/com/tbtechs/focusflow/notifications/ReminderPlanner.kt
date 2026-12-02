@@ -72,6 +72,7 @@ object ReminderPlanner {
         midSessionRemindersEnabled: Boolean = true,
         wrapUpReminderEnabled: Boolean = true,
         includeDueSlots: Boolean = false,
+        strings: ReminderStrings = EnglishReminderStrings,
     ): List<ReminderSlot> {
         return tasks.asSequence()
             .filter { task ->
@@ -94,6 +95,7 @@ object ReminderPlanner {
                     atStartReminderEnabled = atStartReminderEnabled,
                     midSessionRemindersEnabled = midSessionRemindersEnabled,
                     wrapUpReminderEnabled = wrapUpReminderEnabled,
+                    strings = strings,
                 ).asSequence()
             }
             .filter { slot ->
@@ -114,11 +116,12 @@ object ReminderPlanner {
         atStartReminderEnabled: Boolean,
         midSessionRemindersEnabled: Boolean,
         wrapUpReminderEnabled: Boolean,
+        strings: ReminderStrings,
     ): List<ReminderSlot> {
         val endLabel = Instant.ofEpochMilli(endMs)
             .atZone(zoneId)
             .format(timeFormatter)
-        val durationLabel = formatDuration(task.durationMinutes)
+        val durationLabel = strings.duration(task.durationMinutes)
         val slots = mutableListOf<ReminderSlot>()
 
         // Keep a start-time event in the alarm chain even when one-shot task
@@ -130,16 +133,16 @@ object ReminderPlanner {
             kind = ReminderKind.LIVE_STATUS_START,
             triggerMs = startMs,
             title = task.title,
-            text = "Task in progress · ends at $endLabel",
+            text = strings.liveStart(endLabel),
         )
 
         if (!remindersEnabled) return slots
 
         if (preStartRemindersEnabled) {
             listOf(
-                -10 * MINUTES_MS to "Starting in 10 min · ends at $endLabel · $durationLabel total",
-                -5 * MINUTES_MS to "Starting in 5 min · ends at $endLabel",
-                -MINUTES_MS to "Starting in 1 min — get ready! Ends at $endLabel",
+                -10 * MINUTES_MS to strings.preStart10(endLabel, durationLabel),
+                -5 * MINUTES_MS to strings.preStart5(endLabel),
+                -MINUTES_MS to strings.preStart1(endLabel),
             ).forEach { (offsetMs, text) ->
                 val triggerMs = safeAdd(startMs, offsetMs) ?: return@forEach
                 slots += ReminderSlot(
@@ -159,14 +162,14 @@ object ReminderPlanner {
                 kind = ReminderKind.AT_START,
                 triggerMs = startMs,
                 title = "🎯 ${task.title}",
-                text = "$durationLabel session · ends at $endLabel — tap to open",
+                text = strings.atStart(durationLabel, endLabel),
             )
         }
 
         if (midSessionRemindersEnabled) {
             listOf(
-                15 * MINUTES_MS to "15 minutes in — how's it going?",
-                30 * MINUTES_MS to "Half hour in — keep going!",
+                15 * MINUTES_MS to strings.mid15(),
+                30 * MINUTES_MS to strings.mid30(),
             ).forEach { (offsetMs, text) ->
                 val triggerMs = safeAdd(startMs, offsetMs) ?: return@forEach
                 if (triggerMs >= endMs || endMs - triggerMs < MID_SESSION_MIN_REMAINING_MS) {
@@ -190,8 +193,8 @@ object ReminderPlanner {
                 taskId = task.id,
                 kind = ReminderKind.ALMOST_DONE,
                 triggerMs = almostDoneMs,
-                title = "⏳ ${task.title} — 1 minute left",
-                text = "Start wrapping up!",
+                title = strings.almostDoneTitle(task.title),
+                text = strings.almostDoneText(),
             )
         }
         return slots
@@ -205,13 +208,4 @@ object ReminderPlanner {
     private fun safeAdd(value: Long, offset: Long): Long? =
         runCatching { Math.addExact(value, offset) }.getOrNull()
 
-    private fun formatDuration(minutes: Int): String {
-        val hours = minutes / 60
-        val remainder = minutes % 60
-        return when {
-            hours > 0 && remainder > 0 -> "${hours}h ${remainder}m"
-            hours > 0 -> "${hours}h"
-            else -> "${minutes}m"
-        }
-    }
 }
