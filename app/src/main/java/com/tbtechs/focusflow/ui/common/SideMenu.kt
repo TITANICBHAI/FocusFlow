@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.common
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -97,7 +99,7 @@ fun SideMenu(
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
             NavigationDrawerItem(
-                label = { Text("How to use") },
+                label = { Text(stringResource(R.string.sm_how)) },
                 selected = RouteTextScaleContext.routeBase(currentRoute) == Routes.HOW_TO_USE,
                 onClick = {
                     onNavigate(Routes.HOW_TO_USE)
@@ -107,7 +109,7 @@ fun SideMenu(
                 modifier = Modifier.padding(horizontal = 12.dp),
             )
             NavigationDrawerItem(
-                label = { Text("Privacy & Terms") },
+                label = { Text(stringResource(R.string.settings_privacy_terms)) },
                 selected = currentRoute?.startsWith(Routes.PRIVACY_POLICY) == true,
                 onClick = {
                     onNavigate("${Routes.PRIVACY_POLICY}?revisit=true")

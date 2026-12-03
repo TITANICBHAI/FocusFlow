@@ -34,13 +34,35 @@ object AllowanceResetText {
         zone: TimeZone = TimeZone.getDefault(),
         locale: Locale = Locale.getDefault(),
         clockText: (Long) -> String,
+    ): String? = backText(resetAtMs, nowMs, EnglishBackTexts, zone, locale, clockText)
+
+    /** Wording for the three shapes of "back at ...", so a screen can print them in the app language. */
+    interface BackTexts {
+        fun at(clock: String): String
+        fun tomorrow(clock: String): String
+        fun onDay(day: String, clock: String): String
+    }
+
+    object EnglishBackTexts : BackTexts {
+        override fun at(clock: String) = "back at $clock"
+        override fun tomorrow(clock: String) = "back tomorrow $clock"
+        override fun onDay(day: String, clock: String) = "back $day $clock"
+    }
+
+    fun backText(
+        resetAtMs: Long,
+        nowMs: Long,
+        texts: BackTexts,
+        zone: TimeZone = TimeZone.getDefault(),
+        locale: Locale = Locale.getDefault(),
+        clockText: (Long) -> String,
     ): String? {
         if (resetAtMs <= 0L) return null
         val clock = clockText(resetAtMs)
         return when (dayGap(resetAtMs, nowMs, zone)) {
-            in Int.MIN_VALUE..0 -> "back at $clock"
-            1 -> "back tomorrow $clock"
-            else -> "back ${weekday(resetAtMs, zone, locale)} $clock"
+            in Int.MIN_VALUE..0 -> texts.at(clock)
+            1 -> texts.tomorrow(clock)
+            else -> texts.onDay(weekday(resetAtMs, zone, locale), clock)
         }
     }
 

@@ -22,22 +22,20 @@ internal fun barFractions(values: List<Number>, minVisible: Float = 0.04f): List
  * ≤ 7 bars → weekday initial ("M","T","W","T","F","S","S"); more bars → day-of-month on every 7th bar
  * (index 0, 7, 14, …) and on the last bar, "" otherwise.
  */
-internal fun dayBarLabel(date: LocalDate, total: Int, index: Int): String =
+internal fun dayBarLabel(date: LocalDate, total: Int, index: Int, locale: java.util.Locale): String =
     if (total <= 7) {
-        WEEKDAY_INITIALS[date.dayOfWeek.value - 1].toString()
+        date.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale)
     } else if (index % 7 == 0 || index == total - 1) {
         date.dayOfMonth.toString()
     } else {
         ""
     }
 
-private const val WEEKDAY_INITIALS = "MTWTFSS"
-
 /** value = screenOnMs; dimmed = coverage MISSING or PARTIAL; highlighted = date == highestDate. */
-internal fun toDayBarPoints(days: List<DayPoint>, highestDate: LocalDate?): List<DayBarPoint> =
+internal fun toDayBarPoints(days: List<DayPoint>, highestDate: LocalDate?, locale: java.util.Locale): List<DayBarPoint> =
     days.mapIndexed { index, day ->
         DayBarPoint(
-            label = dayBarLabel(day.date, days.size, index),
+            label = dayBarLabel(day.date, days.size, index, locale),
             value = day.screenOnMs.toFloat(),
             dimmed = day.coverage == DayCoverage.MISSING || day.coverage == DayCoverage.PARTIAL,
             highlighted = highestDate != null && day.date == highestDate,

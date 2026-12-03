@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.permissions
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -111,7 +113,7 @@ fun UsageAccessRecovery(usageAccessAttempted: Boolean) {
                         modifier = Modifier.size(22.dp),
                     )
                     Text(
-                        "Usage Access setup",
+                        stringResource(R.string.uar_title),
                         modifier = Modifier.padding(start = 8.dp),
                         color = RefText,
                         fontSize = 18.scaledSp,
@@ -119,7 +121,7 @@ fun UsageAccessRecovery(usageAccessAttempted: Boolean) {
                 }
                 Icon(
                     Icons.Outlined.Close,
-                    contentDescription = "Dismiss",
+                    contentDescription = stringResource(R.string.perm_dismiss),
                     tint = RefSecondary,
                     modifier = Modifier
                         .size(40.dp)
@@ -132,18 +134,18 @@ fun UsageAccessRecovery(usageAccessAttempted: Boolean) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    "Step ${step.ordinal + 1} of 3",
+                    stringResource(R.string.uar_step, step.ordinal + 1),
                     color = RefText,
                     fontSize = 12.scaledSp,
                 )
                 Text(
                     when (step) {
                         UsageAccessStep.FIND_FOCUSFLOW ->
-                            "In the Usage Access app list, find and select FocusFlow."
+                            stringResource(R.string.uar_s1)
                         UsageAccessStep.ENABLE_ACCESS ->
-                            "Turn on “Permit usage access” for FocusFlow. The setting may use slightly different wording on your phone."
+                            stringResource(R.string.uar_s2)
                         UsageAccessStep.ALTERNATE_ROUTE ->
-                            "If you cannot find the setting, open Settings → Apps → Special app access → Usage access, select FocusFlow, and allow access."
+                            stringResource(R.string.uar_s3)
                     },
                     color = RefSecondary,
                     fontSize = 13.scaledSp,
@@ -151,35 +153,35 @@ fun UsageAccessRecovery(usageAccessAttempted: Boolean) {
                 )
                 if (returnedWithoutPermission) {
                     Text(
-                        "Usage Access is still off. Come back here after enabling it; FocusFlow checks again automatically.",
+                        stringResource(R.string.uar_still_off),
                         color = RefSecondary,
                         fontSize = 12.scaledSp,
                         lineHeight = 17.scaledSp,
                     )
                 }
                 FocusFlowPrimaryButton(
-                    text = "Open Usage Access Settings",
+                    text = stringResource(R.string.perm_use_action),
                     icon = Icons.Outlined.OpenInNew,
                     onClick = ::openSettings,
                 )
                 when (step) {
                     UsageAccessStep.FIND_FOCUSFLOW ->
                         FocusFlowSecondaryButton(
-                            text = "Next: enable access",
+                            text = stringResource(R.string.uar_next),
                             onClick = { step = UsageAccessStep.ENABLE_ACCESS },
                         )
                     UsageAccessStep.ENABLE_ACCESS ->
                         FocusFlowSecondaryButton(
-                            text = "Try another settings path",
+                            text = stringResource(R.string.uar_alt),
                             onClick = { step = UsageAccessStep.ALTERNATE_ROUTE },
                         )
                     UsageAccessStep.ALTERNATE_ROUTE ->
                         FocusFlowSecondaryButton(
-                            text = "Back to the steps",
+                            text = stringResource(R.string.uar_back_steps),
                             onClick = { step = UsageAccessStep.FIND_FOCUSFLOW },
                         )
                 }
-                FocusFlowSecondaryButton(text = "Not now", onClick = ::dismiss)
+                FocusFlowSecondaryButton(text = stringResource(R.string.uar_not_now), onClick = ::dismiss)
             }
         }
     }

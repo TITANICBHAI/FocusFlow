@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.legal
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -183,7 +185,7 @@ fun PrivacyPolicyScreen(
                     title = { Text("Privacy & Terms", color = DarkTextPrimary, fontWeight = FontWeight.Bold) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back", tint = DarkTextPrimary)
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.home_back), tint = DarkTextPrimary)
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground),

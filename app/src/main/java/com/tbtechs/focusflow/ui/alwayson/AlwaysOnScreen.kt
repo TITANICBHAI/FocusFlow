@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.alwayson
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -163,6 +165,8 @@ fun AlwaysOnScreen(
         mutableStateOf(!settings.protectionStatusBannerDismissed)
     }
     val installedAppsState = rememberInstalledApps(installedAppsRepository)
+    val notInstalledLabel = stringResource(R.string.aps_not_installed)
+    val detailsUnavailableLabel = stringResource(R.string.aps_details_unavailable)
     val apps = remember(
         installedAppsState.apps,
         installedAppsState.loading,
@@ -186,9 +190,9 @@ fun AlwaysOnScreen(
                     missingInstalledAppInfo(
                         packageName,
                         if (installedAppsState.error == null) {
-                            "App not installed"
+                            notInstalledLabel
                         } else {
-                            "App details unavailable"
+                            detailsUnavailableLabel
                         },
                     )
                 }
@@ -230,7 +234,7 @@ fun AlwaysOnScreen(
 
     fun save(defensePin: String? = null) {
         if (isRemoving && blockProtectionActive) {
-            error = "Always-On apps and VPN-blocked apps cannot be removed while Focus Mode or Standalone Block is active."
+            error = context.getString(R.string.ao_err_locked)
             return
         }
         if (isRemoving && settings.pinProtectionEnabled && defensePin == null) {
@@ -283,7 +287,7 @@ fun AlwaysOnScreen(
                 )
                 onBack()
             } catch (exception: Exception) {
-                error = exception.message ?: "Could not save the Always-On list."
+                error = exception.message ?: context.getString(R.string.ao_err_save)
             } finally {
                 saving = false
             }
@@ -294,11 +298,14 @@ fun AlwaysOnScreen(
         containerColor = DarkBackground,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Always-On Block List",
+                title = stringResource(R.string.ao_title),
                 subtitle = if (selected.isNotEmpty()) {
-                    "${selected.size} app${if (selected.size == 1) "" else "s"} blocked 24/7"
+                    stringResource(
+                        if (selected.size == 1) R.string.ao_sub_one else R.string.ao_sub_many,
+                        selected.size,
+                    )
                 } else {
-                    "Tick apps to block them permanently — no timer"
+                    stringResource(R.string.ao_sub_empty)
                 },
                 onBack = onBack,
                 trailing = {
@@ -309,7 +316,7 @@ fun AlwaysOnScreen(
                         ) {
                             Icon(
                                 Icons.Outlined.ClearAll,
-                                contentDescription = "Clear all",
+                                contentDescription = stringResource(R.string.settings_clear_all),
                                 tint = DarkTextSecondary,
                             )
                         }
@@ -347,8 +354,11 @@ fun AlwaysOnScreen(
                         )
                     } else {
                         Text(
-                            text = if (selected.isEmpty()) "Save (no apps selected)"
-                            else "Save ${selected.size} app${if (selected.size == 1) "" else "s"}",
+                            text = if (selected.isEmpty()) stringResource(R.string.ao_save_none)
+                            else stringResource(
+                                if (selected.size == 1) R.string.ao_save_one else R.string.ao_save_many,
+                                selected.size,
+                            ),
                             fontSize = 15.scaledSp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -385,13 +395,13 @@ fun AlwaysOnScreen(
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Protection is active",
+                                stringResource(R.string.ao_prot_title),
                                 fontSize = 14.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextPrimary,
                             )
                             Text(
-                                "This screen is not frozen. You can review the lists; removing protected apps is blocked until the active protection ends or is verified.",
+                                stringResource(R.string.ao_prot_body),
                                 fontSize = 12.scaledSp,
                                 lineHeight = 17.scaledSp,
                                 color = DarkTextSecondary,
@@ -408,7 +418,7 @@ fun AlwaysOnScreen(
                         ) {
                             Icon(
                                 Icons.Outlined.Close,
-                                contentDescription = "Dismiss protection status",
+                                contentDescription = stringResource(R.string.ao_prot_dismiss),
                                 tint = DarkTextMuted,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -447,14 +457,14 @@ fun AlwaysOnScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "These apps are blocked continuously — no session or timer needed. They stay blocked until you untick them here.",
+                                text = stringResource(R.string.ao_info_1),
                                 fontSize = 13.scaledSp,
                                 lineHeight = 18.scaledSp,
                                 color = DarkTextPrimary,
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Removing apps requires your defense password (if set). Tap a blocked app to also enable network blocking (VPN).",
+                                text = stringResource(R.string.ao_info_2),
                                 fontSize = 12.scaledSp,
                                 lineHeight = 17.scaledSp,
                                 color = DarkTextSecondary,
@@ -469,7 +479,7 @@ fun AlwaysOnScreen(
                         ) {
                             Icon(
                                 Icons.Outlined.Close,
-                                contentDescription = "Dismiss information",
+                                contentDescription = stringResource(R.string.aps_dismiss_info),
                                 tint = DarkTextMuted,
                                 modifier = Modifier.size(17.dp),
                             )
@@ -480,12 +490,12 @@ fun AlwaysOnScreen(
 
             CollapsibleManualPackageSection(
                 modifier = Modifier.padding(vertical = 2.dp),
-                helperText = "Add a package name to include it in the Always-On block list.",
+                helperText = stringResource(R.string.ao_manual_helper),
                 onAddPackage = { packageName ->
                     val isProtected = packageName.equals(context.packageName, ignoreCase = true) ||
                         systemNeverBlock.any { it.equals(packageName, ignoreCase = true) }
                     if (isProtected) {
-                        "This system app is protected and cannot be blocked."
+                        context.getString(R.string.sb_protected_app)
                     } else {
                         manualPackages = manualPackages + packageName
                         selected = selected + packageName
@@ -501,7 +511,7 @@ fun AlwaysOnScreen(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 singleLine = true,
                 placeholder = {
-                    Text("Search apps…", color = DarkTextMuted, fontSize = 13.scaledSp)
+                    Text(stringResource(R.string.settings_search_apps), color = DarkTextMuted, fontSize = 13.scaledSp)
                 },
                 leadingIcon = {
                     Icon(
@@ -516,7 +526,7 @@ fun AlwaysOnScreen(
                         IconButton(onClick = { search = "" }) {
                             Icon(
                                 Icons.Outlined.Clear,
-                                contentDescription = "Clear search",
+                                contentDescription = stringResource(R.string.sb_clear_search_cd),
                                 tint = DarkTextSecondary,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -557,7 +567,7 @@ fun AlwaysOnScreen(
                 ) {
                     CircularProgressIndicator(color = BrandPrimary, modifier = Modifier.size(36.dp))
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("Loading apps…", color = DarkTextSecondary, fontSize = 14.scaledSp)
+                    Text(stringResource(R.string.settings_loading_apps), color = DarkTextSecondary, fontSize = 14.scaledSp)
                 }
                 filteredApps.isEmpty() && !loading -> Column(
                     modifier = Modifier
@@ -567,7 +577,7 @@ fun AlwaysOnScreen(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        if (search.isBlank()) "No apps found" else "No apps match \"$search\"",
+                        if (search.isBlank()) stringResource(R.string.sb_none_found) else stringResource(R.string.settings_no_apps_match, search),
                         color = DarkTextSecondary,
                         fontSize = 14.scaledSp,
                     )
@@ -615,7 +625,7 @@ fun AlwaysOnScreen(
                         strokeWidth = 2.dp,
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("Loading more apps…", color = DarkTextMuted, fontSize = 11.scaledSp)
+                    Text(stringResource(R.string.settings_loading_more_apps), color = DarkTextMuted, fontSize = 11.scaledSp)
                 }
             }
         }
@@ -623,9 +633,9 @@ fun AlwaysOnScreen(
 
     val requestVpnConsent = rememberVpnConsentRequester(vpnRepository) { outcome ->
         error = if (outcome.isGranted) {
-            "VPN permission granted. Tap Save again."
+            context.getString(R.string.vpn_consent_ok)
         } else {
-            "VPN permission was not granted. Your list was not saved."
+            context.getString(R.string.vpn_consent_no)
         }
     }
 
@@ -644,8 +654,8 @@ fun AlwaysOnScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Clear all?") },
-            text = { Text("This removes all apps from the Always-On enforcement list. They will no longer be blocked continuously.") },
+            title = { Text(stringResource(R.string.ao_clear_title)) },
+            text = { Text(stringResource(R.string.ao_clear_msg)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -656,12 +666,12 @@ fun AlwaysOnScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                 ) {
-                    Text("Clear all", color = Color.White)
+                    Text(stringResource(R.string.settings_clear_all), color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { clearConfirmation = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -677,11 +687,11 @@ fun AlwaysOnScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Defense password required") },
+            title = { Text(stringResource(R.string.settings_defense_password_required)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "You are removing apps from the Always-On block list. Enter your defense password to confirm.",
+                        stringResource(R.string.ao_pin_msg),
                         fontSize = 13.scaledSp,
                     )
                     OutlinedTextField(
@@ -690,7 +700,7 @@ fun AlwaysOnScreen(
                             pin = it
                             pinError = null
                         },
-                        label = { Text("Defense password") },
+                        label = { Text(stringResource(R.string.settings_defense_password)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         isError = pinError != null,
@@ -718,12 +728,12 @@ fun AlwaysOnScreen(
                             pin = ""
                             save(verifiedPin)
                         } else {
-                            pinError = "Incorrect defense password."
+                            pinError = context.getString(R.string.kw_pin_incorrect)
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 ) {
-                    Text("Verify and save", color = Color.White)
+                    Text(stringResource(R.string.vpn_verify_save), color = Color.White)
                 }
             },
             dismissButton = {
@@ -732,7 +742,7 @@ fun AlwaysOnScreen(
                     pin = ""
                     pinError = null
                 }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -800,7 +810,7 @@ private fun AlwaysOnAppRow(
                 if (checked) {
                     Icon(
                         Icons.Outlined.Check,
-                        contentDescription = "Selected",
+                        contentDescription = stringResource(R.string.settings_selected),
                         tint = Color.White,
                         modifier = Modifier.size(16.dp),
                     )
@@ -827,7 +837,7 @@ private fun AlwaysOnAppRow(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = if (vpnEnabled) "Network block (VPN): on" else "Add network block (VPN)",
+                        text = stringResource(if (vpnEnabled) R.string.ao_vpn_on else R.string.sb_vpn_add),
                         fontSize = 13.scaledSp,
                         fontWeight = if (vpnEnabled) FontWeight.Medium else FontWeight.Normal,
                         color = if (vpnEnabled) BrandPrimary else DarkTextSecondary,

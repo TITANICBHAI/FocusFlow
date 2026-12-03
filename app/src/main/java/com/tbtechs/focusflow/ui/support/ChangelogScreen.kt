@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.support
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +63,7 @@ fun ChangelogScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = {
                     Text(
-                        "What's New",
+                        stringResource(R.string.cl_title),
                         color = DarkTextPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.scaledSp,
@@ -69,7 +71,7 @@ fun ChangelogScreen(onBack: () -> Unit) {
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Outlined.ArrowBack, contentDescription = "Back", tint = DarkTextPrimary)
+                        Icon(Icons.Outlined.ArrowBack, contentDescription = stringResource(R.string.perm_back), tint = DarkTextPrimary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground),
@@ -104,11 +106,17 @@ fun ChangelogScreen(onBack: () -> Unit) {
                         modifier = Modifier.size(38.dp),
                     )
                 }
-                Text("Changelog", fontSize = 28.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
+                Text(stringResource(R.string.cl_heading), fontSize = 28.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
                 Text(
-                    "Every improvement, fix, and new feature across all versions.",
+                    stringResource(R.string.cl_sub),
                     fontSize = 13.scaledSp,
                     color = DarkTextSecondary,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    stringResource(R.string.cl_note),
+                    fontSize = 11.scaledSp,
+                    color = DarkTextMuted,
                     textAlign = TextAlign.Center,
                 )
             }

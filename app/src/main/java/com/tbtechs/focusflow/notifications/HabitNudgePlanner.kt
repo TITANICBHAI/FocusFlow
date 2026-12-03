@@ -20,7 +20,11 @@ object HabitNudgePlanner {
     private val PEAK_HOUR = Regex("\"peak_hour\":(\\d+)")
     private val SUGGESTED_MINUTES = Regex("\"suggested_min\":(\\d+)")
 
-    fun plan(findings: List<FindingEntity>, bedTimeMinutes: Int?): List<HabitNudge> {
+    fun plan(
+        findings: List<FindingEntity>,
+        bedTimeMinutes: Int?,
+        strings: NudgeStrings = EnglishNudgeStrings,
+    ): List<HabitNudge> {
         val live = findings.filter { it.state in LIVE_STATES }
         val nudges = mutableListOf<HabitNudge>()
 
@@ -28,9 +32,8 @@ object HabitNudgePlanner {
             ?.let { finding ->
                 nudges += HabitNudge(
                     minuteOfDay = lateNightMinute(bedTimeMinutes),
-                    title = "Wind down tonight",
-                    text = "${finding.subjectAppName} has kept you up late recently. " +
-                        "Block it before bed?",
+                    title = strings.windDownTitle(),
+                    text = strings.lateNightFinding(finding.subjectAppName.orEmpty()),
                 )
             }
 
@@ -38,11 +41,11 @@ object HabitNudgePlanner {
             val peak = PEAK_HOUR.find(finding.evidenceJson)?.groupValues?.get(1)?.toIntOrNull()
             val minute = peak?.takeIf { it in 0..23 }?.let { it * 60 - 15 }
             if (peak != null && minute != null && minute >= 0) {
-                val name = finding.subjectAppName?.takeIf { it.isNotBlank() } ?: "a blocked app"
+                val name = finding.subjectAppName?.takeIf { it.isNotBlank() } ?: strings.aBlockedApp()
                 nudges += HabitNudge(
                     minuteOfDay = minute,
-                    title = "Your hardest hour is coming",
-                    text = "You often try to open $name around ${hourText(peak)}. Start a block now?",
+                    title = strings.hardestHourTitle(),
+                    text = strings.hardestHourText(name, strings.hourText(peak)),
                 )
             }
         }
@@ -54,12 +57,11 @@ object HabitNudgePlanner {
                 if (minute != null && minute >= 0) {
                     val limit = SUGGESTED_MINUTES.find(finding.evidenceJson)
                         ?.groupValues?.get(1)?.toIntOrNull()
-                    val name = finding.subjectAppName
+                    val name = finding.subjectAppName.orEmpty()
                     nudges += HabitNudge(
                         minuteOfDay = minute,
-                        title = "$name time",
-                        text = "You usually open $name around ${hourText(peak)}. " +
-                            (limit?.let { "Keep it to about $it min today?" } ?: "Set a limit for today?"),
+                        title = strings.heavyUseTitle(name),
+                        text = strings.heavyUseText(name, strings.hourText(peak ?: 0), limit),
                     )
                 }
             }
@@ -72,12 +74,11 @@ object HabitNudgePlanner {
             val peak = PEAK_HOUR.find(finding.evidenceJson)?.groupValues?.get(1)?.toIntOrNull()
             val minute = peak?.takeIf { it in 0..23 }?.let { it * 60 - 15 }
             if (peak != null && minute != null && minute >= 0) {
-                val name = finding.subjectAppName
+                val name = finding.subjectAppName.orEmpty()
                 nudges += HabitNudge(
                     minuteOfDay = minute,
-                    title = "Before you reach for $name",
-                    text = "Around ${hourText(peak)} you usually open $name first. " +
-                        "Start a short block now?",
+                    title = strings.entryAppTitle(name),
+                    text = strings.entryAppText(name, strings.hourText(peak)),
                 )
             }
         }

@@ -1,8 +1,11 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.R
 import com.tbtechs.focusflow.data.repository.SettingsRepository
 import com.tbtechs.focusflow.di.AppModule
 import com.tbtechs.focusflow.domain.PinManager
+import com.tbtechs.focusflow.ui.launcher.wallpaperNameRes
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import com.tbtechs.focusflow.widget.WidgetMode
 import com.tbtechs.focusflow.widget.WidgetSession
 import com.tbtechs.focusflow.widget.WidgetSnapshot
@@ -121,7 +124,6 @@ class LauncherActivity : Activity() {
         private const val PREF_DRAWER_SCALE = "drawer_icon_scale"
         private const val PREF_DRAWER_COLUMNS = "drawer_grid_columns"
         private const val PREF_DRAWER_SECTIONS = "drawer_sections"
-        private const val STATUS_READY = "Ready"
         /** Same key the app's Wallpaper screen uses, so closing the note in one closes it in both. */
         private const val PREF_PHONE_NOTE_DISMISSED = "wallpaper_phone_note_dismissed"
         /** The list drawer's icon at 100%; the Icon size slider scales it like the grid's. */
@@ -893,7 +895,7 @@ class LauncherActivity : Activity() {
                 holder.limit.visibility = View.GONE
             }
             holder.itemView.contentDescription =
-                if (blocked) "${item.label}, blocked" else item.label
+                if (blocked) getString(R.string.lh_cd_blocked, item.label) else item.label
             val selected = isEditMode && focusedDrawerPackage == item.packageName
             holder.itemView.background =
                 if (selected) roundedBackground(Color.parseColor("#2AFFFFFF"), Color.parseColor("#40FFFFFF"), 14)
@@ -982,6 +984,10 @@ class LauncherActivity : Activity() {
     }
 
     // ── Lifecycle ──────────────────────────────────────────────────────────────
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -1377,8 +1383,10 @@ class LauncherActivity : Activity() {
         if (unplaced.isNotEmpty() && unplaced != gridUnplacedShown) {
             Toast.makeText(
                 this,
-                "${unplaced.size} item${if (unplaced.size == 1) "" else "s"} don't fit on the grid yet. " +
-                    "They are still on your List layout.",
+                getString(
+                    if (unplaced.size == 1) R.string.lh_unplaced_one else R.string.lh_unplaced_many,
+                    unplaced.size,
+                ),
                 Toast.LENGTH_LONG,
             ).show()
         }
@@ -1526,6 +1534,14 @@ class LauncherActivity : Activity() {
         widgetsListening = false
     }
 
+    private fun sizeLabel(size: HomeWidgetEntries.Size): String = getString(
+        when (size) {
+            HomeWidgetEntries.Size.SMALL -> R.string.lh_size_small
+            HomeWidgetEntries.Size.MEDIUM -> R.string.lh_size_medium
+            HomeWidgetEntries.Size.LARGE -> R.string.lh_size_large
+        },
+    )
+
     private fun widgetLabel(entry: HomeWidgetEntries.Entry): String = try {
         appWidgetManager.getAppWidgetInfo(entry.appWidgetId)?.loadLabel(packageManager)
     } catch (_: Exception) {
@@ -1603,9 +1619,9 @@ class LauncherActivity : Activity() {
             Triple(info, appName, widgetName ?: info.provider.shortClassName)
         }.sortedWith(compareBy({ it.second.lowercase() }, { it.third.lowercase() }))
         showSheet(scrimColor = Color.parseColor("#33000000")) { panel ->
-            panel.addView(label("Add a widget", 20f, TEXT_PRIMARY, bold = true))
+            panel.addView(label(getString(R.string.lh_add_widget_title), 20f, TEXT_PRIMARY, bold = true))
             panel.addView(label(
-                "These are on your phone already. Android asks once to let FocusFlow show a widget.",
+                getString(R.string.lh_add_widget_note),
                 12f,
                 TEXT_MUTED,
             ).apply {
@@ -1626,7 +1642,7 @@ class LauncherActivity : Activity() {
             scroller.addView(body)
             panel.addView(scroller)
             if (providers.isEmpty()) {
-                body.addView(label("No widgets found on this phone.", 14f, TEXT_DIM))
+                body.addView(label(getString(R.string.lh_no_widgets), 14f, TEXT_DIM))
             }
             providers.forEach { (info, appName, widgetName) ->
                 body.addView(sheetRow(widgetName, appName) {
@@ -1639,13 +1655,13 @@ class LauncherActivity : Activity() {
 
     private fun startAddingWidget(info: AppWidgetProviderInfo) {
         if (widgetEntries().size >= HomeWidgetEntries.MAX_WIDGETS) {
-            Toast.makeText(this, "Home is full. Remove a widget first.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.nt_home_full_widget), Toast.LENGTH_LONG).show()
             return
         }
         val id = try {
             widgetHost.allocateAppWidgetId()
         } catch (_: Exception) {
-            Toast.makeText(this, "Couldn't add that widget.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.nt_widget_fail), Toast.LENGTH_SHORT).show()
             return
         }
         val bound = try {
@@ -1667,7 +1683,7 @@ class LauncherActivity : Activity() {
         } catch (_: Exception) {
             pendingWidgetId = -1
             try { widgetHost.deleteAppWidgetId(id) } catch (_: Exception) {}
-            Toast.makeText(this, "Couldn't add that widget.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.nt_widget_fail), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1698,7 +1714,7 @@ class LauncherActivity : Activity() {
         )
         if (outcome.status != HomeWidgetEntries.Status.ADDED) {
             try { widgetHost.deleteAppWidgetId(id) } catch (_: Exception) {}
-            Toast.makeText(this, "Home is full. Remove a widget first.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.nt_home_full_widget), Toast.LENGTH_LONG).show()
             return
         }
         saveWidgets(outcome.items)
@@ -1706,7 +1722,7 @@ class LauncherActivity : Activity() {
         if (widgetsStyleValue() == "off") prefs.edit().remove(PREF_HOME_WIDGETS).apply()
         startWidgetListening()
         rebuildHomeSections()
-        Toast.makeText(this, "Widget added", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.nt_widget_added), Toast.LENGTH_SHORT).show()
     }
 
     private fun removeWidget(entry: HomeWidgetEntries.Entry) {
@@ -1722,7 +1738,7 @@ class LauncherActivity : Activity() {
     private fun showWidgetActions(entry: HomeWidgetEntries.Entry) {
         showSheet { panel ->
             panel.addView(label(widgetLabel(entry), 18f, TEXT_PRIMARY, bold = true))
-            panel.addView(label("Height", 13f, TEXT_DIM).apply {
+            panel.addView(label(getString(R.string.lh_height), 13f, TEXT_DIM).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -1736,18 +1752,18 @@ class LauncherActivity : Activity() {
                 ).also { it.topMargin = dp(6); it.bottomMargin = dp(6) }
             }
             HomeWidgetEntries.Size.values().forEach { size ->
-                sizes.addView(chipView(size.label, size == entry.size) {
+                sizes.addView(chipView(sizeLabel(size), size == entry.size) {
                     saveWidgets(HomeWidgetEntries.setSize(widgetEntries(), entry.appWidgetId, size))
                     dismissSheet()
                     rebuildHomeSections()
                 })
             }
             panel.addView(sizes)
-            panel.addView(sheetRow("Remove widget") {
+            panel.addView(sheetRow(getString(R.string.lh_remove_widget)) {
                 dismissSheet()
                 removeWidget(entry)
             })
-            panel.addView(sheetRow("Edit home", "Widgets, wallpaper, style", TEXT_DIM) {
+            panel.addView(sheetRow(getString(R.string.lh_edit_home), getString(R.string.lh_edit_home_sub), TEXT_DIM) {
                 dismissSheet()
                 enterHomeArrange()
             })
@@ -1756,14 +1772,14 @@ class LauncherActivity : Activity() {
 
     private fun showManageWidgetsSheet() {
         showSheet { panel ->
-            panel.addView(label("Widgets on your home", 18f, TEXT_PRIMARY, bold = true))
+            panel.addView(label(getString(R.string.lh_widgets_on_home), 18f, TEXT_PRIMARY, bold = true))
             widgetEntries().forEach { entry ->
-                panel.addView(sheetRow(widgetLabel(entry), "Height: ${entry.size.label}") {
+                panel.addView(sheetRow(widgetLabel(entry), getString(R.string.lh_height_value, sizeLabel(entry.size))) {
                     dismissSheet()
                     showWidgetActions(entry)
                 })
             }
-            panel.addView(sheetRow("Done", tint = TEXT_DIM) { dismissSheet() })
+            panel.addView(sheetRow(getString(R.string.lh_done), tint = TEXT_DIM) { dismissSheet() })
         }
     }
 
@@ -1799,12 +1815,12 @@ class LauncherActivity : Activity() {
                 // A hidden "Pinned apps" widget would make the new icon vanish: turn it back on.
                 if (pinnedStyleValue() == "off") prefs.edit().remove(PREF_HOME_PINNED).apply()
                 rebuildHomeSections()
-                Toast.makeText(this, "$name added to home", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.lh_added_home, name), Toast.LENGTH_SHORT).show()
             }
             HomePinnedItems.Status.DUPLICATE ->
-                Toast.makeText(this, "$name is already on your home screen", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.lh_already_home, name), Toast.LENGTH_SHORT).show()
             HomePinnedItems.Status.FULL ->
-                Toast.makeText(this, "Home is full. Remove one first.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.nt_home_full_one), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -1857,7 +1873,7 @@ class LauncherActivity : Activity() {
             grid.addView(row)
         }
         if (shown.size < entries.size) {
-            grid.addView(label("${entries.size - shown.size} more not shown. Choose a bigger grid in Customize home.", 11f, TEXT_DIM))
+            grid.addView(label(getString(R.string.lh_more_not_shown, entries.size - shown.size), 11f, TEXT_DIM))
         }
         return grid
     }
@@ -1947,7 +1963,7 @@ class LauncherActivity : Activity() {
             val launcherApps = getSystemService(LauncherApps::class.java)
             launcherApps?.startShortcut(entry.packageName, entry.id, null, null, Process.myUserHandle())
         } catch (_: Exception) {
-            Toast.makeText(this, "Couldn't open ${entry.label}. Hold it to remove it.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.lh_cant_open_shortcut, entry.label), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -1966,11 +1982,11 @@ class LauncherActivity : Activity() {
     private fun showPinnedActions(entry: HomePinnedItems.Entry) {
         showSheet { panel ->
             panel.addView(label(entry.label, 18f, TEXT_PRIMARY, bold = true))
-            panel.addView(sheetRow("Remove from home") {
+            panel.addView(sheetRow(getString(R.string.lh_remove_from_home)) {
                 dismissSheet()
                 unpin(entry)
             })
-            panel.addView(sheetRow("Edit home", "Widgets, wallpaper, style", TEXT_DIM) {
+            panel.addView(sheetRow(getString(R.string.lh_edit_home), getString(R.string.lh_edit_home_sub), TEXT_DIM) {
                 dismissSheet()
                 enterHomeArrange()
             })
@@ -1986,12 +2002,12 @@ class LauncherActivity : Activity() {
     private class HomeWidgetInfo(val title: String, val prefKey: String, val style: () -> String)
 
     private fun homeWidgetInfo(id: String): HomeWidgetInfo = when (id) {
-        "clock" -> HomeWidgetInfo("Clock", PREF_HOME_CLOCK) { clockStyleValue() }
-        "status" -> HomeWidgetInfo("Status", PREF_HOME_STATUS) { statusStyleValue() }
-        "task" -> HomeWidgetInfo("Current task", PREF_HOME_TASK) { taskStyleValue() }
-        "pinned" -> HomeWidgetInfo("Pinned apps", PREF_HOME_PINNED) { pinnedStyleValue() }
-        "widgets" -> HomeWidgetInfo("App widgets", PREF_HOME_WIDGETS) { widgetsStyleValue() }
-        else -> HomeWidgetInfo("Today's limits", PREF_HOME_LIMITS) { limitsStyleValue() }
+        "clock" -> HomeWidgetInfo(getString(R.string.lh_w_clock), PREF_HOME_CLOCK) { clockStyleValue() }
+        "status" -> HomeWidgetInfo(getString(R.string.act_status), PREF_HOME_STATUS) { statusStyleValue() }
+        "task" -> HomeWidgetInfo(getString(R.string.lh_w_task), PREF_HOME_TASK) { taskStyleValue() }
+        "pinned" -> HomeWidgetInfo(getString(R.string.lh_w_pinned), PREF_HOME_PINNED) { pinnedStyleValue() }
+        "widgets" -> HomeWidgetInfo(getString(R.string.lh_w_widgets), PREF_HOME_WIDGETS) { widgetsStyleValue() }
+        else -> HomeWidgetInfo(getString(R.string.lh_w_limits), PREF_HOME_LIMITS) { limitsStyleValue() }
     }
 
     /** Hiding keeps the style it had, so showing it again brings back the same look. */
@@ -2253,7 +2269,7 @@ class LauncherActivity : Activity() {
         grid.addView(outline, 0)
         gridOutline = outline
 
-        val bar = label("Remove", 15f, TEXT_PRIMARY, bold = true).apply {
+        val bar = label(getString(R.string.def_remove), 15f, TEXT_PRIMARY, bold = true).apply {
             gravity = Gravity.CENTER
             background = roundedBackground(Color.parseColor("#80000000"), Color.parseColor("#33FFFFFF"), 28)
             alpha = 0f
@@ -2435,7 +2451,7 @@ class LauncherActivity : Activity() {
                 if (out.status == HomePinnedItems.Status.ADDED) {
                     savePinned(out.items)
                     if (pinnedStyleValue() == "off") prefs.edit().remove(PREF_HOME_PINNED).apply()
-                    Toast.makeText(this, "${pinning.label} added to home", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.lh_added_home, pinning.label), Toast.LENGTH_SHORT).show()
                 }
             }
             val rootLoc = IntArray(2)
@@ -2520,7 +2536,7 @@ class LauncherActivity : Activity() {
             HomeGrid.Kind.CARD -> {
                 val title = homeWidgetInfo(item.key).title
                 setHomeWidgetVisible(item.key, false)
-                showUndoBar("$title hidden", onUndo = {
+                showUndoBar(getString(R.string.lh_hidden_msg, title), onUndo = {
                     restoreGrid()
                     setHomeWidgetVisible(item.key, true)
                 })
@@ -2529,7 +2545,7 @@ class LauncherActivity : Activity() {
                 val before = pinnedEntries()
                 val entry = before.firstOrNull { it.key == item.key } ?: return
                 unpin(entry)
-                showUndoBar("${entry.label} removed", onUndo = {
+                showUndoBar(getString(R.string.lh_removed_msg, entry.label), onUndo = {
                     restoreGrid()
                     savePinned(before)
                     rebuildHomeSections()
@@ -2540,7 +2556,7 @@ class LauncherActivity : Activity() {
                 val entry = before.firstOrNull { it.appWidgetId.toString() == item.key } ?: return
                 saveWidgets(before.filterNot { it === entry })
                 rebuildHomeSections()
-                showUndoBar("Widget removed", onUndo = {
+                showUndoBar(getString(R.string.lh_widget_removed), onUndo = {
                     restoreGrid()
                     saveWidgets(before)
                     rebuildHomeSections()
@@ -2581,7 +2597,7 @@ class LauncherActivity : Activity() {
             HomeGrid.Wanted(HomeGrid.Kind.APP, entry.key, 1, 1),
         )
         if (added.status == HomeGrid.Status.FULL) {
-            Toast.makeText(this, "Home is full. Remove something first.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.nt_home_full_one), Toast.LENGTH_SHORT).show()
             return false
         }
         if (added.status != HomeGrid.Status.ADDED) return false
@@ -2768,7 +2784,7 @@ class LauncherActivity : Activity() {
         bar.addView(label(message, 14f, TEXT_PRIMARY).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
-        bar.addView(label("UNDO", 14f, ACCENT_TEXT, bold = true).apply {
+        bar.addView(label(getString(R.string.lh_undo), 14f, ACCENT_TEXT, bold = true).apply {
             setPadding(dp(14), dp(12), dp(14), dp(12))
             isClickable = true
             setOnClickListener {
@@ -2939,7 +2955,7 @@ class LauncherActivity : Activity() {
         val label = statusLabel()
         // Always shown while Status is on, so it never looks missing. "Ready" means nothing is going on.
         (text.parent as? View)?.visibility = View.VISIBLE
-        text.text = "${getBlockedPackages().size} blocked • $label"
+        text.text = getString(R.string.lh_status_count, getBlockedPackages().size, label)
         val color = when {
             prefs.getBoolean(PREF_ALWAYS_BLOCK, false) -> RED_BLOCK
             prefs.getBoolean(PREF_SA_ACTIVE, false) -> AMBER
@@ -2951,11 +2967,11 @@ class LauncherActivity : Activity() {
     private fun statusLabel(): String {
         val snapshot = currentSnapshot(System.currentTimeMillis())
         return when {
-            prefs.getBoolean(PREF_ALWAYS_BLOCK, false) -> "Always-On"
-            prefs.getBoolean(PREF_SA_ACTIVE, false) || prefs.getBoolean("focus_active", false) -> "Focus Mode"
-            snapshot?.mode == WidgetMode.ACTIVE -> "In a task"
-            snapshot?.mode == WidgetMode.NEXT && snapshot.startsToday -> "Next: ${snapshot.title}"
-            else -> STATUS_READY
+            prefs.getBoolean(PREF_ALWAYS_BLOCK, false) -> getString(R.string.ts_t_alwayson)
+            prefs.getBoolean(PREF_SA_ACTIVE, false) || prefs.getBoolean("focus_active", false) -> getString(R.string.home_focus_mode)
+            snapshot?.mode == WidgetMode.ACTIVE -> getString(R.string.lh_st_in_task)
+            snapshot?.mode == WidgetMode.NEXT && snapshot.startsToday -> getString(R.string.nt_sc_next, snapshot.title)
+            else -> getString(R.string.lh_st_ready)
         }
     }
 
@@ -2977,7 +2993,7 @@ class LauncherActivity : Activity() {
         frost(card, if (compact) 18 else 24)
         focusHeaderView = null
         if (!compact) {
-            val header = label("Now", 12f, TEXT_DIM)
+            val header = label(getString(R.string.ph_now), 12f, TEXT_DIM)
             focusHeaderView = header
             card.addView(header)
         }
@@ -3094,10 +3110,15 @@ class LauncherActivity : Activity() {
             val start = if (snapshot.startMs in 1 until snapshot.endMs) snapshot.startMs else now
             val total = (snapshot.endMs - start).coerceAtLeast(1L)
             val fraction = ((total - remaining).toFloat() / total.toFloat()).coerceIn(0f, 1f)
-            val dayStats = if (snapshot.totalToday > 0) " · ${snapshot.doneToday} of ${snapshot.totalToday}" else ""
-            focusHeaderView?.text = "Now$dayStats"
-            val following = snapshot.followingTitle?.let { " · Next: $it" }.orEmpty()
-            focusSubtitleView?.text = "${formatDuration(remaining)} left$following"
+            focusHeaderView?.text = if (snapshot.totalToday > 0) {
+                getString(R.string.lh_fc_now_stats, snapshot.doneToday, snapshot.totalToday)
+            } else {
+                getString(R.string.ph_now)
+            }
+            val left = formatDuration(remaining)
+            focusSubtitleView?.text = snapshot.followingTitle
+                ?.let { getString(R.string.lh_fc_left_next, left, it) }
+                ?: getString(R.string.lh_fc_left, left)
             focusProgressTrack?.visibility = View.VISIBLE
             focusProgressTrack?.post {
                 val track = focusProgressTrack ?: return@post
@@ -3108,9 +3129,9 @@ class LauncherActivity : Activity() {
                 fill.requestLayout()
             }
         } else {
-            focusHeaderView?.text = "Up next"
+            focusHeaderView?.text = getString(R.string.lh_fc_up_next)
             val at = android.text.format.DateFormat.getTimeFormat(this).format(Date(snapshot.startMs))
-            focusSubtitleView?.text = "Starts at $at · in ${formatDuration(snapshot.startMs - now)}"
+            focusSubtitleView?.text = getString(R.string.lh_fc_starts, at, formatDuration(snapshot.startMs - now))
             focusProgressTrack?.visibility = View.GONE
         }
         card.visibility = View.VISIBLE
@@ -3194,7 +3215,7 @@ class LauncherActivity : Activity() {
             else -> card.addView(buildLimitBars(shown))
         }
         if (capped) {
-            card.addView(label("+${cards.size - shown.size} more · tap to see all", 12f, TEXT_DIM).apply {
+            card.addView(label(getString(R.string.lh_limits_more, cards.size - shown.size), 12f, TEXT_DIM).apply {
                 setPadding(0, dp(10), 0, dp(4))
                 isClickable = true
                 setOnClickListener { openDrawerLimited() }
@@ -3398,14 +3419,14 @@ class LauncherActivity : Activity() {
             setPadding(dp(18), 0, dp(18), 0)
             isClickable = true
             isFocusable = true
-            contentDescription = "Search apps"
+            contentDescription = getString(R.string.lh_search_apps)
             setOnClickListener { openDrawer(focusSearch = true) }
             homeLongPress?.let { setOnLongClickListener(it) }
         }
         frost(bar, 26)
         bar.foreground = rippleForeground(26)
         bar.addView(searchGlyph(TEXT_DIM))
-        bar.addView(label("Search apps", SIZE_SEARCH_HINT + 1f, TEXT_DIM).apply {
+        bar.addView(label(getString(R.string.lh_search_apps), SIZE_SEARCH_HINT + 1f, TEXT_DIM).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -3418,7 +3439,7 @@ class LauncherActivity : Activity() {
         val row = dockActionsRow ?: return
         row.removeAllViews()
         if (allAppsButtonOn()) {
-            row.addView(dockAction("All apps", gridGlyph()) { openDrawer() })
+            row.addView(dockAction(getString(R.string.lh_dr_all), gridGlyph()) { openDrawer() })
         }
         // FocusFlow's own button is deliberately not removable: it is the way back into the app.
         row.addView(dockAction("FocusFlow", focusFlowGlyph()) { openFocusFlow() })
@@ -3549,7 +3570,7 @@ class LauncherActivity : Activity() {
         sheet.addView(header)
 
         val search = EditText(this).apply {
-            hint = "Search apps"
+            hint = getString(R.string.lh_search_apps)
             setHintTextColor(TEXT_MUTED)
             setTextColor(TEXT_PRIMARY)
             textSize = 16f
@@ -3678,15 +3699,15 @@ class LauncherActivity : Activity() {
     private fun renderDrawerHeader() {
         val header = drawerHeader ?: return
         header.removeAllViews()
-        header.addView(label(if (isEditMode) "Edit mode" else "Apps", 22f, TEXT_PRIMARY, bold = true).apply {
+        header.addView(label(if (isEditMode) getString(R.string.lh_dr_edit_mode) else getString(R.string.act_apps), 22f, TEXT_PRIMARY, bold = true).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         if (isEditMode) {
-            header.addView(drawerHeaderButton("Cancel", "Cancel editing") { cancelEditMode() })
-            header.addView(drawerHeaderButton("Done", "Save changes") { finishEditMode() })
+            header.addView(drawerHeaderButton(getString(R.string.def_cancel), getString(R.string.lh_cd_cancel_edit)) { cancelEditMode() })
+            header.addView(drawerHeaderButton(getString(R.string.lh_done), getString(R.string.lh_cd_save)) { finishEditMode() })
         } else {
-            header.addView(drawerHeaderButton("✎", "Edit apps") { enterEditMode() })
-            header.addView(drawerHeaderButton("⋮", "Drawer options") { showDrawerMenu() })
+            header.addView(drawerHeaderButton("✎", getString(R.string.lh_cd_edit_apps)) { enterEditMode() })
+            header.addView(drawerHeaderButton("⋮", getString(R.string.lh_cd_drawer_opts)) { showDrawerMenu() })
         }
         pruneFrosted()
     }
@@ -3730,9 +3751,9 @@ class LauncherActivity : Activity() {
 
     private fun showDrawerSectionsSheet() {
         showSheet { panel ->
-            panel.addView(label("Drawer sections", 20f, TEXT_PRIMARY, bold = true))
+            panel.addView(label(getString(R.string.lh_dr_sections_title), 20f, TEXT_PRIMARY, bold = true))
             panel.addView(label(
-                "Remove the ones you don't use. With only one left, the row of sections is hidden.",
+                getString(R.string.lh_dr_sections_note),
                 12f,
                 TEXT_DIM,
             ).apply {
@@ -3742,10 +3763,10 @@ class LauncherActivity : Activity() {
                 ).also { it.topMargin = dp(2); it.bottomMargin = dp(10) }
             })
             val names = listOf(
-                DrawerFilter.ALL to "All apps",
-                DrawerFilter.FOCUS_TOOLS to "Focus tools",
-                DrawerFilter.LIMITED_TODAY to "Limited time",
-                DrawerFilter.BLOCKED to "Blocked",
+                DrawerFilter.ALL to getString(R.string.lh_dr_all),
+                DrawerFilter.FOCUS_TOOLS to getString(R.string.ls_focus_tools),
+                DrawerFilter.LIMITED_TODAY to getString(R.string.lh_dr_limited),
+                DrawerFilter.BLOCKED to getString(R.string.act_blocked),
             )
             val current = drawerSections()
             names.forEach { (filter, name) ->
@@ -3753,7 +3774,7 @@ class LauncherActivity : Activity() {
                 panel.addView(sheetRow(if (on) "✓  $name" else "     $name") {
                     val next = if (on) current - filter else current + filter
                     if (next.isEmpty()) {
-                        Toast.makeText(this, "Keep at least one section.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.lh_keep_one), Toast.LENGTH_SHORT).show()
                         return@sheetRow
                     }
                     prefs.edit().putString(PREF_DRAWER_SECTIONS, next.joinToString(",") { it.name }).apply()
@@ -3764,7 +3785,7 @@ class LauncherActivity : Activity() {
                     showDrawerSectionsSheet()
                 })
             }
-            panel.addView(sheetRow("Done", tint = TEXT_DIM) { dismissSheet() })
+            panel.addView(sheetRow(getString(R.string.lh_done), tint = TEXT_DIM) { dismissSheet() })
         }
     }
 
@@ -3775,11 +3796,12 @@ class LauncherActivity : Activity() {
         // With a single section there is nothing to switch between, so the row (and the name
         // of the section) is not shown at all.
         (row.parent as? View)?.visibility = if (sections.size > 1 || isEditMode) View.VISIBLE else View.GONE
+        val upper = resources.configuration.locales[0]
         val labels = listOf(
-            DrawerFilter.ALL to "ALL APPS",
-            DrawerFilter.FOCUS_TOOLS to "FOCUS TOOLS",
-            DrawerFilter.LIMITED_TODAY to "LIMITED TIME",
-            DrawerFilter.BLOCKED to "BLOCKED ($drawerBlockedCount)",
+            DrawerFilter.ALL to getString(R.string.lh_dr_all).uppercase(upper),
+            DrawerFilter.FOCUS_TOOLS to getString(R.string.ls_focus_tools).uppercase(upper),
+            DrawerFilter.LIMITED_TODAY to getString(R.string.lh_dr_limited).uppercase(upper),
+            DrawerFilter.BLOCKED to getString(R.string.lh_dr_blocked_count, drawerBlockedCount).uppercase(upper),
         ).filter { (filter, _) -> filter in sections }
         labels.forEach { (filter, text) ->
             val active = filter == drawerFilter
@@ -3992,7 +4014,7 @@ class LauncherActivity : Activity() {
             isClickable = true
         }
         frost(sheet, 28, extraDark = 0.45f)
-        sheet.addView(label("Customize drawer", 20f, TEXT_PRIMARY, bold = true).apply {
+        sheet.addView(label(getString(R.string.lh_cust_title), 20f, TEXT_PRIMARY, bold = true).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -4024,7 +4046,7 @@ class LauncherActivity : Activity() {
             sheet.addView(seek)
             fun updateScale(progress: Int) {
                 editDraftScale = (0.8f + progress / 100f).coerceIn(0.8f, 1.2f)
-                scaleLabel.text = "Icon size · ${(editDraftScale * 100).toInt()}%"
+                scaleLabel.text = getString(R.string.lh_icon_size, (editDraftScale * 100).toInt())
                 drawerAdapter?.setIconScale(editDraftScale)
             }
             seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -4045,11 +4067,11 @@ class LauncherActivity : Activity() {
                     dp(44),
                 ).also { it.bottomMargin = dp(10); it.topMargin = dp(6) }
             }
-            gridRow.addView(customizeButton("4 across") {
+            gridRow.addView(customizeButton(getString(R.string.lh_across_4)) {
                 editDraftColumns = 4
                 (drawerRecycler?.layoutManager as? GridLayoutManager)?.spanCount = 4
             })
-            gridRow.addView(customizeButton("5 across") {
+            gridRow.addView(customizeButton(getString(R.string.lh_across_5)) {
                 editDraftColumns = 5
                 (drawerRecycler?.layoutManager as? GridLayoutManager)?.spanCount = 5
             })
@@ -4063,11 +4085,11 @@ class LauncherActivity : Activity() {
                 dp(44),
             ).also { it.topMargin = dp(6) }
         }
-        actionRow.addView(customizeButton("Hide app") {
+        actionRow.addView(customizeButton(getString(R.string.lh_hide_app)) {
             val pkg = focusedDrawerPackage
             if (pkg == null) showNoFocusedAppMessage() else hideFromEdit(pkg)
         })
-        actionRow.addView(customizeButton("Lock app") {
+        actionRow.addView(customizeButton(getString(R.string.lh_lock_app)) {
             focusedDrawerPackage?.let { openAlwaysOnPicker(it) } ?: showNoFocusedAppMessage()
         })
         sheet.addView(actionRow)
@@ -4078,7 +4100,7 @@ class LauncherActivity : Activity() {
         val pkg = focusedDrawerPackage
         val name = pkg?.let { p -> drawerAllApps.firstOrNull { it.packageName == p }?.label }
         customizeSelectionView?.text =
-            if (name != null) "Selected: $name" else "Long-press and drag to reorder. Tap an app to select it."
+            if (name != null) getString(R.string.lh_selected, name) else getString(R.string.lh_select_hint)
     }
 
     private fun customizeButton(text: String, onClick: () -> Unit): View {
@@ -4100,7 +4122,7 @@ class LauncherActivity : Activity() {
     }
 
     private fun showNoFocusedAppMessage() {
-        Toast.makeText(this, "Tap an app first to select it.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.lh_tap_app_first), Toast.LENGTH_SHORT).show()
     }
 
     private fun hideFromEdit(pkg: String) {
@@ -4255,24 +4277,24 @@ class LauncherActivity : Activity() {
             panel.addView(head)
 
             if (hiddenContext) {
-                panel.addView(sheetRow("Unhide", "Show it in the drawer and search again") {
+                panel.addView(sheetRow(getString(R.string.lh_unhide), getString(R.string.lh_unhide_sub)) {
                     dismissSheet()
                     requestUnhide(pkg, name) {
                         if (hiddenOverlay != null) renderHiddenList()
                     }
                 })
             } else {
-                panel.addView(sheetRow("Hide from launcher", "Find it later in ⋮ → Hidden apps") {
+                panel.addView(sheetRow(getString(R.string.lh_hide_launcher), getString(R.string.lh_hide_launcher_sub)) {
                     dismissSheet()
                     setAppHidden(pkg, true)
-                    Toast.makeText(this, "$name hidden. Find it in ⋮ → Hidden apps.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.lh_hidden_toast, name), Toast.LENGTH_SHORT).show()
                 })
             }
             if (!hiddenContext) {
                 val onHome = HomePinnedItems.contains(pinnedEntries(), HomePinnedItems.Kind.APP, pkg, "")
                 panel.addView(sheetRow(
-                    if (onHome) "Remove from home" else "Add to home",
-                    "An icon on your home screen",
+                    if (onHome) getString(R.string.lh_remove_from_home) else getString(R.string.lh_add_to_home),
+                    getString(R.string.lh_icon_on_home),
                 ) {
                     dismissSheet()
                     if (onHome) unpinApp(pkg) else pinApp(pkg, name)
@@ -4281,14 +4303,14 @@ class LauncherActivity : Activity() {
             val isTool = pkg in focusToolPackages()
             panel.addView(
                 sheetRow(
-                    if (isTool) "Remove from Focus tools" else "Add to Focus tools",
-                    "Focus tools get their own filter in the drawer",
+                    if (isTool) getString(R.string.lh_ft_remove) else getString(R.string.lh_ft_add),
+                    getString(R.string.lh_ft_sub),
                 ) {
                     dismissSheet()
                     setFocusTool(pkg, !isTool)
                 },
             )
-            panel.addView(sheetRow("Lock in Always-On…") {
+            panel.addView(sheetRow(getString(R.string.lh_lock_always)) {
                 dismissSheet()
                 openAlwaysOnPicker(pkg)
             })
@@ -4297,14 +4319,14 @@ class LauncherActivity : Activity() {
 
     private fun showDrawerMenu() {
         showSheet { panel ->
-            panel.addView(label("Launcher", 20f, TEXT_PRIMARY, bold = true).apply {
+            panel.addView(label(getString(R.string.lh_launcher), 20f, TEXT_PRIMARY, bold = true).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).also { it.bottomMargin = dp(12) }
             })
 
-            panel.addView(label("Drawer layout", 13f, TEXT_DIM))
+            panel.addView(label(getString(R.string.lh_drawer_layout), 13f, TEXT_DIM))
             val segment = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(
@@ -4336,11 +4358,11 @@ class LauncherActivity : Activity() {
                 }
                 return view
             }
-            segment.addView(choice("Grid", false))
-            segment.addView(choice("List", true))
+            segment.addView(choice(getString(R.string.ls_grid), false))
+            segment.addView(choice(getString(R.string.ls_list), true))
             panel.addView(segment)
 
-            val glassLabel = label("Glassiness · $glassLevel%", 13f, TEXT_DIM)
+            val glassLabel = label(glassText(glassLevel), 13f, TEXT_DIM)
             panel.addView(glassLabel)
             val seek = SeekBar(this).apply {
                 max = 100
@@ -4355,7 +4377,7 @@ class LauncherActivity : Activity() {
             seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
                     glassLevel = progress
-                    glassLabel.text = if (progress == 0) "Glassiness · 0% (plain black)" else "Glassiness · $progress%"
+                    glassLabel.text = glassText(progress)
                     applyGlassLive()
                 }
                 override fun onStartTrackingTouch(bar: SeekBar?) = Unit
@@ -4365,19 +4387,19 @@ class LauncherActivity : Activity() {
             })
             panel.addView(seek)
 
-            panel.addView(sheetRow("Sections", "All apps, Focus tools, Limited time, Blocked") {
+            panel.addView(sheetRow(getString(R.string.lh_sections), getString(R.string.lh_sections_sub)) {
                 dismissSheet()
                 showDrawerSectionsSheet()
             })
-            panel.addView(sheetRow("Customize home", "Clock, widgets, wallpaper and dock") {
+            panel.addView(sheetRow(getString(R.string.lh_customize_home), getString(R.string.lh_customize_home_sub)) {
                 dismissSheet()
                 closeDrawer(animate = false)
                 showHomeCustomizeSheet()
             })
             val hiddenCount = hiddenInstalledApps().size
             panel.addView(sheetRow(
-                if (hiddenCount > 0) "Hidden apps · $hiddenCount" else "Hidden apps",
-                "Apps you hid from the drawer",
+                if (hiddenCount > 0) getString(R.string.lh_hidden_count, hiddenCount) else getString(R.string.ls_hidden),
+                getString(R.string.lh_hidden_sub),
             ) {
                 dismissSheet()
                 openHiddenScreen()
@@ -4462,11 +4484,7 @@ class LauncherActivity : Activity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ).also { it.topMargin = dp(14) }
         }
-        val glassLabel = label(
-            if (glassLevel == 0) "Glassiness · 0% (plain black)" else "Glassiness · $glassLevel%",
-            13f,
-            TEXT_DIM,
-        )
+        val glassLabel = label(glassText(glassLevel), 13f, TEXT_DIM)
         block.addView(glassLabel)
         val seek = SeekBar(this).apply {
             max = 100
@@ -4481,8 +4499,7 @@ class LauncherActivity : Activity() {
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
                 glassLevel = progress
-                glassLabel.text =
-                    if (progress == 0) "Glassiness · 0% (plain black)" else "Glassiness · $progress%"
+                glassLabel.text = glassText(progress)
                 applyGlassLive()
             }
             override fun onStartTrackingTouch(bar: SeekBar?) = Unit
@@ -4494,11 +4511,14 @@ class LauncherActivity : Activity() {
         return block
     }
 
+    private fun glassText(level: Int): String =
+        if (level == 0) getString(R.string.lh_glass_zero, 0) else getString(R.string.lh_glass_value, level)
+
     private fun wallpaperSummary(): String = when {
-        wallpaperPath().isNotEmpty() -> "Your own picture"
+        wallpaperPath().isNotEmpty() -> getString(R.string.lh_own_picture)
         builtinWallpaperId().isNotEmpty() ->
-            BuiltinWallpapers.byId(builtinWallpaperId())?.name ?: "Adaptive"
-        else -> "Adaptive (matches your phone)"
+            BuiltinWallpapers.byId(builtinWallpaperId())?.let { s -> wallpaperNameRes(s.id)?.let { getString(it) } ?: s.name } ?: getString(R.string.wp_adaptive)
+        else -> getString(R.string.lh_adaptive_phone)
     }
 
     /** Long-press the home screen to get here. Every widget has a few styles and an Off. */
@@ -4506,10 +4526,10 @@ class LauncherActivity : Activity() {
     private fun showGridEditMenu() {
         if (!::rootFrame.isInitialized) return
         showSheet(scrimColor = Color.parseColor("#33000000")) { panel ->
-            panel.addView(label("Edit home", 20f, TEXT_PRIMARY, bold = true))
+            panel.addView(label(getString(R.string.lh_edit_home), 20f, TEXT_PRIMARY, bold = true))
             panel.addView(label(
-                if (gridHomeOn()) "Long-press an item to move it, or let go to resize. Drag it to the top to remove it."
-                else "Long-press a widget to drag it up or down. Turn cards on or off under Style & options.",
+                if (gridHomeOn()) getString(R.string.lh_edit_hint_grid)
+                else getString(R.string.lh_edit_hint_list),
                 12f,
                 TEXT_MUTED,
             ).apply {
@@ -4518,11 +4538,11 @@ class LauncherActivity : Activity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).also { it.topMargin = dp(2); it.bottomMargin = dp(6) }
             })
-            panel.addView(sheetRow("Widgets", "Add an app widget") {
+            panel.addView(sheetRow(getString(R.string.lh_widgets), getString(R.string.lh_widgets_sub)) {
                 dismissSheet()
                 showWidgetPicker()
             })
-            panel.addView(label("Show on home", 13f, TEXT_DIM).apply {
+            panel.addView(label(getString(R.string.lh_show_on_home), 13f, TEXT_DIM).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -4553,16 +4573,16 @@ class LauncherActivity : Activity() {
             }
             panel.addView(shown)
             if (widgetEntries().isNotEmpty()) {
-                panel.addView(sheetRow("Manage widgets", "Resize or remove an app widget") {
+                panel.addView(sheetRow(getString(R.string.lh_manage_widgets), getString(R.string.lh_manage_widgets_sub)) {
                     dismissSheet()
                     showManageWidgetsSheet()
                 })
             }
-            panel.addView(sheetRow("Wallpaper", wallpaperSummary()) {
+            panel.addView(sheetRow(getString(R.string.wp_title), wallpaperSummary()) {
                 dismissSheet()
                 showWallpaperSheet()
             })
-            panel.addView(sheetRow("Style & options", "Clock, cards, glass and layout") {
+            panel.addView(sheetRow(getString(R.string.lh_style_options), getString(R.string.lh_style_options_sub)) {
                 dismissSheet()
                 showHomeCustomizeSheet()
             })
@@ -4572,9 +4592,9 @@ class LauncherActivity : Activity() {
     private fun showHomeCustomizeSheet() {
         if (!::rootFrame.isInitialized) return
         showSheet(scrimColor = Color.parseColor("#33000000")) { panel ->
-            panel.addView(label("Customize home", 20f, TEXT_PRIMARY, bold = true))
+            panel.addView(label(getString(R.string.lh_customize_home), 20f, TEXT_PRIMARY, bold = true))
             panel.addView(label(
-                "Changes show instantly. Long-press empty space on the home screen any time to come back.",
+                getString(R.string.lh_customize_note),
                 12f,
                 TEXT_MUTED,
             ).apply {
@@ -4595,14 +4615,14 @@ class LauncherActivity : Activity() {
             scroller.addView(body)
             panel.addView(scroller)
 
-            body.addView(sheetRow("Wallpaper", wallpaperSummary()) {
+            body.addView(sheetRow(getString(R.string.wp_title), wallpaperSummary()) {
                 dismissSheet()
                 showWallpaperSheet()
             })
             body.addView(glassSliderBlock())
             body.addView(optionRow(
-                "Home layout", PREF_HOME_LAYOUT,
-                listOf("list" to "List", "grid" to "Grid (beta)"),
+                getString(R.string.lh_home_layout), PREF_HOME_LAYOUT,
+                listOf("list" to getString(R.string.ls_list), "grid" to getString(R.string.lh_grid_beta)),
                 "list",
             ) {
                 // The two layouts are built differently, so redraw the whole home screen.
@@ -4611,7 +4631,7 @@ class LauncherActivity : Activity() {
                 showHomeCustomizeSheet()
             })
             body.addView(label(
-                "Grid puts everything on a 4 by 6 grid like a stock launcher. Your List layout is kept, so you can switch back any time.",
+                getString(R.string.lh_grid_note),
                 11f,
                 TEXT_MUTED,
             ).apply {
@@ -4621,56 +4641,56 @@ class LauncherActivity : Activity() {
                 ).also { it.topMargin = dp(4) }
             })
             body.addView(optionRow(
-                "Clock", PREF_HOME_CLOCK,
-                listOf("light" to "Light", "bold" to "Bold", "stacked" to "Stacked", "compact" to "Compact", "off" to "Off"),
+                getString(R.string.lh_w_clock), PREF_HOME_CLOCK,
+                listOf("light" to getString(R.string.lh_opt_light), "bold" to getString(R.string.lh_opt_bold), "stacked" to getString(R.string.lh_opt_stacked), "compact" to getString(R.string.lh_opt_compact), "off" to getString(R.string.act_off)),
                 "light",
             ))
             body.addView(optionRow(
-                "Status", PREF_HOME_STATUS,
-                listOf("pill" to "Pill", "text" to "Text", "off" to "Off"),
+                getString(R.string.act_status), PREF_HOME_STATUS,
+                listOf("pill" to getString(R.string.lh_opt_pill), "text" to getString(R.string.lh_opt_text), "off" to getString(R.string.act_off)),
                 "pill",
             ))
             body.addView(optionRow(
-                "Current task", PREF_HOME_TASK,
-                listOf("card" to "Card", "compact" to "Compact", "off" to "Off"),
+                getString(R.string.lh_w_task), PREF_HOME_TASK,
+                listOf("card" to getString(R.string.lh_opt_card), "compact" to getString(R.string.lh_opt_compact), "off" to getString(R.string.act_off)),
                 "card",
             ))
             body.addView(optionRow(
-                "Today's limits", PREF_HOME_LIMITS,
-                listOf("bars" to "Bars", "rings" to "Rings", "list" to "List", "off" to "Off"),
+                getString(R.string.lh_w_limits), PREF_HOME_LIMITS,
+                listOf("bars" to getString(R.string.lh_opt_bars), "rings" to getString(R.string.lh_opt_rings), "list" to getString(R.string.ls_list), "off" to getString(R.string.act_off)),
                 "bars",
             ))
             body.addView(optionRow(
-                "Pinned apps", PREF_HOME_PINNED,
-                listOf("grid" to "Show", "off" to "Hide"),
+                getString(R.string.lh_w_pinned), PREF_HOME_PINNED,
+                listOf("grid" to getString(R.string.pin_show), "off" to getString(R.string.pin_hide)),
                 "grid",
             ))
-            body.addView(sheetRow("Add a widget", "Pick from the widgets on your phone") {
+            body.addView(sheetRow(getString(R.string.lh_add_widget_title), getString(R.string.lh_add_widget_sub)) {
                 dismissSheet()
                 showWidgetPicker()
             })
             body.addView(optionRow(
-                "App widgets", PREF_HOME_WIDGETS,
-                listOf("show" to "Show", "off" to "Hide"),
+                getString(R.string.lh_w_widgets), PREF_HOME_WIDGETS,
+                listOf("show" to getString(R.string.pin_show), "off" to getString(R.string.pin_hide)),
                 "show",
             ))
             body.addView(optionRow(
-                "Pinned grid size", PREF_HOME_PINNED_SIZE,
+                getString(R.string.lh_pinned_size), PREF_HOME_PINNED_SIZE,
                 listOf("3" to "3×3", "4" to "4×4", "5" to "5×5"),
                 "4",
             ))
             body.addView(optionRow(
-                "Search bar", PREF_HOME_SEARCH,
-                listOf("bar" to "Show", "off" to "Hide"),
+                getString(R.string.lh_search_bar), PREF_HOME_SEARCH,
+                listOf("bar" to getString(R.string.pin_show), "off" to getString(R.string.pin_hide)),
                 "bar",
             ))
             body.addView(optionRow(
-                "All apps button", PREF_HOME_ALL_APPS,
-                listOf("on" to "Show", "off" to "Hide"),
+                getString(R.string.lh_allapps_btn), PREF_HOME_ALL_APPS,
+                listOf("on" to getString(R.string.pin_show), "off" to getString(R.string.pin_hide)),
                 "on",
             ))
             body.addView(label(
-                "Swipe up still opens your apps if you hide the search bar or the All apps button. The FocusFlow button always stays so you can get back into the app.",
+                getString(R.string.lh_swipe_note),
                 11f,
                 TEXT_MUTED,
             ).apply {
@@ -4679,7 +4699,7 @@ class LauncherActivity : Activity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).also { it.topMargin = dp(12) }
             })
-            body.addView(sheetRow("Reset home layout", "Back to the default clock and widgets", TEXT_DIM) {
+            body.addView(sheetRow(getString(R.string.lh_reset_layout), getString(R.string.lh_reset_layout_sub), TEXT_DIM) {
                 prefs.edit()
                     .remove(PREF_HOME_CLOCK).remove(PREF_HOME_STATUS).remove(PREF_HOME_TASK)
                     .remove(PREF_HOME_LIMITS).remove(PREF_HOME_SEARCH).remove(PREF_HOME_ALL_APPS)
@@ -4708,7 +4728,7 @@ class LauncherActivity : Activity() {
                 .also { it.rightMargin = dp(10) }
             isClickable = true
             isFocusable = true
-            contentDescription = "$title wallpaper. $hint"
+            contentDescription = getString(R.string.lh_wp_tile_cd, title, hint)
             setOnClickListener { onClick() }
         }
         val frame = FrameLayout(this).apply {
@@ -4762,9 +4782,9 @@ class LauncherActivity : Activity() {
 
     private fun showWallpaperSheet() {
         showSheet(scrimColor = Color.parseColor("#22000000")) { panel ->
-            panel.addView(label("Wallpaper", 20f, TEXT_PRIMARY, bold = true))
+            panel.addView(label(getString(R.string.wp_title), 20f, TEXT_PRIMARY, bold = true))
             panel.addView(label(
-                "Drawn by the app itself, so there is nothing to download. Try the slider to see each one at its best.",
+                getString(R.string.lh_wp_intro),
                 12f,
                 TEXT_MUTED,
             ).apply {
@@ -4796,13 +4816,13 @@ class LauncherActivity : Activity() {
                 val builtinOn = if (customOn) "" else builtinWallpaperId()
                 // Your own photo comes first, like the Wallpaper screen in the app.
                 row.addView(wallpaperTile(
-                    if (customOn) "Your photo" else "+ Your photo",
-                    if (customOn) "In use · tap to change" else "From your gallery",
+                    if (customOn) getString(R.string.wp_your_photo) else getString(R.string.lh_plus_photo),
+                    if (customOn) getString(R.string.lh_in_use_change) else getString(R.string.wp_from_gallery),
                     null,
                     customOn,
                 ) { pickWallpaperFromGallery() })
                 row.addView(wallpaperTile(
-                    "Adaptive", "Matches your phone · best at 70%",
+                    getString(R.string.wp_adaptive), getString(R.string.wp_adaptive_hint, 70),
                     previews.getOrPut("adaptive") { BuiltinWallpapers.adaptive(wallpaperPalette(), 90, 150) },
                     !customOn && builtinOn.isEmpty(),
                 ) {
@@ -4812,7 +4832,7 @@ class LauncherActivity : Activity() {
                 })
                 BuiltinWallpapers.all.forEach { w ->
                     row.addView(wallpaperTile(
-                        w.name, "Best at ${w.bestAt}%",
+                        wallpaperNameRes(w.id)?.let { getString(it) } ?: w.name, getString(R.string.wp_best_at, w.bestAt),
                         previews.getOrPut(w.id) { BuiltinWallpapers.render(w, 90, 150) },
                         builtinOn == w.id,
                     ) {
@@ -4836,7 +4856,7 @@ class LauncherActivity : Activity() {
                 REQ_PICK_WALLPAPER,
             )
         } catch (_: Exception) {
-            Toast.makeText(this, "No gallery app found.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.lh_no_gallery), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -4862,13 +4882,13 @@ class LauncherActivity : Activity() {
         }
         if (requestCode != REQ_PICK_WALLPAPER || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
-        Toast.makeText(this, "Preparing wallpaper…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.lh_prep_wp), Toast.LENGTH_SHORT).show()
         Thread {
             // Validated and re-encoded into app-private storage, same as the setup screen does.
             val result = runCatching {
                 contentResolver.openInputStream(uri)?.use { input ->
                     AppModule.wallpaperStore.ingest(input).getOrThrow()
-                } ?: error("The picture could not be opened.")
+                } ?: error(getString(R.string.lh_pic_open_err))
             }
             handler.post {
                 if (isFinishing) return@post
@@ -4878,11 +4898,11 @@ class LauncherActivity : Activity() {
                         remove(PREF_WALLPAPER_BUILTIN)
                     }
                     ensureBackdrop()
-                    Toast.makeText(this, "Wallpaper set.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.lh_wp_set), Toast.LENGTH_SHORT).show()
                     offerPhoneWallpaper()
                 }
                 result.onFailure {
-                    Toast.makeText(this, it.message ?: "That picture could not be used.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, it.message ?: getString(R.string.wp_err_image), Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -4896,9 +4916,9 @@ class LauncherActivity : Activity() {
     private fun offerPhoneWallpaper() {
         if (wallpaperPath().isEmpty() && builtinWallpaperId().isEmpty()) return
         showSheet(scrimColor = Color.parseColor("#66000000")) { panel ->
-            panel.addView(label("Use it on your phone too?", 20f, TEXT_PRIMARY, bold = true))
+            panel.addView(label(getString(R.string.wp_phone_title), 20f, TEXT_PRIMARY, bold = true))
             panel.addView(label(
-                "This replaces your current phone wallpaper, and FocusFlow can't bring the old one back.",
+                getString(R.string.wp_phone_warn),
                 13f,
                 TEXT_DIM,
             ).apply {
@@ -4919,7 +4939,7 @@ class LauncherActivity : Activity() {
                     ).also { it.bottomMargin = dp(8) }
                 }
                 note.addView(label(
-                    "The same picture on your home and lock screens makes Recents and app switching match FocusFlow.",
+                    getString(R.string.wp_why_body),
                     12f,
                     TEXT_DIM,
                 ).apply {
@@ -4929,7 +4949,7 @@ class LauncherActivity : Activity() {
                 note.addView(label("✕", 14f, TEXT_DIM).apply {
                     gravity = Gravity.CENTER
                     layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
-                    contentDescription = "Dismiss"
+                    contentDescription = getString(R.string.sb_dismiss)
                     isClickable = true
                     background = rippleForeground(20)
                     setOnClickListener {
@@ -4940,13 +4960,13 @@ class LauncherActivity : Activity() {
                 })
                 panel.addView(note)
             }
-            panel.addView(sheetRow("Home + lock screen") {
+            panel.addView(sheetRow(getString(R.string.wp_home_lock)) {
                 applyPhoneWallpaper(WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
             })
-            panel.addView(sheetRow("Home screen only") {
+            panel.addView(sheetRow(getString(R.string.wp_home_only)) {
                 applyPhoneWallpaper(WallpaperManager.FLAG_SYSTEM)
             })
-            panel.addView(sheetRow("Not now", tint = TEXT_DIM) { dismissSheet() })
+            panel.addView(sheetRow(getString(R.string.uar_not_now), tint = TEXT_DIM) { dismissSheet() })
         }
     }
 
@@ -4955,7 +4975,7 @@ class LauncherActivity : Activity() {
         val path = wallpaperPath()
         val builtinId = builtinWallpaperId()
         val appContext = applicationContext
-        Toast.makeText(this, "Setting wallpaper…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.lh_setting_wp), Toast.LENGTH_SHORT).show()
         Thread {
             // Same routine as the Wallpaper screen: screen-sized picture, home and lock set
             // separately, and each one checked rather than assumed.
@@ -4971,7 +4991,7 @@ class LauncherActivity : Activity() {
             handler.post {
                 if (isFinishing) return@post
                 if (result == null) {
-                    Toast.makeText(this, "Couldn't set the phone wallpaper.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.wp_err_set), Toast.LENGTH_SHORT).show()
                     return@post
                 }
                 Toast.makeText(this, PhoneWallpaper.message(result), Toast.LENGTH_LONG).show()
@@ -4983,9 +5003,9 @@ class LauncherActivity : Activity() {
     /** Offered when the phone did not clearly accept the lock screen wallpaper. */
     private fun showSystemPickerSheet(picker: Intent) {
         showSheet(scrimColor = Color.parseColor("#66000000")) { panel ->
-            panel.addView(label("Finish in the system picker", 20f, TEXT_PRIMARY, bold = true))
+            panel.addView(label(getString(R.string.wp_picker_title), 20f, TEXT_PRIMARY, bold = true))
             panel.addView(label(
-                "Your phone's own wallpaper screen opens with this picture. Choose Home, Lock or both there.",
+                getString(R.string.wp_picker_body),
                 13f,
                 TEXT_DIM,
             ).apply {
@@ -4994,15 +5014,15 @@ class LauncherActivity : Activity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).also { it.topMargin = dp(6); it.bottomMargin = dp(8) }
             })
-            panel.addView(sheetRow("Open system picker") {
+            panel.addView(sheetRow(getString(R.string.wp_picker_open)) {
                 dismissSheet()
                 try {
                     startActivity(picker)
                 } catch (_: Exception) {
-                    Toast.makeText(this, "Couldn't open the system picker.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.wp_picker_err), Toast.LENGTH_SHORT).show()
                 }
             })
-            panel.addView(sheetRow("Not now", tint = TEXT_DIM) { dismissSheet() })
+            panel.addView(sheetRow(getString(R.string.uar_not_now), tint = TEXT_DIM) { dismissSheet() })
         }
     }
 
@@ -5021,7 +5041,7 @@ class LauncherActivity : Activity() {
         if (standaloneBlockRunning()) {
             Toast.makeText(
                 this,
-                "Apps can't be unhidden while a block is running.",
+                getString(R.string.ls_unhide_toast),
                 Toast.LENGTH_LONG,
             ).show()
             return
@@ -5033,8 +5053,8 @@ class LauncherActivity : Activity() {
             return
         }
         showPasswordPrompt(
-            title = "Unhide $name",
-            message = "Enter your defense password to show this app again.",
+            title = getString(R.string.lh_unhide_title, name),
+            message = getString(R.string.lh_unhide_msg),
         ) {
             setAppHidden(pkg, false)
             onDone()
@@ -5052,7 +5072,7 @@ class LauncherActivity : Activity() {
                 ).also { it.topMargin = dp(6); it.bottomMargin = dp(12) }
             })
             val input = EditText(this).apply {
-                hint = "Password"
+                hint = getString(R.string.sb_pwd_label)
                 setHintTextColor(TEXT_MUTED)
                 setTextColor(TEXT_PRIMARY)
                 textSize = 16f
@@ -5068,7 +5088,7 @@ class LauncherActivity : Activity() {
             }
             frost(input, 16, extraDark = 0.25f)
             panel.addView(input)
-            val error = label("That password is not right.", 12f, RED_BLOCK).apply {
+            val error = label(getString(R.string.ls_pwd_wrong), 12f, RED_BLOCK).apply {
                 visibility = View.GONE
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -5106,11 +5126,11 @@ class LauncherActivity : Activity() {
                     }
                 }.start()
             }
-            buttons.addView(customizeButton("Cancel") {
+            buttons.addView(customizeButton(getString(R.string.def_cancel)) {
                 hideKeyboard()
                 dismissSheet()
             })
-            confirm = customizeButton("Continue") { submit() } as TextView
+            confirm = customizeButton(getString(R.string.ls_continue)) { submit() } as TextView
             buttons.addView(confirm)
             panel.addView(buttons)
             input.setOnEditorActionListener { _, _, _ ->
@@ -5161,7 +5181,7 @@ class LauncherActivity : Activity() {
             textSize = 26f
             gravity = Gravity.CENTER
             setTextColor(TEXT_PRIMARY)
-            contentDescription = "Back"
+            contentDescription = getString(R.string.home_back)
             layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
             isClickable = true
             isFocusable = true
@@ -5170,13 +5190,13 @@ class LauncherActivity : Activity() {
         frost(back, 20)
         back.foreground = rippleForeground(20)
         header.addView(back)
-        header.addView(label("Hidden apps", 22f, TEXT_PRIMARY, bold = true).apply {
+        header.addView(label(getString(R.string.ls_hidden), 22f, TEXT_PRIMARY, bold = true).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 .also { it.leftMargin = dp(14) }
         })
         column.addView(header)
         column.addView(label(
-            "Hidden apps stay out of the drawer and search. Tap one to open it. Unhiding asks for your password if you set one, and is not possible while a block is running.",
+            getString(R.string.lh_hidden_note),
             13f,
             TEXT_DIM,
         ).apply {
@@ -5229,7 +5249,7 @@ class LauncherActivity : Activity() {
         val apps = hiddenInstalledApps()
         if (apps.isEmpty()) {
             container.addView(label(
-                "Nothing is hidden.\nLong-press any app in the drawer to hide it.",
+                getString(R.string.lh_nothing_hidden),
                 14f,
                 TEXT_DIM,
             ).apply {
@@ -5276,7 +5296,7 @@ class LauncherActivity : Activity() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                     .also { it.leftMargin = dp(14) }
             })
-            val unhide = label("Unhide", 13f, ACCENT_TEXT, bold = true).apply {
+            val unhide = label(getString(R.string.lh_unhide), 13f, ACCENT_TEXT, bold = true).apply {
                 gravity = Gravity.CENTER
                 setPadding(dp(16), 0, dp(16), 0)
                 layoutParams = LinearLayout.LayoutParams(
@@ -5338,7 +5358,7 @@ class LauncherActivity : Activity() {
         if (isDrawerOpen && !isEditMode) refreshDrawerItems()
         Toast.makeText(
             this,
-            if (on) "Added to Focus tools" else "Removed from Focus tools",
+            if (on) getString(R.string.lh_ft_added) else getString(R.string.lh_ft_removed),
             Toast.LENGTH_SHORT,
         ).show()
     }
@@ -5433,25 +5453,26 @@ class LauncherActivity : Activity() {
     private fun formatUsedTerse(card: AllowanceCardData): String {
         val value = when (card.mode) {
             "count" -> "${card.used}/${card.total}"
-            else -> if (card.used <= 0L) "<1m" else formatDuration(card.used)
+            else -> if (card.used <= 0L) getString(R.string.lh_under_min) else formatDuration(card.used)
         }
-        return if (card.approximate) "About $value" else value
+        return if (card.approximate) getString(R.string.lh_about, value) else value
     }
 
     private fun formatUsedFull(card: AllowanceCardData): String {
         val value = when (card.mode) {
             "count" -> {
                 val remaining = card.total - card.used
-                if (remaining <= 0L) "no opens left" else "$remaining of ${card.total} opens left"
+                if (remaining <= 0L) getString(R.string.lh_no_opens)
+                else getString(R.string.lh_opens_left, remaining.toInt(), card.total.toInt())
             }
             "interval" -> if (card.remaining <= 0L) {
-                "${formatDuration(card.used)} used • ${card.displayText}"
+                getString(R.string.lh_used_then, formatDuration(card.used), card.displayText)
             } else {
-                "${formatDuration(card.used)} used • ${formatDuration(card.total - card.used)} left"
+                getString(R.string.lh_used_left, formatDuration(card.used), formatDuration(card.total - card.used))
             }
-            else -> "${formatDuration(card.used)} used • ${formatDuration(card.total - card.used)} left"
+            else -> getString(R.string.lh_used_left, formatDuration(card.used), formatDuration(card.total - card.used))
         }
-        return if (card.approximate) "About $value" else value
+        return if (card.approximate) getString(R.string.lh_about, value) else value
     }
 
     private fun formatDuration(ms: Long): String {
@@ -5459,10 +5480,9 @@ class LauncherActivity : Activity() {
         val hours = minutes / 60
         val remainder = minutes % 60
         return when {
-            hours > 0 && remainder > 0 -> "${hours}h ${remainder}m"
-            hours > 0 -> "${hours}h"
-            minutes > 0 -> "${minutes}m"
-            else -> "0m"
+            hours > 0 && remainder > 0 -> getString(R.string.nt_dur_hm, hours.toInt(), remainder.toInt())
+            hours > 0 -> getString(R.string.nt_dur_h, hours.toInt())
+            else -> getString(R.string.nt_dur_m, minutes.toInt())
         }
     }
 
@@ -5525,7 +5545,7 @@ class LauncherActivity : Activity() {
                         ).count
                         val remaining   = (countPerDay - usedCount).coerceAtLeast(0)
                         val fraction    = remaining.toFloat() / countPerDay.toFloat()
-                        val display     = if (remaining == 0) "no opens left" else "$remaining/$countPerDay opens"
+                        val display     = if (remaining == 0) getString(R.string.lh_no_opens) else getString(R.string.lh_opens_frac, remaining, countPerDay)
                         result.add(AllowanceCardData(pkg, label, icon, usedCount.toLong(), countPerDay.toLong(), remaining.toLong(), mode, display, fraction, usageIsApproximate(pkg)))
                     }
                     "time_budget" -> {
@@ -5560,12 +5580,12 @@ class LauncherActivity : Activity() {
                         // Used up: say when it comes back instead of a bare "time's up".
                         val resetAt       = AllowanceResetText.resetAtMs(usage.windowStartMs, windowMs)
                         val backText      = if (remainingMs <= 0L) {
-                            AllowanceResetText.backText(resetAt, now) { ms -> clockText(ms) }
+                            AllowanceResetText.backText(resetAt, now, launcherBackTexts) { ms -> clockText(ms) }
                         } else null
                         val display       = backText ?: formatRemainingMs(remainingMs)
                         // The small chip on a drawer icon has no room for a clock time, so it keeps
                         // the short wording. The home screen and the block screen say when.
-                        val chip          = if (remainingMs <= 0L) "time's up" else ""
+                        val chip          = if (remainingMs <= 0L) getString(R.string.lh_times_up) else ""
                         result.add(AllowanceCardData(pkg, label, icon, usedMs, intervalMs, remainingMs, mode, display, fraction, usageIsApproximate(pkg), chip))
                     }
                 }
@@ -5575,19 +5595,25 @@ class LauncherActivity : Activity() {
         return result
     }
 
+    private val launcherBackTexts = object : AllowanceResetText.BackTexts {
+        override fun at(clock: String) = getString(R.string.lh_back_at, clock)
+        override fun tomorrow(clock: String) = getString(R.string.lh_back_tomorrow, clock)
+        override fun onDay(day: String, clock: String) = getString(R.string.lh_back_day, day, clock)
+    }
+
     /** A clock time in the phone's own 12 or 24 hour style. */
     private fun clockText(ms: Long): String =
         android.text.format.DateFormat.getTimeFormat(this).format(Date(ms))
 
     private fun formatRemainingMs(ms: Long): String {
-        if (ms <= 0L) return "time's up"
+        if (ms <= 0L) return getString(R.string.lh_times_up)
         val totalMin = ms / 60_000L
         val hours    = totalMin / 60
         val mins     = totalMin % 60
         return when {
-            hours > 0 -> "${hours}h ${mins}m"
-            mins  > 0 -> "${mins}m left"
-            else      -> "${ms / 1000}s left"
+            hours > 0 -> getString(R.string.nt_dur_hm, hours.toInt(), mins.toInt())
+            mins  > 0 -> getString(R.string.lh_mins_left, mins.toInt())
+            else      -> getString(R.string.lh_secs_left, (ms / 1000).toInt())
         }
     }
 
@@ -5827,7 +5853,7 @@ class LauncherActivity : Activity() {
             }
         }.apply {
             layoutParams = LinearLayout.LayoutParams(dp(20), dp(20))
-            contentDescription = "Search"
+            contentDescription = getString(R.string.lh_search)
         }
     }
 

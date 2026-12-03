@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.stats
 
+import androidx.compose.ui.res.stringResource
+import com.tbtechs.focusflow.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,13 +28,13 @@ import java.util.Locale
 @Composable
 fun TrendChart(snapshot: AnalyticsSnapshot) = StatsCard {
     Column(modifier = Modifier.padding(12.dp)) {
-        Text("COMPLETION OVER 12 WEEKS", fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-        Text("The line is the pattern. The cards above explain it.")
+        Text(stringResource(R.string.stats_completion_over_12_weeks), fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        Text(stringResource(R.string.stats_the_line_is_the_pattern))
         val points = snapshot.trends?.weekByWeek.orEmpty()
         val chartPoints = points.filter { it.hasData }
         if (chartPoints.isEmpty()) {
             Text(
-                "No weekly completion data yet. Finish a few tasks to see the trend.",
+                stringResource(R.string.stats_trend_no_data),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
@@ -106,9 +108,9 @@ fun TrendChart(snapshot: AnalyticsSnapshot) = StatsCard {
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         val labels = listOfNotNull(
-                            points.firstOrNull()?.weekStart?.let(::weekLabel),
-                            points.getOrNull(points.lastIndex / 2)?.weekStart?.let(::weekLabel),
-                            points.lastOrNull()?.weekStart?.let(::weekLabel),
+                            points.firstOrNull()?.weekStart?.let { weekLabel(it) },
+                            points.getOrNull(points.lastIndex / 2)?.weekStart?.let { weekLabel(it) },
+                            points.lastOrNull()?.weekStart?.let { weekLabel(it) },
                         ).distinct()
                         labels.forEach { label ->
                             Text(label, style = MaterialTheme.typography.labelSmall)
@@ -117,11 +119,15 @@ fun TrendChart(snapshot: AnalyticsSnapshot) = StatsCard {
                 }
             }
         }
-        Text("${snapshot.trends?.weeksWithData ?: 0} weeks with data", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(
+            if ((snapshot.trends?.weeksWithData ?: 0) == 1) R.string.stats_weeks_with_data_one else R.string.stats_weeks_with_data_many,
+            snapshot.trends?.weeksWithData ?: 0,
+        ), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-private fun weekLabel(value: String): String =
-    runCatching {
-        LocalDate.parse(value).format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))
-    }.getOrDefault(value.take(10))
+@Composable
+private fun weekLabel(value: String): String {
+    val date = runCatching { LocalDate.parse(value) }.getOrNull() ?: return value.take(10)
+    return statsDate(date, R.string.stats_date_pattern_month_day)
+}

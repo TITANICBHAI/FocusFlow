@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.notifications.status
 
+import androidx.annotation.StringRes
+import com.tbtechs.focusflow.R
 import java.time.ZoneId
 import java.util.Locale
 
@@ -21,14 +23,15 @@ enum class StatusCardTapTarget {
 
 enum class StatusCardAction(
     val label: String,
+    @StringRes val labelRes: Int,
     val identityToken: String,
     val requestCode: Int,
     val minutes: Int? = null,
 ) {
-    DONE("✓ Done", "complete", 3001),
-    EXTEND_15("+15m", "extend-15", 3002, minutes = 15),
-    EXTEND_30("+30m", "extend-30", 3003, minutes = 30),
-    SKIP("Skip", "skip", 3004),
+    DONE("✓ Done", R.string.nt_act_done, "complete", 3001),
+    EXTEND_15("+15m", R.string.nt_act_plus15, "extend-15", 3002, minutes = 15),
+    EXTEND_30("+30m", R.string.nt_act_plus30, "extend-30", 3003, minutes = 30),
+    SKIP("Skip", R.string.nt_act_skip, "skip", 3004),
 }
 
 data class StatusCardClock(

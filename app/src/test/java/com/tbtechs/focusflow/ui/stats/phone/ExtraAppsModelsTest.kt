@@ -12,6 +12,8 @@ import org.junit.Test
 import java.time.LocalDate
 
 class ExtraAppsModelsTest {
+    private val fmt = englishFmt()
+
     private val min = 60_000L
     private fun app(
         name: String, ms: Long = 0, opens: Int = 0, avg: Long = 0, change: Int? = null, share: Double = 0.0,
@@ -58,22 +60,22 @@ class ExtraAppsModelsTest {
 
     @Test fun summaryText() {
         val row = app("Chat", ms = 72 * min, opens = 24, avg = 3 * min, share = 17.6)
-        assertEquals("1h 12m · 18% · 24 opens · avg 3m", appRowSummary(row))
+        assertEquals("1h 12m · 18% · 24 opens · avg 3m", appRowSummary(fmt, row))
     }
 
     @Test fun summarySingularOpen() {
-        assertEquals("5m · 5% · 1 open · avg 5m", appRowSummary(app("x", ms = 5 * min, opens = 1, avg = 5 * min, share = 5.2)))
+        assertEquals("5m · 5% · 1 open · avg 5m", appRowSummary(fmt, app("x", ms = 5 * min, opens = 1, avg = 5 * min, share = 5.2)))
     }
 
     @Test fun trendTexts() {
-        assertEquals("▲ 35% vs previous period", trendText(app("a", change = 35)))
-        assertEquals("▼ 12% vs previous period", trendText(app("a", change = -12)))
-        assertEquals("● no change vs previous period", trendText(app("a", change = 0)))
-        assertNull(trendText(app("a", change = null)))
+        assertEquals("▲ 35% vs previous period", trendText(fmt, app("a", change = 35)))
+        assertEquals("▼ 12% vs previous period", trendText(fmt, app("a", change = -12)))
+        assertEquals("● no change vs previous period", trendText(fmt, app("a", change = 0)))
+        assertNull(trendText(fmt, app("a", change = null)))
     }
 
     @Test fun periodLabelsInOrder() {
-        assertEquals(listOf("Morning", "Afternoon", "Evening", "Late night"), periodBarLabels())
+        assertEquals(listOf("Morning", "Afternoon", "Evening", "Late night"), periodBarLabels(fmt))
     }
 
     @Test fun periodMinutesRoundToNearest() {
@@ -83,15 +85,15 @@ class ExtraAppsModelsTest {
 
     @Test fun coverageNote() {
         val a = PhoneReportFixtures.emptyReport().apps
-        assertEquals("Based on 5 days of app data.", appsCoverageNote(a.copy(appDataDays = 5)))
-        assertEquals("Based on 1 day of app data.", appsCoverageNote(a.copy(appDataDays = 1)))
-        assertEquals("Based on 0 days of app data.", appsCoverageNote(a.copy(appDataDays = 0)))
+        assertEquals("Based on 5 days of app data.", appsCoverageNote(fmt, a.copy(appDataDays = 5)))
+        assertEquals("Based on 1 day of app data.", appsCoverageNote(fmt, a.copy(appDataDays = 1)))
+        assertEquals("Based on 0 days of app data.", appsCoverageNote(fmt, a.copy(appDataDays = 0)))
     }
 
     @Test fun detailLines() {
-        assertEquals(listOf("Active 4 of 5 days"), appDetailLines(app("a", active = 4, first = 0), 5))
-        assertEquals(listOf("Active 1 of 1 days", "First app after 1 unlock"), appDetailLines(app("a", active = 1, first = 1), 1))
-        assertEquals("First app after 12 unlocks", appDetailLines(app("a", first = 12), 3)[1])
+        assertEquals(listOf("Active 4 of 5 days"), appDetailLines(fmt, app("a", active = 4, first = 0), 5))
+        assertEquals(listOf("Active 1 of 1 days", "First app after 1 unlock"), appDetailLines(fmt, app("a", active = 1, first = 1), 1))
+        assertEquals("First app after 12 unlocks", appDetailLines(fmt, app("a", first = 12), 3)[1])
     }
 
     private fun day(offset: Int, cov: DayCoverage = DayCoverage.COMPLETE) =
@@ -100,7 +102,7 @@ class ExtraAppsModelsTest {
     @Test fun dailyPointsAlignedAndLabelled() {
         val days = (0 until 3).map { day(it) }
         val row = app("a", daily = listOf(10L, 20L, 30L))
-        val pts = appDailyPoints(row, days)
+        val pts = appDailyPoints(fmt, row, days)
         assertEquals(listOf(10f, 20f, 30f), pts.map { it.value })
         assertEquals(listOf("S", "M", "T"), pts.map { it.label }) // 1 Nov 2026 is a Sunday
         assertTrue(pts.none { it.highlighted })
@@ -109,7 +111,7 @@ class ExtraAppsModelsTest {
     @Test fun dailyPointsKeepLast14WithMatchingValues() {
         val days = (0 until 20).map { day(it) }
         val row = app("a", daily = (0 until 20).map { it * 1000L })
-        val pts = appDailyPoints(row, days)
+        val pts = appDailyPoints(fmt, row, days)
         assertEquals(14, pts.size)
         assertEquals(6000f, pts.first().value)
         assertEquals(19000f, pts.last().value)
@@ -118,13 +120,13 @@ class ExtraAppsModelsTest {
 
     @Test fun dailyPointsDimMissingAndPartial() {
         val days = listOf(day(0, DayCoverage.MISSING), day(1, DayCoverage.PARTIAL), day(2, DayCoverage.LIVE), day(3))
-        val pts = appDailyPoints(app("a", daily = listOf(1L, 2L, 3L, 4L)), days)
+        val pts = appDailyPoints(fmt, app("a", daily = listOf(1L, 2L, 3L, 4L)), days)
         assertEquals(listOf(true, true, false, false), pts.map { it.dimmed })
     }
 
     @Test fun dailyPointsEmptyWhenNoData() {
-        assertEquals(emptyList<DayBarPoint>(), appDailyPoints(app("a", daily = emptyList()), listOf(day(0))))
-        assertEquals(emptyList<DayBarPoint>(), appDailyPoints(app("a", daily = listOf(1L)), emptyList()))
+        assertEquals(emptyList<DayBarPoint>(), appDailyPoints(fmt, app("a", daily = emptyList()), listOf(day(0))))
+        assertEquals(emptyList<DayBarPoint>(), appDailyPoints(fmt, app("a", daily = listOf(1L)), emptyList()))
     }
 
     @Test fun visibleCount() {

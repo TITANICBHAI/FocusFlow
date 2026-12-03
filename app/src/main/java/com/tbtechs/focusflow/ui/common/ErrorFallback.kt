@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.common
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -73,7 +75,7 @@ fun ErrorFallback(
             putExtra(Intent.EXTRA_SUBJECT, "FocusFlow crash report")
             putExtra(Intent.EXTRA_TEXT, details)
         }
-        runCatching { context.startActivity(Intent.createChooser(intent, "Share crash report")) }
+        runCatching { context.startActivity(Intent.createChooser(intent, context.getString(R.string.ef_share_chooser))) }
     }
 
     Column(
@@ -95,7 +97,7 @@ fun ErrorFallback(
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
-                    "Something went wrong",
+                    stringResource(R.string.ef_title),
                     color = RefText,
                     fontSize = 28.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
@@ -103,14 +105,14 @@ fun ErrorFallback(
                 )
             }
             Text(
-                "FocusFlow could not display this screen. Your local data was not intentionally deleted.",
+                stringResource(R.string.ef_body),
                 color = RefSecondary,
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
             )
-            FocusFlowPrimaryButton(text = "Try again", onClick = onRetry)
+            FocusFlowPrimaryButton(text = stringResource(R.string.ef_retry), onClick = onRetry)
             FocusFlowSecondaryButton(
-                text = if (copied) "Copied logs" else "Copy logs",
+                text = stringResource(if (copied) R.string.ef_copied else R.string.ef_copy),
                 icon = Icons.Outlined.ContentCopy,
                 onClick = {
                     clipboard.setText(AnnotatedString(details))
@@ -118,17 +120,17 @@ fun ErrorFallback(
                 },
             )
             FocusFlowSecondaryButton(
-                text = "View error details",
+                text = stringResource(R.string.ef_view),
                 icon = Icons.Outlined.Send,
                 onClick = { detailsVisible = true },
             )
             FocusFlowSecondaryButton(
-                text = "Share logs",
+                text = stringResource(R.string.ef_share),
                 icon = Icons.Outlined.Send,
                 onClick = ::shareDetails,
             )
-            FocusFlowSecondaryButton(text = "Report this issue", onClick = onReportIssue)
-            FocusFlowSecondaryButton(text = "Close", onClick = onClose)
+            FocusFlowSecondaryButton(text = stringResource(R.string.ef_report), onClick = onReportIssue)
+            FocusFlowSecondaryButton(text = stringResource(R.string.ef_close), onClick = onClose)
         }
     }
     if (detailsVisible) {
@@ -141,7 +143,7 @@ fun ErrorFallback(
                 radius = 16.dp,
                 contentPadding = 16.dp,
             ) {
-                Text("Error details", color = RefText, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                Text(stringResource(R.string.ef_details_title), color = RefText, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Text(
                     details,
                     modifier = Modifier
@@ -157,12 +159,12 @@ fun ErrorFallback(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     FocusFlowSecondaryButton(
-                        text = "Close",
+                        text = stringResource(R.string.ef_close),
                         onClick = { detailsVisible = false },
                         modifier = Modifier.weight(1f),
                     )
                     FocusFlowPrimaryButton(
-                        text = "Copy details",
+                        text = stringResource(R.string.ef_copy_details),
                         onClick = {
                             clipboard.setText(AnnotatedString(details))
                             copied = true

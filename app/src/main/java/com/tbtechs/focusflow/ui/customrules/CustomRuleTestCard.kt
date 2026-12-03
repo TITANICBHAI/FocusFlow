@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -79,14 +81,14 @@ fun CustomRuleTestCard(rule: CustomScreenRule) {
 
     RuleCard {
         Text(
-            text = "Test this rule",
+            text = stringResource(R.string.crt_title),
             fontSize = 15.scaledSp,
             fontWeight = FontWeight.Bold,
             color = DarkTextPrimary,
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Tap Start, switch to the app, open the screen this rule should block with its tab selected, and wait. FocusFlow tells you if the rule would block it. Nothing is blocked during a test, and you can test before saving.",
+            text = stringResource(R.string.crt_how),
             fontSize = 12.scaledSp,
             lineHeight = 18.scaledSp,
             color = DarkTextSecondary,
@@ -97,7 +99,7 @@ fun CustomRuleTestCard(rule: CustomScreenRule) {
                 FilterChip(
                     selected = delaySeconds == seconds,
                     onClick = { delaySeconds = seconds },
-                    label = { Text("$seconds seconds") },
+                    label = { Text(stringResource(R.string.crc_seconds, seconds)) },
                 )
             }
         }
@@ -105,7 +107,7 @@ fun CustomRuleTestCard(rule: CustomScreenRule) {
 
         if (serviceMissing) {
             Text(
-                text = "Turn on the FocusFlow accessibility service first (Settings, Permissions).",
+                text = stringResource(R.string.crt_need_service),
                 fontSize = 12.scaledSp,
                 lineHeight = 18.scaledSp,
                 color = DarkTextPrimary,
@@ -114,7 +116,7 @@ fun CustomRuleTestCard(rule: CustomScreenRule) {
         }
 
         RuleButton(
-            text = if (secondsLeft > 0) "Testing in $secondsLeft…" else "Start test",
+            text = if (secondsLeft > 0) stringResource(R.string.crt_testing_in, secondsLeft) else stringResource(R.string.crt_start),
             enabled = secondsLeft == 0,
             onClick = {
                 val service = AppBlockerAccessibilityService.instance
@@ -167,7 +169,7 @@ fun CustomRuleTestCard(rule: CustomScreenRule) {
             if (shown.verdict == RuleTestVerdict.WOULD_BLOCK || shown.verdict == RuleTestVerdict.WOULD_NOT_BLOCK) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Also test one of the app's other screens, such as home or search. It should say the rule would not block it.",
+                    text = stringResource(R.string.crt_also),
                     fontSize = 11.scaledSp,
                     lineHeight = 15.scaledSp,
                     color = DarkTextMuted,
@@ -176,7 +178,7 @@ fun CustomRuleTestCard(rule: CustomScreenRule) {
         } else if (result != null && result?.testedRule?.id == rule.id && secondsLeft == 0) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "The rule changed since the last test. Test again.",
+                text = stringResource(R.string.crt_changed),
                 fontSize = 11.scaledSp,
                 color = DarkTextMuted,
             )

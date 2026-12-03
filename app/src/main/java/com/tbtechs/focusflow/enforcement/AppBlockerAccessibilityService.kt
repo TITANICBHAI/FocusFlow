@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.R
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import com.tbtechs.focusflow.data.images.WallpaperLoader
 import com.tbtechs.focusflow.enforcement.receivers.FocusDayDeviceAdminReceiver
 import com.tbtechs.focusflow.enforcement.receivers.NotificationActionReceiver
@@ -1363,13 +1365,13 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                 // context popup (App info / Uninstall / Remove from Home) inside its
                 // own process — isUninstallDialog() catches "uninstall"/"remove app"
                 // in that popup's node tree and blocks it before it can be tapped.
-                if (isLauncherPkg && isUninstallDialog(ev)) {
+                if (isLauncherPkg && isUninstallDialog(ev) && !nuclearAllows(ev)) {
                     handleBlockedApp(pkg, "System Protection blocked an uninstall or app-removal action")
                     return
                 }
 
                 // Block uninstall dialogs — show overlay so user sees why they're blocked.
-                if (isUninstallDialog(ev)) {
+                if (isUninstallDialog(ev) && !nuclearAllows(ev)) {
                     handleBlockedApp(pkg, "System Protection blocked an uninstall or app-removal action")
                     return
                 }
@@ -1448,7 +1450,8 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         if (systemGuardEnabled &&
             (focusActive || saActive || alwaysBlockActive) &&
             INSTALLER_PACKAGES.any { pkg.equals(it, ignoreCase = true) } &&
-            isUninstallDialog(ev)
+            isUninstallDialog(ev) &&
+            !nuclearAllows(ev)
         ) {
             handleBlockedApp(pkg, "System Protection blocked an uninstall or app-removal action")
             return
@@ -1461,7 +1464,8 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         // than the full block overlay so the home screen stays visible.
         if (prefs.getBoolean(PREF_LAUNCHER_BLOCK_UNINSTALL, false) &&
             (focusActive || saActive || alwaysBlockActive) &&
-            isUninstallDialog(ev)
+            isUninstallDialog(ev) &&
+            !nuclearAllows(ev)
         ) {
             handler.post { performGlobalAction(GLOBAL_ACTION_HOME) }
             return
@@ -1476,7 +1480,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         //                            update, and uninstall confirmation dialogs.
         //   • blockYoutubeShorts   — YouTube Shorts player (rest of YouTube OK).
         //   • blockInstagramReels  — Instagram Reels / clips viewer (rest of IG OK).
-        if (blockInstallActions && isInstallActionContext(ev, pkg)) {
+        if (blockInstallActions && isInstallActionContext(ev, pkg) && !nuclearAllows(ev)) {
             handleBlockedApp(pkg, "Install and uninstall protection is active")
             return
         }
@@ -1919,6 +1923,38 @@ class AppBlockerAccessibilityService : AccessibilityService() {
     }
 
     // ─── Uninstall dialog detection ───────────────────────────────────────────
+
+    /** True while Nuclear Mode has just asked Android to uninstall one of the user's apps. */
+    private fun nuclearWindowOpen(): Boolean =
+        NuclearUninstallPolicy.isOpen(
+            prefs.getLong(NuclearUninstallPolicy.KEY_WINDOW_UNTIL_MS, 0L),
+            System.currentTimeMillis(),
+        )
+
+    /**
+     * Lets the uninstall screen that Nuclear Mode opened through the guards. Never true for a
+     * screen that mentions FocusFlow itself, and never outside the short window.
+     */
+    private fun nuclearAllows(event: AccessibilityEvent): Boolean {
+        if (!nuclearWindowOpen()) return false
+        val text = buildString {
+            event.text.forEach { append(it); append(' ') }
+            event.contentDescription?.let { append(it); append(' ') }
+            val root = event.source
+            if (root != null) {
+                try {
+                    append(collectNodeText(root))
+                } finally {
+                    root.recycle()
+                }
+            }
+        }
+        return NuclearUninstallPolicy.allowsDialog(
+            prefs.getLong(NuclearUninstallPolicy.KEY_WINDOW_UNTIL_MS, 0L),
+            System.currentTimeMillis(),
+            text,
+        )
+    }
 
     private fun isUninstallDialog(event: AccessibilityEvent): Boolean {
         val keywords = listOf("uninstall", "remove app", "delete app")
@@ -2700,7 +2736,11 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         if (prefs.getBoolean(PREF_SYSTEM_GUARD_ENABLED, false) &&
             (focusActive || saActive || alwaysBlockActive)
         ) {
-            if (INSTALLER_PACKAGES.any { pkg.equals(it, ignoreCase = true) }) return true
+            if (INSTALLER_PACKAGES.any { pkg.equals(it, ignoreCase = true) } &&
+                !nuclearWindowOpen()
+            ) {
+                return true
+            }
         }
 
         if (focusActive) {
@@ -2955,7 +2995,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             ).apply { bottomMargin = dp(20) }
         })
         col.addView(TextView(this).apply {            // "[App] is blocked"
-            text = if (appName.isNotEmpty()) "\u201C$appName\u201D is blocked" else "App Blocked"
+            text = if (appName.isNotEmpty()) overlayWords.getString(R.string.bo_blocked_named, appName) else overlayWords.getString(R.string.nt_app_blocked_title)
             textSize = 15f; setTextColor(Color.parseColor("#FF6B6B"))
             gravity = Gravity.CENTER; letterSpacing = 0.12f
             layoutParams = LinearLayout.LayoutParams(
@@ -2964,7 +3004,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         })
         if (blockReason.isNotEmpty()) {               // reason heading + label — why this app is blocked
             col.addView(TextView(this).apply {
-                text = "WHY THIS APP IS BLOCKED"
+                text = overlayWords.getString(R.string.bo_why)
                 textSize = 11f
                 setTextColor(Color.parseColor("#D7D7F0"))
                 gravity = Gravity.CENTER
@@ -3035,7 +3075,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         wOverlayCountdownProgress = countdownProgress
         col.addView(countdownContainer)
         col.addView(TextView(this).apply {            // sub-label
-            text = "Stay focused. You\u2019ve got this."
+            text = overlayWords.getString(R.string.bo_tagline)
             textSize = 13f; setTextColor(Color.parseColor("#55556A")); gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -3234,7 +3274,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         val label = wOverlayCountdownLabel ?: return
         val progress = wOverlayCountdownProgress ?: return
         val remainingSeconds = ((remainingMs + 999L) / 1000L).coerceAtLeast(0L)
-        label.text = "Back, Home, and close available in ${remainingSeconds}s"
+        label.text = overlayWords.getString(R.string.bo_countdown_nav, remainingSeconds.toInt())
         val fraction = if (wOverlayCountdownTotalMs > 0L) {
             (remainingMs.toDouble() / wOverlayCountdownTotalMs.toDouble()).coerceIn(0.0, 1.0)
         } else {
@@ -3243,8 +3283,12 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         progress.progress = (fraction * progress.max).toInt()
     }
 
+    private val overlayWords: android.content.Context
+        get() = AppLanguage.localized(applicationContext)
+
     /** Picks a quote for the overlay (fixed → custom pool → defaults). */
     private fun resolveOverlayQuote(): String {
+        val defaults = BlockOverlayController.localizedDefaultQuotes(overlayWords)
         val fixed = prefs.getString("block_overlay_quote", "") ?: ""
         if (fixed.isNotEmpty()) return fixed
         val customJson = prefs.getString("block_overlay_quotes", "") ?: ""
@@ -3252,9 +3296,9 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             try {
                 val arr = JSONArray(customJson)
                 (0 until arr.length()).map { arr.getString(it) }.takeIf { it.isNotEmpty() }
-                    ?: BlockOverlayController.DEFAULT_QUOTES
-            } catch (_: Exception) { BlockOverlayController.DEFAULT_QUOTES }
-        } else BlockOverlayController.DEFAULT_QUOTES
+                    ?: defaults
+            } catch (_: Exception) { defaults }
+        } else defaults
         return pool.random()
     }
 
@@ -3465,8 +3509,9 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val nm = getSystemService(NotificationManager::class.java) ?: return
+            val words = AppLanguage.localized(applicationContext)
             val ch = NotificationChannel(
-                BLOCK_ALERT_CHANNEL, "Block Alert", NotificationManager.IMPORTANCE_HIGH
+                BLOCK_ALERT_CHANNEL, words.getString(R.string.nt_ch_block_alert_name), NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 setBypassDnd(true)
@@ -3477,8 +3522,8 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                 BLOCK_ALERT_CHANNEL
             ).apply {
                 setSmallIcon(android.R.drawable.ic_lock_lock)
-                setContentTitle("\u201C$appName\u201D is blocked")
-                setContentText(if (blockReason.isNotEmpty()) blockReason else "Active during this session.")
+                setContentTitle(words.getString(R.string.nt_blocked_title, appName))
+                setContentText(if (blockReason.isNotEmpty()) blockReason else words.getString(R.string.nt_blocked_default_reason))
                 setFullScreenIntent(pi, true)
                 setAutoCancel(true)
                 setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -3596,12 +3641,13 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         if (!focusActive && !saActive && !alwaysBlockActive) return
 
         val taskName = prefs.getString("task_name", null)
-        val title    = "Block enforcement active"
+        val words    = AppLanguage.localized(applicationContext)
+        val title    = words.getString(R.string.nt_enf_title)
         val text     = when {
-            !taskName.isNullOrBlank() -> "Working on: $taskName"
-            focusActive               -> "Focus session is running"
-            saActive                  -> "Standalone block is running"
-            else                      -> "App blocking is always on"
+            !taskName.isNullOrBlank() -> words.getString(R.string.nt_enf_working, taskName)
+            focusActive               -> words.getString(R.string.nt_enf_focus)
+            saActive                  -> words.getString(R.string.nt_enf_standalone)
+            else                      -> words.getString(R.string.nt_enf_always)
         }
 
         try {
@@ -3610,7 +3656,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             val existing = nm.getNotificationChannel(BLOCK_ALERT_CHANNEL)
             if (existing == null) {
                 val ch = android.app.NotificationChannel(
-                    BLOCK_ALERT_CHANNEL, "Block Alert",
+                    BLOCK_ALERT_CHANNEL, words.getString(R.string.nt_ch_block_alert_name),
                     android.app.NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     setBypassDnd(true)
@@ -4577,7 +4623,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         CaptureHolder.snapshot.value = CaptureResult(rootPkg, nodes, System.currentTimeMillis())
         android.widget.Toast.makeText(
             this,
-            "FocusFlow captured ${nodes.size} elements — open FocusFlow to continue",
+            AppLanguage.localized(this).getString(R.string.nt_captured, nodes.size),
             android.widget.Toast.LENGTH_LONG,
         ).show()
     }

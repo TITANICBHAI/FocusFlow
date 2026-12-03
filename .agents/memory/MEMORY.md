@@ -25,3 +25,4 @@
 - [Force-stop alarm recovery](force-stop-alarm-recovery.md) — verify task-end alarms are re-armed after force-stop and app relaunch; JVM tests cannot validate Android alarm restoration.
 - [Fixes tracker ownership](fixes-tracker-ownership.md) — use `fixes/TRACKER.md` as the sole progress record; `allowance/TRACKER.md` is reference-only.
 - [Phone usage analytics](phone-usage-analytics.md) — package map, key definitions, how to add a statistic, and known limits of the Stats/Extra/Insights phone analytics.
+- [Boot recovery and foreground service](boot-foreground-service-recovery.md) — Android 12-15 boot-start rules for ForegroundTaskService, the resume notification, and unverified device behaviour; full write-up in `BOOT_RECOVERY.md`.

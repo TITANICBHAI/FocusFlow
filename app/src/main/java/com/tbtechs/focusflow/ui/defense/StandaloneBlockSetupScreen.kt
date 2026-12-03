@@ -1,6 +1,9 @@
 package com.tbtechs.focusflow.ui.defense
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
+import com.tbtechs.focusflow.ui.stats.statsDuration
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -102,7 +105,7 @@ fun StandaloneBlockSetupScreen(
         containerColor = DarkBackground,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Standalone Block",
+                title = stringResource(R.string.sbs_title),
                 onBack = onBack,
             )
         },
@@ -162,7 +165,7 @@ fun StandaloneBlockSetupScreen(
                                         .padding(horizontal = 8.dp, vertical = 2.dp),
                                 ) {
                                     Text(
-                                        text = if (active) "BLOCK ACTIVE" else "STANDALONE",
+                                        text = stringResource(if (active) R.string.sbs_badge_active else R.string.sbs_badge_idle),
                                         fontSize = 10.scaledSp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (active) Color(0xFFEF4444) else BrandPrimary,
@@ -172,7 +175,7 @@ fun StandaloneBlockSetupScreen(
                             }
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = if (active) "Enforcing Restrictions" else "Block Apps Without a Task",
+                                text = stringResource(if (active) R.string.sbs_headline_active else R.string.sbs_headline_idle),
                                 fontSize = 15.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextPrimary,
@@ -191,20 +194,24 @@ fun StandaloneBlockSetupScreen(
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    "TIME REMAINING",
+                                    stringResource(R.string.sbs_time_remaining),
                                     fontSize = 11.scaledSp,
                                     fontWeight = FontWeight.Bold,
                                     color = DarkTextMuted,
                                     letterSpacing = 0.8.scaledSp,
                                 )
                                 Text(
-                                    text = "${remainingMinutes / 60}h ${remainingMinutes % 60}m",
+                                    text = statsDuration(remainingMinutes.toInt()),
                                     fontSize = 28.scaledSp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFFEF4444),
                                 )
                                 Text(
-                                    text = "${settings.standaloneBlockPackages.size} app${if (settings.standaloneBlockPackages.size == 1) "" else "s"} blocked until ${DateFormat.getTimeInstance(DateFormat.SHORT).format(settings.standaloneBlockUntilMs)}",
+                                    text = stringResource(
+                                        if (settings.standaloneBlockPackages.size == 1) R.string.sbs_apps_until_one else R.string.sbs_apps_until_many,
+                                        settings.standaloneBlockPackages.size,
+                                        DateFormat.getTimeInstance(DateFormat.SHORT).format(settings.standaloneBlockUntilMs),
+                                    ),
                                     fontSize = 13.scaledSp,
                                     color = DarkTextSecondary,
                                 )
@@ -214,7 +221,7 @@ fun StandaloneBlockSetupScreen(
                         // Quick extension chips
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                "QUICK EXTEND",
+                                stringResource(R.string.sbs_quick_extend),
                                 fontSize = 11.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextMuted,
@@ -224,7 +231,8 @@ fun StandaloneBlockSetupScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                listOf(30L to "+30m", 60L to "+1h", 120L to "+2h").forEach { (mins, label) ->
+                                listOf(30L, 60L, 120L).forEach { mins ->
+                                    val label = if (mins >= 60) stringResource(R.string.sb_add_hr, (mins / 60).toInt()) else stringResource(R.string.sb_add_min, mins.toInt())
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
@@ -258,7 +266,7 @@ fun StandaloneBlockSetupScreen(
                         }
                     } else {
                         Text(
-                            text = "Block selected apps until a time you choose.",
+                            text = stringResource(R.string.sbs_intro),
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
                             lineHeight = 18.scaledSp,
@@ -273,22 +281,22 @@ fun StandaloneBlockSetupScreen(
                                 .background(DarkSurfaceVariant.copy(alpha = 0.5f))
                                 .padding(12.dp),
                         ) {
-                            Text("• Cannot end early once active", fontSize = 12.scaledSp, color = DarkTextSecondary)
-                            Text("• Optional daily limits per app", fontSize = 12.scaledSp, color = DarkTextSecondary)
-                            Text("• Optional network blocking", fontSize = 12.scaledSp, color = DarkTextSecondary)
+                            Text(stringResource(R.string.sbs_bullet_1), fontSize = 12.scaledSp, color = DarkTextSecondary)
+                            Text(stringResource(R.string.sbs_bullet_2), fontSize = 12.scaledSp, color = DarkTextSecondary)
+                            Text(stringResource(R.string.sbs_bullet_3), fontSize = 12.scaledSp, color = DarkTextSecondary)
                         }
                     }
                 }
             }
 
             FocusFlowPrimaryButton(
-                text = if (active) "Manage Active Block" else "Choose Apps to Block",
+                text = stringResource(if (active) R.string.sbs_manage else R.string.sbs_choose),
                 onClick = { modalVisible = true },
                 modifier = Modifier.fillMaxWidth(),
                 icon = Icons.Outlined.Block,
             )
             FocusFlowSecondaryButton(
-                text = "Return to Defense",
+                text = stringResource(R.string.sbs_return),
                 onClick = onBack,
                 modifier = Modifier.fillMaxWidth(),
             )

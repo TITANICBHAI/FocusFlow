@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.R
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import com.tbtechs.focusflow.enforcement.receivers.TemptationReportReceiver
 
 import android.app.AlarmManager
@@ -80,8 +82,9 @@ object TemptationLogManager {
      */
     fun buildWeeklySummary(context: Context): String {
         val prefs   = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val words   = AppLanguage.localized(context)
         val json    = prefs.getString("temptation_log", "[]") ?: "[]"
-        val arr     = try { JSONArray(json) } catch (_: Exception) { return "No data yet." }
+        val arr     = try { JSONArray(json) } catch (_: Exception) { return words.getString(R.string.nt_tr_none) }
         val cutoff  = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
 
         val counts  = mutableMapOf<String, Pair<String, Int>>()
@@ -95,7 +98,7 @@ object TemptationLogManager {
             counts[pkg] = Pair(name, (cur?.second ?: 0) + 1)
         }
 
-        if (counts.isEmpty()) return "You resisted every blocked app this week. Excellent."
+        if (counts.isEmpty()) return words.getString(R.string.nt_tr_clean)
 
         val total = counts.values.sumOf { it.second }
         val lines = counts.entries
@@ -103,7 +106,7 @@ object TemptationLogManager {
             .take(5)
             .joinToString("\n") { (_, v) -> "• ${v.first}: ${v.second}×" }
 
-        return "$total total attempts this week:\n$lines"
+        return words.getString(R.string.nt_tr_total, total) + "\n" + lines
     }
 
     // ─── Weekly alarm scheduling ──────────────────────────────────────────────
@@ -155,10 +158,10 @@ object TemptationLogManager {
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         val ch = NotificationChannel(
             CHANNEL_ID,
-            "Temptation Report",
+            AppLanguage.localized(context).getString(R.string.nt_ch_temptation_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Weekly summary of blocked app attempts"
+            description = AppLanguage.localized(context).getString(R.string.nt_ch_temptation_desc)
         }
         nm.createNotificationChannel(ch)
     }

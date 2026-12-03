@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.ui.stats.phone
 
+import com.tbtechs.focusflow.R
 import com.tbtechs.focusflow.analytics.phone.DistractionApp
 import com.tbtechs.focusflow.analytics.phone.DistractionSection
 import com.tbtechs.focusflow.analytics.phone.FirstAppRow
@@ -12,7 +13,6 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Pure wording for the Extra · Phone and Extra · Distraction tabs. */
-internal fun oneDecimal(value: Double): String = String.format(Locale.ENGLISH, "%.1f", value)
 
 /** Index of the largest value (earliest on ties), or `null` when nothing is above zero. */
 internal fun busiestHour(byHour: List<Int>): Int? {
@@ -22,59 +22,68 @@ internal fun busiestHour(byHour: List<Int>): Int? {
     return best.takeIf { it >= 0 }
 }
 
-internal fun unlockHourCaption(b: PhoneBehaviourSection, showWakes: Boolean): String {
+internal fun unlockHourCaption(f: PhoneFmt, b: PhoneBehaviourSection, showWakes: Boolean): String {
     val total: Int
     val perDay: Double?
-    val noun: String
+    val nounOne: Int
+    val nounMany: Int
     val byHour: List<Int>
     if (showWakes) {
-        total = b.wakes; perDay = b.wakesPerDay; noun = "wake-up"; byHour = b.wakesByHour
+        total = b.wakes; perDay = b.wakesPerDay; nounOne = R.string.ph_n_wakeups_one; nounMany = R.string.ph_n_wakeups_many; byHour = b.wakesByHour
     } else {
-        total = b.unlocks; perDay = b.unlocksPerDay; noun = "unlock"; byHour = b.unlocksByHour
+        total = b.unlocks; perDay = b.unlocksPerDay; nounOne = R.string.ph_n_unlocks_one; nounMany = R.string.ph_n_unlocks_many; byHour = b.unlocksByHour
     }
     val perDayText = perDay?.roundToInt()?.toString() ?: "—"
-    val base = "${PhoneText.count(total, noun)} in total · $perDayText a day"
-    val peak = busiestHour(byHour) ?: return base
-    return "$base · busiest around ${PhoneText.hour(peak)}"
+    val count = f.count(total, nounOne, nounMany)
+    val peak = busiestHour(byHour) ?: return f.text(R.string.ph_in_total_day, count, perDayText)
+    return f.text(R.string.ph_in_total_day_peak, count, perDayText, f.hour(peak))
 }
 
-internal fun sessionHeadline(b: PhoneBehaviourSection): String {
-    if (b.sessions <= 0) return "No sessions recorded"
+internal fun sessionHeadline(f: PhoneFmt, b: PhoneBehaviourSection): String {
+    if (b.sessions <= 0) return f.text(R.string.ph_no_sessions)
     val share = b.quickCheckSharePercent ?: (b.quickChecks * 100.0 / b.sessions).roundToInt()
-    return "${PhoneText.count(b.quickChecks, "quick check")} — $share% of ${PhoneText.count(b.sessions, "session")}"
-}
-
-internal fun sessionBasisNote(b: PhoneBehaviourSection): String = when (b.sessionBasis) {
-    SessionBasis.UNLOCK -> "Sessions run from unlock to screen-off."
-    SessionBasis.SCREEN -> "This phone doesn't report unlocks, so sessions are counted from screen-on to screen-off."
-}
-
-internal fun firstAppSubtitle(row: FirstAppRow): String =
-    "${PhoneText.count(row.unlocks, "unlock")} · ${oneDecimal(row.perDay)} a day"
-
-internal fun noAppRow(b: PhoneBehaviourSection): TopAppRow? {
-    if (b.unlocksWithoutApp <= 0 || b.unlocks <= 0) return null
-    val share = b.unlocksWithoutApp * 100.0 / b.unlocks
-    return TopAppRow(
-        title = "Nothing opened",
-        subtitle = "checked the time or notifications",
-        fraction = (share / 100.0).toFloat().coerceIn(0f, 1f),
-        trailing = PhoneText.percent(share.roundToInt()),
+    return f.text(
+        R.string.ph_quick_checks_headline,
+        f.count(b.quickChecks, R.string.ph_n_quick_checks_one, R.string.ph_n_quick_checks_many),
+        share,
+        f.count(b.sessions, R.string.ph_n_sessions_one, R.string.ph_n_sessions_many),
     )
 }
 
-internal fun distractionHeadline(d: DistractionSection): String {
-    val duration = PhoneText.duration(d.distractionMs)
-    return d.sharePercent?.let { "$duration — ${PhoneText.percent(it)} of your app time" } ?: duration
+internal fun sessionBasisNote(f: PhoneFmt, b: PhoneBehaviourSection): String = when (b.sessionBasis) {
+    SessionBasis.UNLOCK -> f.text(R.string.ph_basis_unlock)
+    SessionBasis.SCREEN -> f.text(R.string.ph_basis_screen)
+}
+
+internal fun firstAppSubtitle(f: PhoneFmt, row: FirstAppRow): String =
+    f.text(R.string.ph_first_app_sub, f.count(row.unlocks, R.string.ph_n_unlocks_one, R.string.ph_n_unlocks_many), f.decimal(row.perDay))
+
+internal fun noAppRow(f: PhoneFmt, b: PhoneBehaviourSection): TopAppRow? {
+    if (b.unlocksWithoutApp <= 0 || b.unlocks <= 0) return null
+    val share = b.unlocksWithoutApp * 100.0 / b.unlocks
+    return TopAppRow(
+        title = f.text(R.string.ph_nothing_opened),
+        subtitle = f.text(R.string.ph_nothing_opened_sub),
+        fraction = (share / 100.0).toFloat().coerceIn(0f, 1f),
+        trailing = f.percent(share.roundToInt()),
+    )
+}
+
+internal fun distractionHeadline(f: PhoneFmt, d: DistractionSection): String {
+    val duration = f.duration(d.distractionMs)
+    return d.sharePercent?.let { f.text(R.string.ph_distraction_headline, duration, f.percent(it)) } ?: duration
 }
 
 internal fun distractionSubtitle(app: DistractionApp): String = app.reasons.joinToString(" · ")
 
-internal fun reflexSubtitle(app: ReflexApp): String =
-    "${PhoneText.count(app.opensPerActiveDay.roundToInt(), "open")} a day · ${app.shortSessionSharePercent}% under 30 s"
+internal fun reflexSubtitle(f: PhoneFmt, app: ReflexApp): String = f.text(
+    R.string.ph_reflex_sub,
+    f.count(app.opensPerActiveDay.roundToInt(), R.string.ph_n_opens_one, R.string.ph_n_opens_many),
+    app.shortSessionSharePercent,
+)
 
-internal fun risingSubtitle(app: RisingApp): String =
-    "${PhoneText.duration(app.currentAvgMs)}/day vs ${PhoneText.duration(app.previousAvgMs)}/day (${PhoneText.signedPercent(app.changePercent)})"
+internal fun risingSubtitle(f: PhoneFmt, app: RisingApp): String =
+    f.text(R.string.ph_rising_sub, f.duration(app.currentAvgMs), f.duration(app.previousAvgMs), f.signedPercent(app.changePercent))
 
-internal fun distractionChangeText(d: DistractionSection): String? =
-    d.changePercent?.let { "${PhoneText.signedPercent(it)} vs the previous period" }
+internal fun distractionChangeText(f: PhoneFmt, d: DistractionSection): String? =
+    d.changePercent?.let { f.text(R.string.ph_change_vs_previous, f.signedPercent(it)) }

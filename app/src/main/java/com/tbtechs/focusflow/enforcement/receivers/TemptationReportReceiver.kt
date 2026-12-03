@@ -10,6 +10,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.tbtechs.focusflow.MainActivity
 import com.tbtechs.focusflow.R
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 
 /**
  * TemptationReportReceiver
@@ -25,6 +26,7 @@ class TemptationReportReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
         TemptationLogManager.ensureChannel(context)
+        val words = AppLanguage.localized(context)
 
         val summary = TemptationLogManager.buildWeeklySummary(context)
 
@@ -37,8 +39,8 @@ class TemptationReportReceiver : BroadcastReceiver() {
         )
 
         val notification = NotificationCompat.Builder(context, TemptationLogManager.CHANNEL_ID)
-            .setContentTitle("📊 Your Weekly Temptation Report")
-            .setContentText("See how many times you tried to open blocked apps")
+            .setContentTitle(words.getString(R.string.nt_tr_title))
+            .setContentText(words.getString(R.string.nt_tr_text))
             .setStyle(NotificationCompat.BigTextStyle().bigText(summary))
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(tapPending)

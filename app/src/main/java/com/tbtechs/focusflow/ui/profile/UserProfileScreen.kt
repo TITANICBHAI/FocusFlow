@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.profile
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -239,7 +241,7 @@ fun UserProfileScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (isEditMode) "Profile" else "Tell Us About You",
+                        if (isEditMode) stringResource(R.string.prof_title_edit) else stringResource(R.string.prof_title_setup),
                         fontSize = 18.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
@@ -250,7 +252,7 @@ fun UserProfileScreen(
                         IconButton(onClick = onBack) {
                             Icon(
                                 Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.perm_back),
                                 tint = DarkTextPrimary,
                             )
                         }
@@ -267,12 +269,12 @@ fun UserProfileScreen(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(Modifier.width(4.dp))
-                                 Text("Edit", color = ProfileAccent, fontWeight = FontWeight.SemiBold)
+                                 Text(stringResource(R.string.home_edit), color = ProfileAccent, fontWeight = FontWeight.SemiBold)
                             }
                         } else {
                             TextButton(onClick = ::save, enabled = !saving) {
                                 Text(
-                                    if (saving) "Saving…" else "Done",
+                                    if (saving) stringResource(R.string.stats_saving) else stringResource(R.string.photo_mgmt_done),
                                      color = ProfileAccent,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -280,7 +282,7 @@ fun UserProfileScreen(
                         }
                     } else {
                         TextButton(onClick = ::skip) {
-                            Text("Skip", color = DarkTextSecondary)
+                            Text(stringResource(R.string.htu_skip), color = DarkTextSecondary)
                         }
                     }
                 },
@@ -331,7 +333,7 @@ fun UserProfileScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = name.ifBlank { "FocusFlow User" },
+                            text = name.ifBlank { stringResource(R.string.prof_default_name) },
                             fontSize = 20.scaledSp,
                             fontWeight = FontWeight.Bold,
                             color = DarkTextPrimary,
@@ -341,14 +343,14 @@ fun UserProfileScreen(
                             text = if (occupation.isNotBlank()) {
                                 labelFor(OCCUPATION_LABELS, occupation)
                             } else {
-                                "Set up your focus profile"
+                                stringResource(R.string.prof_setup_prompt)
                             },
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Daily goal: ${dailyGoalHours}h · ${focusGoals.size} active goals",
+                            text = stringResource(if (focusGoals.size == 1) R.string.prof_goal_line_one else R.string.prof_goal_line_many, dailyGoalHours, focusGoals.size),
                             fontSize = 12.scaledSp,
                             color = ProfileAccent,
                             fontWeight = FontWeight.Medium,
@@ -373,14 +375,14 @@ fun UserProfileScreen(
 
             // 3. Name & Occupation (9a_(1))
             ProfileFieldCard(
-                title = "WHAT'S YOUR NAME?",
-                subtitle = "Used to personalize your daily summaries and reports",
+                title = stringResource(R.string.prof_q_name_t),
+                subtitle = stringResource(R.string.prof_q_name_s),
             ) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(40) },
                     enabled = editing,
-                    placeholder = { Text("e.g. Alex", color = DarkTextMuted) },
+                    placeholder = { Text(stringResource(R.string.prof_name_ph), color = DarkTextMuted) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
@@ -399,11 +401,11 @@ fun UserProfileScreen(
             }
 
             ProfileFieldCard(
-                title = "WHAT BEST DESCRIBES YOU?",
-                subtitle = "Helps tailor focus recommendations for your routine",
+                title = stringResource(R.string.prof_q_occ_t),
+                subtitle = stringResource(R.string.prof_q_occ_s),
             ) {
                 FlowChoiceChips(
-                    choices = OCCUPATION_LABELS,
+                    choices = OCCUPATION_LABELS.resolved(),
                     selected = setOf(occupation),
                     enabled = editing,
                     multiSelect = false,
@@ -412,8 +414,8 @@ fun UserProfileScreen(
 
             // 4. Daily Goal (9a_(1))
             ProfileFieldCard(
-                title = "DAILY FOCUS GOAL",
-                subtitle = "FocusFlow tracks your daily progress toward this target",
+                title = stringResource(R.string.prof_q_goal_t),
+                subtitle = stringResource(R.string.prof_q_goal_s),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -421,7 +423,7 @@ fun UserProfileScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "${dailyGoalHours} hours / day",
+                        stringResource(if (dailyGoalHours == 1) R.string.prof_hpd_one else R.string.prof_hpd_many, dailyGoalHours),
                         fontSize = 16.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = ProfileAccent,
@@ -464,11 +466,11 @@ fun UserProfileScreen(
 
             // 5. Wake-up time & Focus goals (9a_(2))
             ProfileFieldCard(
-                title = "WHEN DO YOU USUALLY WAKE UP?",
-                subtitle = "Aligns your morning focus schedule and daily digest",
+                title = stringResource(R.string.prof_q_wake_t),
+                subtitle = stringResource(R.string.prof_q_wake_s),
             ) {
                 FlowChoiceChips(
-                    choices = WAKE_TIMES,
+                    choices = WAKE_TIMES.resolved(),
                     selected = setOf(wakeUpTime),
                     enabled = editing,
                     multiSelect = false,
@@ -476,11 +478,11 @@ fun UserProfileScreen(
             }
 
             ProfileFieldCard(
-                title = "WHAT ARE YOUR MAIN FOCUS GOALS?",
-                subtitle = "Select all that apply to categorize your sessions",
+                title = stringResource(R.string.prof_q_goals_t),
+                subtitle = stringResource(R.string.prof_q_goals_s),
             ) {
                 FlowChoiceChips(
-                    choices = FOCUS_GOALS,
+                    choices = FOCUS_GOALS.resolved(),
                     selected = focusGoals,
                     enabled = editing,
                     multiSelect = true,
@@ -489,11 +491,11 @@ fun UserProfileScreen(
 
             // 6. Sleep time & Chronotype (9a_(2))
             ProfileFieldCard(
-                title = "WHEN DO YOU USUALLY GO TO SLEEP?",
-                subtitle = "Defines your available focus window and night routine",
+                title = stringResource(R.string.prof_q_sleep_t),
+                subtitle = stringResource(R.string.prof_q_sleep_s),
             ) {
                 FlowChoiceChips(
-                    choices = SLEEP_TIMES,
+                    choices = SLEEP_TIMES.resolved(),
                     selected = setOf(sleepTime),
                     enabled = editing,
                     multiSelect = false,
@@ -501,11 +503,11 @@ fun UserProfileScreen(
             }
 
             ProfileFieldCard(
-                title = "WHEN DO YOU FOCUS BEST?",
-                subtitle = "Helps suggest your golden focus hours each day",
+                title = stringResource(R.string.prof_q_chrono_t),
+                subtitle = stringResource(R.string.prof_q_chrono_s),
             ) {
                 FlowChoiceChips(
-                    choices = CHRONOTYPES,
+                    choices = CHRONOTYPES.resolved(),
                     selected = setOf(chronotype),
                     enabled = editing,
                     multiSelect = false,
@@ -514,11 +516,11 @@ fun UserProfileScreen(
 
             // 7. Ideal focus block & Break style (9a_(3))
             ProfileFieldCard(
-                title = "YOUR IDEAL FOCUS BLOCK",
-                subtitle = "Default duration used when starting a new session",
+                title = stringResource(R.string.prof_q_block_t),
+                subtitle = stringResource(R.string.prof_q_block_s),
             ) {
                 FlowChoiceChips(
-                    choices = FOCUS_LENGTHS.map { it.toString() to "$it min" },
+                    choices = FOCUS_LENGTHS.map { it.toString() to stringResource(R.string.prof_fmt_m, it) },
                     selected = setOf(focusLength?.toString() ?: ""),
                     enabled = editing,
                     multiSelect = false,
@@ -526,11 +528,11 @@ fun UserProfileScreen(
             }
 
             ProfileFieldCard(
-                title = "HOW DO YOU LIKE TO BREAK?",
-                subtitle = "Sets the default pause duration in Pomodoro mode",
+                title = stringResource(R.string.prof_q_break_t),
+                subtitle = stringResource(R.string.prof_q_break_s),
             ) {
                 FlowChoiceChips(
-                    choices = BREAK_STYLES,
+                    choices = BREAK_STYLES.resolved(),
                     selected = setOf(breakStyle),
                     enabled = editing,
                     multiSelect = false,
@@ -539,11 +541,11 @@ fun UserProfileScreen(
 
             // 8. Distraction triggers & Motivation style (9a_(3), 9a_(4))
             ProfileFieldCard(
-                title = "WHAT PULLS YOU OFF TRACK MOST?",
-                subtitle = "Identifies triggers so we can suggest better block filters",
+                title = stringResource(R.string.prof_q_trig_t),
+                subtitle = stringResource(R.string.prof_q_trig_s),
             ) {
                 FlowChoiceChips(
-                    choices = DISTRACTION_TRIGGERS,
+                    choices = DISTRACTION_TRIGGERS.resolved(),
                     selected = distractionTriggers,
                     enabled = editing,
                     multiSelect = true,
@@ -551,11 +553,11 @@ fun UserProfileScreen(
             }
 
             ProfileFieldCard(
-                title = "WHAT MOTIVATES YOU?",
-                subtitle = "Personalizes positive reinforcement and quotes",
+                title = stringResource(R.string.prof_q_motiv_t),
+                subtitle = stringResource(R.string.prof_q_motiv_s),
             ) {
                 FlowChoiceChips(
-                    choices = MOTIVATION_STYLES,
+                    choices = MOTIVATION_STYLES.resolved(),
                     selected = motivationStyle,
                     enabled = editing,
                     multiSelect = true,
@@ -564,11 +566,11 @@ fun UserProfileScreen(
 
             // 9. Weekly review day (9a_(4))
             ProfileFieldCard(
-                title = "WEEKLY REVIEW DAY",
-                subtitle = "Day to generate your weekly focus recap report",
+                title = stringResource(R.string.prof_q_review_t),
+                subtitle = stringResource(R.string.prof_q_review_s),
             ) {
                 FlowChoiceChips(
-                    choices = REVIEW_DAYS,
+                    choices = REVIEW_DAYS.resolved(),
                     selected = setOf(weeklyReviewDay),
                     enabled = editing,
                     multiSelect = false,
@@ -576,11 +578,11 @@ fun UserProfileScreen(
             }
 
             ProfileFieldCard(
-                title = "STATS WEEK STARTS",
-                subtitle = "First day used by the fixed week report in Stats",
+                title = stringResource(R.string.prof_q_week_t),
+                subtitle = stringResource(R.string.prof_q_week_s),
             ) {
                 FlowChoiceChips(
-                    choices = USAGE_WEEK_START_DAYS,
+                    choices = USAGE_WEEK_START_DAYS.resolved(),
                     selected = setOf(weekUsageReportStartDay),
                     enabled = editing,
                     multiSelect = false,
@@ -615,20 +617,20 @@ fun UserProfileScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "How your profile is used",
+                            stringResource(R.string.prof_how_used),
                             fontSize = 14.5.scaledSp,
                             fontWeight = FontWeight.SemiBold,
                             color = DarkTextPrimary,
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            "Private, offline, and stored only on this device",
+                            stringResource(R.string.prof_how_sub),
                             fontSize = 12.scaledSp,
                             color = DarkTextSecondary,
                         )
                     }
 
-                    Text("View →", fontSize = 13.scaledSp, color = ProfileAccent, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.prof_view), fontSize = 13.scaledSp, color = ProfileAccent, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -644,7 +646,7 @@ fun UserProfileScreen(
                         .height(48.dp),
                 ) {
                     Text(
-                        if (saving) "Saving…" else if (isEditMode) "Save Changes" else "Save & Continue",
+                        if (saving) stringResource(R.string.stats_saving) else if (isEditMode) stringResource(R.string.prof_save_changes) else stringResource(R.string.prof_save_continue),
                         fontSize = 15.scaledSp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -657,7 +659,7 @@ fun UserProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        "Skip for now — I'll set this up later in Settings",
+                        stringResource(R.string.prof_skip_later),
                         color = DarkTextSecondary,
                         fontSize = 13.scaledSp,
                     )
@@ -705,7 +707,7 @@ fun UserProfileScreen(
                             modifier = Modifier.size(22.dp),
                         )
                         Text(
-                            "How your profile is used",
+                            stringResource(R.string.prof_how_used),
                             fontSize = 18.scaledSp,
                             fontWeight = FontWeight.Bold,
                             color = DarkTextPrimary,
@@ -713,7 +715,7 @@ fun UserProfileScreen(
                     }
 
                     IconButton(onClick = { usageVisible = false }) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Close", tint = DarkTextSecondary)
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.ef_close), tint = DarkTextSecondary)
                     }
                 }
 
@@ -727,81 +729,81 @@ fun UserProfileScreen(
 
             ProfileUsageItem(
                 icon = Icons.Outlined.AccessTime,
-                label = "Daily focus goal",
-                value = "${dailyGoalHours}h",
-                detail = "Tracked on the Stats screen and on your home-screen widget.",
+                label = stringResource(R.string.prof_u_goal_l),
+                value = stringResource(R.string.prof_fmt_h, dailyGoalHours),
+                detail = stringResource(R.string.prof_u_goal_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.WbSunny,
-                label = "Wake-up time",
-                value = labelFor(WAKE_TIMES, wakeUpTime).ifBlank { "Not set" },
-                detail = "Set a wake-up time to get a morning plan notification.",
+                label = stringResource(R.string.prof_u_wake_l),
+                value = labelFor(WAKE_TIMES, wakeUpTime).ifBlank { stringResource(R.string.prof_not_set) },
+                detail = stringResource(R.string.prof_u_wake_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.WorkOutline,
-                label = "Occupation",
-                value = labelFor(OCCUPATION_LABELS, occupation).ifBlank { "Not set" },
-                detail = "Pick one so we can tailor the app to your routine.",
+                label = stringResource(R.string.prof_u_occ_l),
+                value = labelFor(OCCUPATION_LABELS, occupation).ifBlank { stringResource(R.string.prof_not_set) },
+                detail = stringResource(R.string.prof_u_occ_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.Flag,
-                label = "Focus goals",
-                value = if (focusGoals.isEmpty()) "None" else "${focusGoals.size} selected",
-                detail = "Add goals so we can group and label your focus time.",
+                label = stringResource(R.string.prof_u_goals_l),
+                value = if (focusGoals.isEmpty()) stringResource(R.string.prof_none) else stringResource(if (focusGoals.size == 1) R.string.prof_n_sel_one else R.string.prof_n_sel_many, focusGoals.size),
+                detail = stringResource(R.string.prof_u_goals_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.Person,
-                label = "Name",
-                value = name.ifBlank { "Not set" },
-                detail = "Add a name to personalise your morning digest.",
+                label = stringResource(R.string.prof_u_name_l),
+                value = name.ifBlank { stringResource(R.string.prof_not_set) },
+                detail = stringResource(R.string.prof_u_name_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.Bedtime,
-                label = "Sleep time",
-                value = labelFor(SLEEP_TIMES, sleepTime).ifBlank { "Not set" },
-                detail = "Add a sleep time to define your day's focus window.",
+                label = stringResource(R.string.prof_u_sleep_l),
+                value = labelFor(SLEEP_TIMES, sleepTime).ifBlank { stringResource(R.string.prof_not_set) },
+                detail = stringResource(R.string.prof_u_sleep_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.WbSunny,
-                label = "Best focus time",
-                value = labelFor(CHRONOTYPES, chronotype).ifBlank { "Not set" },
-                detail = "Tell us when you focus best for smarter task scheduling.",
+                label = stringResource(R.string.prof_u_chrono_l),
+                value = labelFor(CHRONOTYPES, chronotype).ifBlank { stringResource(R.string.prof_not_set) },
+                detail = stringResource(R.string.prof_u_chrono_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.HourglassEmpty,
-                label = "Ideal focus block",
-                value = focusLength?.let { "$it min" } ?: "Not set",
-                detail = "Pick a length and we'll use it as your default for new tasks.",
+                label = stringResource(R.string.prof_u_block_l),
+                value = focusLength?.let { stringResource(R.string.prof_fmt_m, it) } ?: stringResource(R.string.prof_not_set),
+                detail = stringResource(R.string.prof_u_block_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.Info,
-                label = "Break style",
-                value = labelFor(BREAK_STYLES, breakStyle).ifBlank { "Not set" },
-                detail = "Pick a style to set your default Pomodoro break length.",
+                label = stringResource(R.string.prof_u_break_l),
+                value = labelFor(BREAK_STYLES, breakStyle).ifBlank { stringResource(R.string.prof_not_set) },
+                detail = stringResource(R.string.prof_u_break_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.Block,
-                label = "Distraction triggers",
-                value = if (distractionTriggers.isEmpty()) "None" else "${distractionTriggers.size} selected",
-                detail = "Pick what details you most want the app to adapt over time.",
+                label = stringResource(R.string.prof_u_trig_l),
+                value = if (distractionTriggers.isEmpty()) stringResource(R.string.prof_none) else stringResource(if (distractionTriggers.size == 1) R.string.prof_n_sel_one else R.string.prof_n_sel_many, distractionTriggers.size),
+                detail = stringResource(R.string.prof_u_trig_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.EmojiEvents,
-                label = "Motivation style",
-                value = if (motivationStyle.isEmpty()) "None" else "${motivationStyle.size} selected",
-                detail = "Pick what motivates you so we can lean into it across the app.",
+                label = stringResource(R.string.prof_u_motiv_l),
+                value = if (motivationStyle.isEmpty()) stringResource(R.string.prof_none) else stringResource(if (motivationStyle.size == 1) R.string.prof_n_sel_one else R.string.prof_n_sel_many, motivationStyle.size),
+                detail = stringResource(R.string.prof_u_motiv_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.CalendarToday,
-                label = "Weekly review day",
-                value = labelFor(REVIEW_DAYS, weeklyReviewDay).ifBlank { "Not set" },
-                detail = "Pick a day to receive your weekly recap.",
+                label = stringResource(R.string.prof_u_review_l),
+                value = labelFor(REVIEW_DAYS, weeklyReviewDay).ifBlank { stringResource(R.string.prof_not_set) },
+                detail = stringResource(R.string.prof_u_review_d),
             )
             ProfileUsageItem(
                 icon = Icons.Outlined.CalendarToday,
-                label = "Stats week starts",
+                label = stringResource(R.string.prof_u_week_l),
                 value = labelFor(USAGE_WEEK_START_DAYS, weekUsageReportStartDay),
-                detail = "Sets the start day for the fixed week view in Stats.",
+                detail = stringResource(R.string.prof_u_week_d),
             )
 
             Spacer(Modifier.height(18.dp))
@@ -845,7 +847,7 @@ private fun ProfileJourneyCard(
                         modifier = Modifier.size(20.dp),
                     )
                     Text(
-                        text = if (name.isBlank()) "Journey Statistics" else "$name's Journey",
+                        text = if (name.isBlank()) stringResource(R.string.prof_journey_default) else stringResource(R.string.prof_journey_name, name),
                         fontSize = 15.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
@@ -853,7 +855,7 @@ private fun ProfileJourneyCard(
                 }
 
                 Text(
-                    text = "${stats.todayMinutes}m / ${goalHours}h today",
+                    text = stringResource(R.string.prof_today_of_goal, stringResource(R.string.prof_fmt_m, stats.todayMinutes), stringResource(R.string.prof_fmt_h, goalHours)),
                     fontSize = 12.5.scaledSp,
                     fontWeight = FontWeight.SemiBold,
                     color = ProfileAccent,
@@ -865,10 +867,10 @@ private fun ProfileJourneyCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                JourneyStatItem(label = "Current Streak", value = "${stats.streakDays}d")
-                JourneyStatItem(label = "Best Streak", value = "${stats.bestStreakDays}d")
-                JourneyStatItem(label = "Total Time", value = formatMinutes(stats.allTimeMinutes))
-                JourneyStatItem(label = "Sessions", value = "${stats.sessions}")
+                JourneyStatItem(label = stringResource(R.string.prof_cur_streak), value = stringResource(R.string.prof_days_short, stats.streakDays))
+                JourneyStatItem(label = stringResource(R.string.prof_best_streak), value = stringResource(R.string.prof_days_short, stats.bestStreakDays))
+                JourneyStatItem(label = stringResource(R.string.prof_total_time), value = formatMinutes(stats.allTimeMinutes))
+                JourneyStatItem(label = stringResource(R.string.stats_tile_sessions), value = "${stats.sessions}")
             }
 
             // Progress Bar
@@ -878,7 +880,7 @@ private fun ProfileJourneyCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        "Today's Goal Progress",
+                        stringResource(R.string.prof_goal_progress),
                         fontSize = 12.scaledSp,
                         color = DarkTextSecondary,
                     )
@@ -1089,8 +1091,13 @@ private data class ProfileStats(
     val sessions: Int,
 )
 
-private fun labelFor(options: List<Pair<String, String>>, value: String): String =
-    options.firstOrNull { it.first == value }?.second ?: value
+@Composable
+private fun labelFor(options: List<Pair<String, Int>>, value: String): String =
+    options.firstOrNull { it.first == value }?.let { stringResource(it.second) } ?: value
+
+@Composable
+private fun List<Pair<String, Int>>.resolved(): List<Pair<String, String>> =
+    map { it.first to stringResource(it.second) }
 
 private fun breakMinutes(value: String): Int? =
     when (value) {
@@ -1101,11 +1108,12 @@ private fun breakMinutes(value: String): Int? =
         else -> null
     }
 
+@Composable
 private fun formatMinutes(minutes: Int): String {
-    if (minutes < 60) return "${minutes}m"
+    if (minutes < 60) return stringResource(R.string.prof_fmt_m, minutes)
     val hours = minutes / 60
     val remainder = minutes % 60
-    return if (remainder == 0) "${hours}h" else "${hours}h ${remainder}m"
+    return if (remainder == 0) stringResource(R.string.prof_fmt_h, hours) else stringResource(R.string.prof_fmt_hm, hours, remainder)
 }
 
 private fun Set<String>.toggle(value: String): Set<String> =
@@ -1121,60 +1129,60 @@ private fun JSONObject.optIntOrNull(key: String): Int? =
 private const val PROFILE_KEY = "user_profile"
 
 private val OCCUPATION_LABELS = listOf(
-    "student" to "Student",
-    "professional" to "Professional",
-    "freelancer" to "Freelancer",
-    "creator" to "Creator",
-    "other" to "Other",
+    "student" to R.string.prof_occ_student,
+    "professional" to R.string.prof_occ_professional,
+    "freelancer" to R.string.prof_occ_freelancer,
+    "creator" to R.string.prof_occ_creator,
+    "other" to R.string.prof_occ_other,
 )
 
 private val WAKE_TIMES = listOf(
-    "05:00" to "5 am", "06:00" to "6 am", "07:00" to "7 am", "08:00" to "8 am",
-    "09:00" to "9 am", "10:00" to "10 am", "11:00" to "11 am",
+    "05:00" to R.string.prof_wake_5, "06:00" to R.string.prof_wake_6, "07:00" to R.string.prof_wake_7, "08:00" to R.string.prof_wake_8,
+    "09:00" to R.string.prof_wake_9, "10:00" to R.string.prof_wake_10, "11:00" to R.string.prof_wake_11,
 )
 
 private val FOCUS_GOALS = listOf(
-    "deep_work" to "Deep Work", "study" to "Study", "no_social" to "No Social Media",
-    "reading" to "Reading", "exercise" to "Exercise", "creative" to "Creative",
-    "coding" to "Coding", "writing" to "Writing",
+    "deep_work" to R.string.prof_goal_deep_work, "study" to R.string.prof_goal_study, "no_social" to R.string.prof_goal_no_social,
+    "reading" to R.string.prof_goal_reading, "exercise" to R.string.prof_goal_exercise, "creative" to R.string.prof_goal_creative,
+    "coding" to R.string.prof_goal_coding, "writing" to R.string.prof_goal_writing,
 )
 
 private val SLEEP_TIMES = listOf(
-    "21:00" to "9 pm", "22:00" to "10 pm", "23:00" to "11 pm", "00:00" to "12 am",
-    "01:00" to "1 am", "02:00" to "2 am",
+    "21:00" to R.string.prof_sleep_21, "22:00" to R.string.prof_sleep_22, "23:00" to R.string.prof_sleep_23, "00:00" to R.string.prof_sleep_0,
+    "01:00" to R.string.prof_sleep_1, "02:00" to R.string.prof_sleep_2,
 )
 
 private val CHRONOTYPES = listOf(
-    "morning" to "Early morning (5–9 am)", "midday" to "Late morning (9–12)",
-    "afternoon" to "Afternoon (12–5 pm)", "evening" to "Evening (5–9 pm)",
-    "night" to "Late night (9 pm+)", "flexible" to "Varies day to day",
+    "morning" to R.string.prof_ch_morning, "midday" to R.string.prof_ch_midday,
+    "afternoon" to R.string.prof_ch_afternoon, "evening" to R.string.prof_ch_evening,
+    "night" to R.string.prof_ch_night, "flexible" to R.string.prof_ch_flexible,
 )
 
 private val FOCUS_LENGTHS = listOf(15, 25, 45, 60, 90)
 
 private val BREAK_STYLES = listOf(
-    "short_frequent" to "Short & frequent",
-    "balanced" to "Balanced",
-    "long_infrequent" to "Long & infrequent",
-    "no_break" to "No breaks",
+    "short_frequent" to R.string.prof_br_short,
+    "balanced" to R.string.prof_br_balanced,
+    "long_infrequent" to R.string.prof_br_long,
+    "no_break" to R.string.prof_br_none,
 )
 
 private val DISTRACTION_TRIGGERS = listOf(
-    "social" to "Social media", "video" to "Videos / TV", "news" to "News",
-    "games" to "Games", "shopping" to "Shopping", "messaging" to "Messaging",
+    "social" to R.string.prof_tr_social, "video" to R.string.prof_tr_video, "news" to R.string.prof_tr_news,
+    "games" to R.string.prof_tr_games, "shopping" to R.string.prof_tr_shopping, "messaging" to R.string.prof_tr_messaging,
 )
 
 private val MOTIVATION_STYLES = listOf(
-    "streaks" to "Streaks", "stats" to "Stats & charts",
-    "milestones" to "Milestones", "quotes" to "Daily quotes",
+    "streaks" to R.string.prof_mo_streaks, "stats" to R.string.prof_mo_stats,
+    "milestones" to R.string.prof_mo_milestones, "quotes" to R.string.prof_mo_quotes,
 )
 
 private val REVIEW_DAYS = listOf(
-    "sun" to "Sun", "mon" to "Mon", "tue" to "Tue", "wed" to "Wed",
-    "thu" to "Thu", "fri" to "Fri", "sat" to "Sat",
+    "sun" to R.string.prof_d_sun, "mon" to R.string.prof_d_mon, "tue" to R.string.prof_d_tue, "wed" to R.string.prof_d_wed,
+    "thu" to R.string.prof_d_thu, "fri" to R.string.prof_d_fri, "sat" to R.string.prof_d_sat,
 )
 
 private val USAGE_WEEK_START_DAYS = listOf(
-    "sun" to "Sunday", "mon" to "Monday", "tue" to "Tuesday", "wed" to "Wednesday",
-    "thu" to "Thursday", "fri" to "Friday", "sat" to "Saturday",
+    "sun" to R.string.prof_df_sun, "mon" to R.string.prof_df_mon, "tue" to R.string.prof_df_tue, "wed" to R.string.prof_df_wed,
+    "thu" to R.string.prof_df_thu, "fri" to R.string.prof_df_fri, "sat" to R.string.prof_df_sat,
 )

@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.alwayson
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -225,7 +227,7 @@ fun VpnPermissionLostBanner(
                             } else {
                                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
                             }
-                            Text("Restore VPN", color = Color.White, fontSize = 12.scaledSp)
+                            Text(stringResource(R.string.vb_restore), color = Color.White, fontSize = 12.scaledSp)
                         }
                     }
                 }
@@ -234,23 +236,25 @@ fun VpnPermissionLostBanner(
     }
 }
 
+@Composable
 private fun statusTitle(status: NetworkBlockStatus?): String =
     when (status?.state) {
-        NetworkBlockerVpnService.STATUS_ANOTHER_VPN -> "Another VPN is active"
-        NetworkBlockerVpnService.STATUS_PACKAGE_FAILURE -> "VPN app list needs attention"
-        NetworkBlockerVpnService.STATUS_STARTUP_FAILED -> "VPN failed to start"
-        else -> "VPN permission required"
+        NetworkBlockerVpnService.STATUS_ANOTHER_VPN -> stringResource(R.string.vb_t_another)
+        NetworkBlockerVpnService.STATUS_PACKAGE_FAILURE -> stringResource(R.string.vb_t_pkg)
+        NetworkBlockerVpnService.STATUS_STARTUP_FAILED -> stringResource(R.string.vb_t_failed)
+        else -> stringResource(R.string.vb_t_default)
     }
 
+@Composable
 private fun statusMessage(status: NetworkBlockStatus?): String =
     when (status?.state) {
         NetworkBlockerVpnService.STATUS_ANOTHER_VPN ->
-            "Android allows one VPN at a time. Stop the other VPN, then retry."
+            stringResource(R.string.vb_m_another)
         NetworkBlockerVpnService.STATUS_PACKAGE_FAILURE -> {
             val count = status?.failedPackages?.size ?: 0
-            "$count selected app${if (count == 1) "" else "s"} could not be registered."
+            stringResource(if (count == 1) R.string.vb_m_pkg_one else R.string.vb_m_pkg_many, count)
         }
         NetworkBlockerVpnService.STATUS_STARTUP_FAILED ->
-            "Android rejected VPN startup. Check app permissions, then retry."
-        else -> "Network blocking is enabled, but Android needs VPN consent again."
+            stringResource(R.string.vb_m_failed)
+        else -> stringResource(R.string.vb_m_default)
     }

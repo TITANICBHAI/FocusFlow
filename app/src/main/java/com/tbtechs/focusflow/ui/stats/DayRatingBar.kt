@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.stats
 
+import androidx.compose.ui.res.stringResource
+import com.tbtechs.focusflow.R
 import androidx.compose.animation.AnimatedVisibility
 import com.tbtechs.focusflow.ui.theme.scaledSp
 import androidx.compose.animation.expandVertically
@@ -70,9 +72,20 @@ enum class ChipType { WORD, APP }
 
 data class SuggestedChip(
     val type: ChipType,
+    /** For WORD chips this is the stored tag (always English); show it with [suggestedChipText]. */
     val label: String,
     val packageName: String? = null,
 )
+
+/** The words the app suggests itself are stored in English; only what is shown follows the language. */
+@Composable
+private fun suggestedChipText(chip: SuggestedChip): String = when {
+    chip.type != ChipType.WORD -> chip.label
+    chip.label == "distracted" -> stringResource(R.string.stats_chipword_distracted)
+    chip.label == "low energy" -> stringResource(R.string.stats_chipword_low_energy)
+    chip.label == "on track" -> stringResource(R.string.stats_chipword_on_track)
+    else -> chip.label
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -102,8 +115,9 @@ fun DayRatingBar(
     var isSaving by remember(selectedDate) { mutableStateOf(false) }
     var isEditing by remember(selectedDate) { mutableStateOf(currentRating == null) }
     var saveFailed by remember(selectedDate) { mutableStateOf(false) }
-    var saveMessage by remember(selectedDate) {
-        mutableStateOf(if (currentRating != null) "Saved on this device" else "")
+    // Resource id of the message under the rating, or null when there is none.
+    var saveMessageRes by remember(selectedDate) {
+        mutableStateOf<Int?>(if (currentRating != null) R.string.stats_saved_on_device else null)
     }
     var pendingDate by remember { mutableStateOf<String?>(null) }
     val wordTags = remember(selectedDate) {
@@ -124,7 +138,7 @@ fun DayRatingBar(
         editorDirty = true
         isEditing = true
         saveFailed = false
-        saveMessage = ""
+        saveMessageRes = null
     }
 
     fun save() {
@@ -152,10 +166,10 @@ fun DayRatingBar(
                 editorDirty = false
                 isEditing = false
                 saveFailed = false
-                saveMessage = "Saved on this device"
+                saveMessageRes = R.string.stats_saved_on_device
             } else {
                 saveFailed = true
-                saveMessage = "Could not save. Check storage and try again."
+                saveMessageRes = R.string.stats_save_failed_storage
             }
         }
     }
@@ -171,7 +185,7 @@ fun DayRatingBar(
         appTags.clear()
         appTags.addAll(decodeStorageList(currentRating?.appTags))
         saveFailed = false
-        saveMessage = if (currentRating != null) "Saved on this device" else ""
+        saveMessageRes = if (currentRating != null) R.string.stats_saved_on_device else null
     }
     LaunchedEffect(selectedDate) {
         onLoadChips(selectedDate)
@@ -223,7 +237,7 @@ fun DayRatingBar(
                     ) {
                         if (ratableDates.isEmpty()) {
                             DropdownMenuItem(
-                                text = { Text("No other days yet", fontSize = 13.scaledSp) },
+                                text = { Text(stringResource(R.string.stats_no_other_days_yet), fontSize = 13.scaledSp) },
                                 onClick = { dateMenuOpen = false },
                             )
                         } else {
@@ -252,7 +266,7 @@ fun DayRatingBar(
                     }
                 }
                 Text(
-                    text = tappedRating?.let { "$it/10" } ?: "How was it?",
+                    text = tappedRating?.let { "$it/10" } ?: stringResource(R.string.stats_how_was_it),
                     fontSize = 13.scaledSp,
                     color = DarkTextSecondary,
                 )
@@ -266,12 +280,12 @@ fun DayRatingBar(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        saveMessage.ifBlank { "Saved on this device" },
+                        stringResource(saveMessageRes ?: R.string.stats_saved_on_device),
                         fontSize = 12.scaledSp,
                         color = DarkTextSecondary,
                     )
                     TextButton(onClick = { isEditing = true }) {
-                        Text("Edit rating")
+                        Text(stringResource(R.string.stats_edit_rating))
                     }
                 }
             } else {
@@ -314,15 +328,15 @@ fun DayRatingBar(
                 ) {
                     Column {
                         Spacer(Modifier.height(10.dp))
-                        Text("Any context? (optional)", fontSize = 12.scaledSp, color = DarkTextSecondary)
+                        Text(stringResource(R.string.stats_any_context_optional), fontSize = 12.scaledSp, color = DarkTextSecondary)
                         Spacer(Modifier.height(4.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(
-                                "Rest day" to "rest_day",
-                                "Sick" to "sick",
-                                "Travel" to "travel",
-                                "Holiday" to "holiday",
-                                "Off schedule" to "off_schedule",
+                                stringResource(R.string.stats_ctx_rest_day) to "rest_day",
+                                stringResource(R.string.stats_ctx_sick) to "sick",
+                                stringResource(R.string.stats_ctx_travel) to "travel",
+                                stringResource(R.string.stats_ctx_holiday) to "holiday",
+                                stringResource(R.string.stats_ctx_off_schedule) to "off_schedule",
                             ).forEach { (label, tag) ->
                                 val selected = contextTag == tag
                                 Box(
@@ -378,7 +392,7 @@ fun DayRatingBar(
                                             .padding(horizontal = 10.dp, vertical = 5.dp),
                                     ) {
                                         Text(
-                                            chip.label,
+                                            suggestedChipText(chip),
                                             fontSize = 12.scaledSp,
                                             color = if (selected) Color.White else DarkTextSecondary,
                                         )
@@ -398,7 +412,7 @@ fun DayRatingBar(
                             },
                             placeholder = {
                                 Text(
-                                    "Anything else? (optional)",
+                                    stringResource(R.string.stats_anything_else_optional),
                                     fontSize = 13.scaledSp,
                                     color = DarkTextSecondary,
                                 )
@@ -422,9 +436,9 @@ fun DayRatingBar(
                         ) {
                             Text(
                                 when {
-                                    isSaving -> "Saving…"
-                                    !editorDirty -> "Saved"
-                                    else -> "Save rating"
+                                    isSaving -> stringResource(R.string.stats_saving)
+                                    !editorDirty -> stringResource(R.string.stats_saved)
+                                    else -> stringResource(R.string.stats_save_rating)
                                 },
                             )
                         }
@@ -433,12 +447,12 @@ fun DayRatingBar(
                                 onClick = { isEditing = false },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("Done")
+                                Text(stringResource(R.string.photo_mgmt_done))
                             }
                         }
-                        if (saveMessage.isNotBlank()) {
+                        saveMessageRes?.let { messageRes ->
                             Text(
-                                saveMessage,
+                                stringResource(messageRes),
                                 fontSize = 12.scaledSp,
                                 color = if (saveFailed) MaterialTheme.colorScheme.error
                                 else DarkTextSecondary,
@@ -453,8 +467,8 @@ fun DayRatingBar(
     pendingDate?.let { targetDate ->
         AlertDialog(
             onDismissRequest = { pendingDate = null },
-            title = { Text("Discard unsaved rating?") },
-            text = { Text("Your rating, context, tags, and note have not been saved.") },
+            title = { Text(stringResource(R.string.stats_discard_unsaved_rating)) },
+            text = { Text(stringResource(R.string.stats_your_rating_context_tags_and)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -462,24 +476,25 @@ fun DayRatingBar(
                         onSelectDate(targetDate)
                     },
                 ) {
-                    Text("Discard & change date")
+                    Text(stringResource(R.string.stats_discard_change_date))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDate = null }) {
-                    Text("Keep editing")
+                    Text(stringResource(R.string.stats_keep_editing))
                 }
             },
         )
     }
 }
 
+@Composable
 private fun friendlyDate(dateString: String): String {
     val today = LocalDate.now()
     val date = runCatching { LocalDate.parse(dateString) }.getOrNull() ?: return dateString
     return when (date) {
-        today -> "Today"
-        today.minusDays(1) -> "Yesterday"
+        today -> stringResource(R.string.stats_window_today)
+        today.minusDays(1) -> stringResource(R.string.stats_window_yesterday)
         else -> "${date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())} ${date.dayOfMonth}"
     }
 }

@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.backup
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -36,9 +38,9 @@ internal fun BackupExportNoticeDialog(
         title = {
             Text(
                 when (state) {
-                    is ExportState.Success -> "Backup exported"
-                    is ExportState.TooLarge -> "Bundle too large"
-                    else -> "Export failed"
+                    is ExportState.Success -> stringResource(R.string.be_title_ok)
+                    is ExportState.TooLarge -> stringResource(R.string.be_title_big)
+                    else -> stringResource(R.string.be_title_fail)
                 },
                 fontWeight = FontWeight.Bold,
             )
@@ -47,7 +49,7 @@ internal fun BackupExportNoticeDialog(
             when (state) {
                 is ExportState.Success ->
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Saved as a ${state.containerDescription}.")
+                        Text(stringResource(R.string.be_saved, exportContainerLabel(state.containerDescription)))
                         state.warnings.forEach { warning ->
                             Text(
                                 text = warning,
@@ -65,10 +67,7 @@ internal fun BackupExportNoticeDialog(
                             .verticalScroll(rememberScrollState()),
                     )
                 is ExportState.TooLarge ->
-                    Text(
-                        "The ZIP bundle would exceed the 64 MiB limit. You can export the " +
-                            "tasks without images instead.",
-                    )
+                    Text(stringResource(R.string.be_big_msg))
                 else -> Unit
             }
         },
@@ -85,7 +84,7 @@ internal fun BackupExportNoticeDialog(
                 },
             ) {
                 Text(
-                    if (state is ExportState.TooLarge) "Export without images" else "OK",
+                    stringResource(if (state is ExportState.TooLarge) R.string.be_noimg_btn else R.string.def_ok),
                     color = BrandPrimary,
                 )
             }
@@ -97,10 +96,19 @@ internal fun BackupExportNoticeDialog(
                         onDismiss()
                         onReset()
                     },
-                ) { Text("Cancel", color = DarkTextSecondary) }
+                ) { Text(stringResource(R.string.def_cancel), color = DarkTextSecondary) }
             }
         } else {
             null
         },
     )
+}
+
+/** The view-model reports the container as a fixed English descriptor; map the known ones to translated text. */
+@Composable
+private fun exportContainerLabel(description: String): String = when (description) {
+    "JSON backup" -> stringResource(R.string.be_c_json)
+    "JSON file (no images)" -> stringResource(R.string.be_c_json_noimg)
+    "ZIP bundle (includes images)" -> stringResource(R.string.be_c_zip)
+    else -> description
 }

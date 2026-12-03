@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.alwayson
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.net.VpnService
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -141,7 +143,7 @@ fun VpnConsentModal(
                 Icon(Icons.Outlined.Shield, contentDescription = null, tint = RefBlue, modifier = Modifier.size(32.dp))
             }
             Text(
-                "How FocusFlow's VPN works",
+                stringResource(R.string.vc_title),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 16.dp),
@@ -151,7 +153,7 @@ fun VpnConsentModal(
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             Text(
-                "FocusFlow uses a local VPN on your device to block selected apps from reaching the internet during a focus session.",
+                stringResource(R.string.vc_intro),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 12.dp),
@@ -165,11 +167,11 @@ fun VpnConsentModal(
             ) {
                 ConsentFact(
                     icon = Icons.Outlined.Lock,
-                    text = "Nothing leaves your device. No traffic is sent to an external server. Packets are silently dropped inside a local tunnel that only FocusFlow can see.",
+                    text = stringResource(R.string.vc_fact1),
                 )
                 ConsentFact(
                     icon = Icons.Outlined.CheckCircle,
-                    text = "Android will show its standard VPN consent dialog next. Tap OK to grant the one-time permission. It persists until you manually revoke it.",
+                    text = stringResource(R.string.vc_fact2),
                 )
                 Row(
                     modifier = Modifier
@@ -182,7 +184,7 @@ fun VpnConsentModal(
                 ) {
                     Icon(Icons.Outlined.Info, contentDescription = null, tint = RefMuted, modifier = Modifier.size(18.dp))
                     Text(
-                        "Android only allows one active VPN at a time. If you use a work or privacy VPN, FocusFlow may need to temporarily take over for the session.",
+                        stringResource(R.string.vc_note),
                         color = RefSecondary,
                         fontSize = 13.scaledSp,
                         lineHeight = 20.scaledSp,
@@ -190,12 +192,12 @@ fun VpnConsentModal(
                 }
             }
             FocusFlowPrimaryButton(
-                text = "I understand",
+                text = stringResource(R.string.vc_ok),
                 onClick = onConfirm,
                 modifier = Modifier.padding(top = 16.dp),
             )
             FocusFlowSecondaryButton(
-                text = "Cancel",
+                text = stringResource(R.string.def_cancel),
                 onClick = onCancel,
                 modifier = Modifier.padding(top = 8.dp),
             )

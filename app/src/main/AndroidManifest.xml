@@ -7,7 +7,6 @@
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -31,6 +30,7 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.FocusFlow">
@@ -147,13 +147,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Foreground-service types and boot start rules: see BOOT_RECOVERY.md. Never use the data-sync type here. -->
         <service
             android:name=".enforcement.ForegroundTaskService"
             android:exported="false"
-            android:foregroundServiceType="dataSync|specialUse">
+            android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="productivity" />
+                android:value="focus_session_status_and_blocker_keepalive: ongoing notification that shows the active focus session or standby state and keeps app blocking running while the user has turned it on" />
         </service>
 
         <service
@@ -171,10 +172,16 @@
         <service
             android:name=".enforcement.NetworkBlockerVpnService"
             android:exported="false"
+            android:foregroundServiceType="specialUse"
             android:permission="android.permission.BIND_VPN_SERVICE">
             <intent-filter>
                 <action android:name="android.net.VpnService" />
             </intent-filter>
+            <!-- Android 14+ refuses startForeground() without a declared type. There is no
+                 dedicated VPN type; the permission is already declared above. -->
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="user_enabled_network_blocking_vpn: on-device VPN that cuts network access for the apps the user chose to restrict during a focus session" />
         </service>
 
         <receiver

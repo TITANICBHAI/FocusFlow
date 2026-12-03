@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.permissions
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.net.VpnService
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -156,16 +158,16 @@ fun PermissionsScreen(
         containerColor = DarkBackground,
         topBar = {
             TopAppBar(
-                title = { Text("Permissions", color = DarkTextPrimary, fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.perm_title), color = DarkTextPrimary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back", tint = DarkTextPrimary)
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.perm_back), tint = DarkTextPrimary)
                     }
                 },
                 actions = {
                     if (!locked) {
                         IconButton(onClick = ::refresh, enabled = !checking) {
-                            Icon(Icons.Outlined.Refresh, "Refresh", tint = BrandPrimary)
+                            Icon(Icons.Outlined.Refresh, stringResource(R.string.perm_refresh), tint = BrandPrimary)
                         }
                     }
                 },
@@ -195,16 +197,15 @@ fun PermissionsScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Icon(Icons.Outlined.Lock, contentDescription = null, tint = BrandPrimary)
-                            Text("Settings Locked", fontSize = 18.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
+                            Text(stringResource(R.string.perm_locked_title), fontSize = 18.scaledSp, fontWeight = FontWeight.Bold, color = DarkTextPrimary)
                         }
                         Text(
-                            if (isFocusActive) "Permission settings are disabled while a focus session is running."
-                            else "Permission settings are disabled while a standalone block is active.",
+                            stringResource(if (isFocusActive) R.string.perm_locked_focus else R.string.perm_locked_standalone),
                             fontSize = 14.scaledSp,
                             color = DarkTextSecondary,
                         )
                         Text(
-                            "Stop the block first to change permissions.",
+                            stringResource(R.string.perm_locked_hint),
                             fontSize = 13.scaledSp,
                             lineHeight = 18.scaledSp,
                             color = DarkTextMuted,
@@ -217,7 +218,7 @@ fun PermissionsScreen(
                                 .fillMaxWidth()
                                 .defaultMinSize(minHeight = 44.dp),
                         ) {
-                            Text("Go Back", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.perm_go_back), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -252,14 +253,14 @@ fun PermissionsScreen(
                                     modifier = Modifier.size(18.dp),
                                 )
                                 Text(
-                                    text = "Why these permissions?",
+                                    text = stringResource(R.string.perm_why_title),
                                     fontSize = 14.scaledSp,
                                     fontWeight = FontWeight.Bold,
                                     color = InfoText,
                                 )
                             }
                             Text(
-                                text = "These permissions let FocusFlow block apps reliably.",
+                                text = stringResource(R.string.perm_why_body),
                                  fontSize = 12.scaledSp,
                                  lineHeight = 17.scaledSp,
                                  color = InfoBodyText,
@@ -277,13 +278,13 @@ fun PermissionsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Required permissions granted",
+                                text = stringResource(R.string.perm_required_granted),
                                 fontSize = 12.scaledSp,
                                 fontWeight = FontWeight.Medium,
                                 color = DarkTextSecondary,
                             )
                             Text(
-                                text = "$granted / $required",
+                                text = stringResource(R.string.perm_progress, granted, required),
                                 fontSize = 13.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = BrandPrimary,
@@ -300,7 +301,7 @@ fun PermissionsScreen(
                         )
                         if (granted == required) {
                              Text(
-                                text = "All required permissions are ready.",
+                                text = stringResource(R.string.perm_all_ready),
                                 fontSize = 12.scaledSp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = com.tbtechs.focusflow.ui.theme.StatusReadyText,
@@ -322,13 +323,13 @@ fun PermissionsScreen(
                     )
                     if (permission.id == PermissionId.LAUNCHER && statuses[permission.id] == PermissionStatus.GRANTED) {
                         TextButton(onClick = onConfigureLauncher) {
-                            Text("Configure Launcher Settings →", color = BrandPrimary, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.perm_configure_launcher), color = BrandPrimary, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
                 item {
                     Text(
-                        text = "Tap a card for details. Status refreshes when you return.",
+                        text = stringResource(R.string.perm_tap_hint),
                         fontSize = 12.scaledSp,
                         color = DarkTextMuted,
                         modifier = Modifier.padding(bottom = 24.dp),

@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.tbtechs.focusflow.MainActivity
 import com.tbtechs.focusflow.R
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import com.tbtechs.focusflow.di.AppModule
 import com.tbtechs.focusflow.enforcement.DayRatingNotificationScheduler
 import com.tbtechs.focusflow.enforcement.LauncherActivity
@@ -66,8 +67,8 @@ class DayRatingReminderReceiver : BroadcastReceiver() {
                         NotificationChannels.DAY_RATING,
                     )
                         .setSmallIcon(R.drawable.focusflow_icon)
-                        .setContentTitle("How was today?")
-                        .setContentText("Rate your day — one tap.")
+                        .setContentTitle(AppLanguage.localized(context).getString(R.string.nt_rate_title))
+                        .setContentText(AppLanguage.localized(context).getString(R.string.nt_rate_text))
                         .setPriority(NotificationCompat.PRIORITY_LOW)
                         .setContentIntent(pendingIntent)
                         .setAutoCancel(true)

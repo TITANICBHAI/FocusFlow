@@ -1,5 +1,9 @@
 package com.tbtechs.focusflow.ui.settings
 
+import com.tbtechs.focusflow.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -21,149 +25,149 @@ internal fun SettingsHowToUseScreen(
         onBack = onBack,
         onGetStarted = {},
         additionalSections = GUARDED_ADJUSTMENT_GUIDE + TASK_PLAN_GUIDE,
-        additionalNote = "PINs protect changes that weaken a block; not every Settings value requires one.",
+        additionalNote = stringResource(R.string.gs_note),
         onOpenRoute = onOpenRoute,
     )
 }
 
 private val GUARDED_ADJUSTMENT_GUIDE = listOf(
     GuideSection(
-        title = "Focus and active sessions",
+        title = R.string.gs_s1_t,
         icon = Icons.Outlined.VpnKey,
         iconBg = Color(0xFF2E1065),
         iconTint = Color(0xFFC084FC),
         steps = listOf(
             GuideStep(
-                heading = "Why does stopping Focus ask for my Focus Session PIN?",
-                body = "When a Focus Session PIN is set, stopping an active session early requires that PIN before app blocking ends. Without a Focus Session PIN, the app still asks you to confirm the stop.",
+                heading = R.string.gs_s1_1_h,
+                body = R.string.gs_s1_1_b,
                 destination = Routes.FOCUS,
-                destinationLabel = "Open Focus",
+                destinationLabel = R.string.gs_go_1,
             ),
             GuideStep(
-                heading = "Why is full-duration Focus protected?",
-                body = "Turning off the rule that keeps Focus active until a task ends asks for the Focus Session PIN when one is set. This prevents a running task from becoming easier to interrupt.",
+                heading = R.string.gs_s1_2_h,
+                body = R.string.gs_s1_2_b,
                 destination = Routes.DEFENSE,
-                destinationLabel = "Open Defense",
+                destinationLabel = R.string.gs_go_2,
             ),
             GuideStep(
-                heading = "Why does clearing saved Standalone Block apps ask for a password?",
-                body = "Clearing the saved app list from Active Blocks asks for the Defense PIN when PIN protection is enabled, then shows a separate confirmation. This is different from stopping an active Focus session, which uses the Focus Session PIN.",
+                heading = R.string.gs_s1_3_h,
+                body = R.string.gs_s1_3_b,
                 destination = Routes.ACTIVE,
-                destinationLabel = "Open Active Blocks",
+                destinationLabel = R.string.gs_go_3,
             ),
             GuideStep(
-                heading = "Why does Clear All Tasks ask for my Focus Session PIN?",
-                body = "If a Focus session is active and a Focus Session PIN is set, confirming Clear All Tasks asks for that PIN before clearing the tasks and ending the session. Canceling the PIN prompt keeps the active task and clears the other tasks.",
+                heading = R.string.gs_s1_4_h,
+                body = R.string.gs_s1_4_b,
                 destination = Routes.SETTINGS,
-                destinationLabel = "Open Settings",
+                destinationLabel = R.string.gs_go_4,
             ),
             GuideStep(
-                heading = "Why does deleting a task ask for my Focus Session PIN?",
-                body = "When a Focus Session PIN is configured, deleting a task from its edit screen asks for that PIN before removing the task. Without one, the task is deleted directly.",
+                heading = R.string.gs_s1_5_h,
+                body = R.string.gs_s1_5_b,
                 destination = Routes.HOME,
-                destinationLabel = "Open Schedule",
+                destinationLabel = R.string.gs_go_5,
             ),
         ),
     ),
     GuideSection(
-        title = "Apps and keywords",
+        title = R.string.gs_s2_t,
         icon = Icons.Outlined.Apps,
         iconBg = Color(0xFF1E1B4B),
         iconTint = Color(0xFF818CF8),
         steps = listOf(
             GuideStep(
-                heading = "When can I remove apps from Always-On or VPN lists?",
-                body = "Removing an app is blocked while Focus Mode or Standalone Block is active. When no block is active, removal asks for the Defense PIN if PIN protection is enabled. Adding apps is intentionally allowed without a PIN.",
+                heading = R.string.gs_s2_1_h,
+                body = R.string.gs_s2_1_b,
                 destination = Routes.ALWAYS_ON,
-                destinationLabel = "Open Always-On",
+                destinationLabel = R.string.gs_go_6,
             ),
             GuideStep(
-                heading = "Can I remove blocked keywords?",
-                body = "Adding keywords does not require a PIN. Removing or clearing keywords asks for the Defense PIN when PIN protection is enabled; an active Standalone Block can lock removals completely.",
+                heading = R.string.gs_s2_2_h,
+                body = R.string.gs_s2_2_b,
                 destination = Routes.KEYWORD_BLOCKER,
-                destinationLabel = "Open Keyword Blocker",
+                destinationLabel = R.string.gs_go_7,
             ),
             GuideStep(
-                heading = "Why is removing a VPN-blocked app locked?",
-                body = "A Focus session or Standalone Block prevents removing protected VPN apps. Outside an active block, removal asks for the Defense PIN when protection is enabled. Adding another VPN-blocked app remains available.",
+                heading = R.string.gs_s2_3_h,
+                body = R.string.gs_s2_3_b,
                 destination = Routes.VPN_BLOCK_LIST,
-                destinationLabel = "Open VPN Block List",
+                destinationLabel = R.string.gs_go_8,
             ),
         ),
     ),
     GuideSection(
-        title = "Schedules and allowances",
+        title = R.string.gs_s3_t,
         icon = Icons.Outlined.CalendarMonth,
         iconBg = Color(0xFF451A03),
         iconTint = Color(0xFFFBBF24),
         steps = listOf(
             GuideStep(
-                heading = "Why does changing a group schedule ask for my Defense PIN?",
-                body = "New schedules can be added without a PIN. When Defense PIN protection is enabled, editing a schedule, removing apps, disabling its window or VPN protection, shortening its duration, or deleting it can require the Defense PIN. An active Standalone Block also prevents deleting a schedule.",
+                heading = R.string.gs_s3_1_h,
+                body = R.string.gs_s3_1_b,
                 destination = Routes.DEFENSE,
-                destinationLabel = "Open Defense schedules",
+                destinationLabel = R.string.gs_go_9,
             ),
             GuideStep(
-                heading = "Why can't I remove an existing daily allowance?",
-                body = "While a block is active, existing allowance values are read-only and those entries cannot be removed. You can add and configure allowances for new apps; clearing the list then removes only those new additions. After the block, removing an entry asks for the Defense PIN when protection is enabled.",
+                heading = R.string.gs_s3_2_h,
+                body = R.string.gs_s3_2_b,
                 destination = Routes.DEFENSE,
-                destinationLabel = "Open Defense allowances",
+                destinationLabel = R.string.gs_go_10,
             ),
             GuideStep(
-                heading = "What can I change during a Standalone Block?",
-                body = "The active block's expiry and existing blocked apps are locked. The setup flow still allows adding apps or extending the block; saving those updates asks for the Focus Session PIN when one is set.",
+                heading = R.string.gs_s3_3_h,
+                body = R.string.gs_s3_3_b,
                 destination = Routes.BLOCK_DEFENSE,
-                destinationLabel = "Open Standalone Block",
+                destinationLabel = R.string.gs_go_11,
             ),
             GuideStep(
-                heading = "Why does stopping a Standalone Block ask for my Focus Session PIN?",
-                body = "If a Focus Session PIN is set, clearing an active Standalone Block asks for it before the block ends. Without one, FocusFlow still asks you to confirm.",
+                heading = R.string.gs_s3_4_h,
+                body = R.string.gs_s3_4_b,
                 destination = Routes.ACTIVE,
-                destinationLabel = "Open Active Blocks",
+                destinationLabel = R.string.gs_go_3,
             ),
         ),
     ),
     GuideSection(
-        title = "Protection settings and access",
+        title = R.string.gs_s4_t,
         icon = Icons.Outlined.Security,
         iconBg = Color(0xFF042F2E),
         iconTint = Color(0xFF2DD4BF),
         steps = listOf(
             GuideStep(
-                heading = "Why can't I turn off some Defense settings?",
-                body = "Turning off Always-On Enforcement, System Guard, Shorts/Reels blocking, Screen Dimmer, Vibration Harassment, Sound Alert, Network Blocking, or VPN Self-Healing is guarded. An active Focus or Standalone Block can block the change; otherwise a configured Defense PIN is required. Turning protections on is allowed without a PIN, and not every Defense setting uses this rule.",
+                heading = R.string.gs_s4_1_h,
+                body = R.string.gs_s4_1_b,
                 destination = Routes.DEFENSE,
-                destinationLabel = "Open Defense",
+                destinationLabel = R.string.gs_go_2,
             ),
             GuideStep(
-                heading = "Why are permission settings unavailable during a block?",
-                body = "Permission settings are disabled while Focus or Standalone Block is active, so an enforcement permission cannot be changed mid-block.",
+                heading = R.string.gs_s4_2_h,
+                body = R.string.gs_s4_2_b,
                 destination = Routes.PERMISSIONS,
-                destinationLabel = "Open Permissions",
+                destinationLabel = R.string.gs_go_12,
             ),
             GuideStep(
-                heading = "Why are launcher settings locked?",
-                body = "Launcher settings cannot be modified while a Standalone Block is active.",
+                heading = R.string.gs_s4_3_h,
+                body = R.string.gs_s4_3_b,
                 destination = Routes.HOME_LAUNCHER_SETUP,
-                destinationLabel = "Open Launcher settings",
+                destinationLabel = R.string.gs_go_13,
             ),
             GuideStep(
-                heading = "Why must I verify a password before changing it?",
-                body = "Removing or replacing an existing Focus Session or Defense PIN first asks you to verify that current PIN. You can set a new PIN when one is not already protecting the feature.",
+                heading = R.string.gs_s4_4_h,
+                body = R.string.gs_s4_4_b,
                 destination = Routes.PASSWORD_PROTECTION,
-                destinationLabel = "Open PIN Protection",
+                destinationLabel = R.string.gs_go_14,
             ),
         ),
     ),
     GuideSection(
-        title = "Protection changes",
+        title = R.string.gs_s5_t,
         icon = Icons.Outlined.Security,
         iconBg = Color(0xFF450A0A),
         iconTint = Color(0xFFF87171),
         steps = listOf(
             GuideStep(
-                heading = "Why do some changes stay locked instead of showing a PIN prompt?",
-                body = "An active-block lock is stronger than a PIN prompt for some actions: the change is unavailable until the block ends. Adding a safeguard may still be allowed when removing or weakening it is not.",
+                heading = R.string.gs_s5_1_h,
+                body = R.string.gs_s5_1_b,
             ),
         ),
     ),
@@ -171,22 +175,22 @@ private val GUARDED_ADJUSTMENT_GUIDE = listOf(
 
 private val TASK_PLAN_GUIDE = listOf(
     GuideSection(
-        title = "Task plans and imports",
+        title = R.string.gs_s6_t,
         icon = Icons.Outlined.CalendarMonth,
         iconBg = Color(0xFF082F49),
         iconTint = Color(0xFF38BDF8),
         steps = listOf(
             GuideStep(
-                heading = "Where do imported plans go?",
-                body = "Open Settings → Backup & Data → Import backup to review a .focusflow file before restoring it. The review shows imported tasks, subtasks, images, and any warnings.",
+                heading = R.string.gs_s6_1_h,
+                body = R.string.gs_s6_1_b,
             ),
             GuideStep(
-                heading = "Choose JSON or a ZIP bundle",
-                body = "JSON works for text-only plans or small inline images. Use a ZIP bundle when you have image files; keep manifest.json at the archive root and the images under assets/. Files with subtasks or image assets declare version 2; task-only files use version 1.",
+                heading = R.string.gs_s6_2_h,
+                body = R.string.gs_s6_2_b,
             ),
             GuideStep(
-                heading = "How are rep ranges shown?",
-                body = "An imported goal can use reps for the low end and repsMax for the high end, such as 6–10 reps or 3 × 6–10 across three sets. The range describes the goal; it does not change how task scheduling or completion works.",
+                heading = R.string.gs_s6_3_h,
+                body = R.string.gs_s6_3_b,
             ),
         ),
     ),

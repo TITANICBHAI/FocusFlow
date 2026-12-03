@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.keyword
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,6 +53,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalContext
 import com.tbtechs.focusflow.ui.SettingsViewModel
 import com.tbtechs.focusflow.ui.defense.BlockedWordsModal
 import com.tbtechs.focusflow.ui.home.FocusFlowInternalHeader
@@ -65,6 +69,13 @@ import com.tbtechs.focusflow.ui.theme.DarkTextSecondary
 import com.tbtechs.focusflow.ui.theme.scaledSp
 
 private data class KeywordPreset(
+    @StringRes val labelRes: Int,
+    @StringRes val descriptionRes: Int,
+    val words: List<String>,
+)
+
+/** A preset the user tapped, with its text already resolved for the confirmation dialog. */
+private data class PendingPreset(
     val label: String,
     val description: String,
     val words: List<String>,
@@ -72,33 +83,33 @@ private data class KeywordPreset(
 
 private val keywordPresets = listOf(
     KeywordPreset(
-        "Doomscroll bait",
-        "Outrage headlines, viral controversy, breaking-news loops",
+        R.string.kwb_p1,
+        R.string.kwb_p1_d,
         listOf("breaking", "shocking", "must see", "gone wrong", "you wont believe", "controversy", "drama", "reaction"),
     ),
     KeywordPreset(
-        "Social-media drama",
-        "Celebrity feuds, beef tracks, trending arguments",
+        R.string.kwb_p2,
+        R.string.kwb_p2_d,
         listOf("cancelled", "feud", "expose", "beef", "callout", "roasted", "clapback", "tea"),
     ),
     KeywordPreset(
-        "Shorts/Reels bait",
-        "Short-form-video rabbit-hole terms",
+        R.string.kwb_p3,
+        R.string.kwb_p3_d,
         listOf("short", "reel", "tiktok", "fyp", "viral", "trending", "compilation", "pov"),
     ),
     KeywordPreset(
-        "Impulse-buy traps",
-        "Sale-pressure words that pull you into shopping apps",
+        R.string.kwb_p4,
+        R.string.kwb_p4_d,
         listOf("flash sale", "deal of the day", "limited time", "lightning deal", "cart", "buy now", "discount"),
     ),
     KeywordPreset(
-        "Gambling triggers",
-        "Betting lines, casino lure, and loot-box language",
+        R.string.kwb_p5,
+        R.string.kwb_p5_d,
         listOf("bet", "odds", "spin", "jackpot", "casino", "parlay", "wager", "free spins"),
     ),
     KeywordPreset(
-        "NSFW content",
-        "Adult-content terms across browsers, search, and feeds",
+        R.string.kwb_p6,
+        R.string.kwb_p6_d,
         listOf("nsfw", "porn", "xxx", "onlyfans", "adult", "nude"),
     ),
 )
@@ -109,6 +120,7 @@ fun KeywordBlockerScreen(
     settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
     onBack: () -> Unit = {},
 ) {
+    val context = LocalContext.current
     val settings by settingsViewModel.settings.collectAsState()
     val words = settings.blockedWords
     val active = words.isNotEmpty()
@@ -119,7 +131,7 @@ fun KeywordBlockerScreen(
     var confirmClear by remember { mutableStateOf(false) }
     var pinPrompt by remember { mutableStateOf(false) }
     var pin by remember { mutableStateOf("") }
-    var pendingPreset by remember { mutableStateOf<KeywordPreset?>(null) }
+    var pendingPreset by remember { mutableStateOf<PendingPreset?>(null) }
 
     fun clearWords() {
         if (settings.pinProtectionEnabled) {
@@ -133,7 +145,7 @@ fun KeywordBlockerScreen(
         containerColor = DarkBackground,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Keyword Blocker",
+                title = stringResource(R.string.kwb_title),
                 onBack = onBack,
             )
         },
@@ -179,14 +191,14 @@ fun KeywordBlockerScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Block by keyword",
+                                text = stringResource(R.string.kwb_head),
                                 fontSize = 15.scaledSp,
                                 fontWeight = FontWeight.Bold,
                                 color = DarkTextPrimary,
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "When a blocked word appears in a URL, search bar, or on-screen text, the Accessibility Service redirects away from the content.",
+                                text = stringResource(R.string.kwb_head_body),
                                 fontSize = 11.scaledSp,
                                 lineHeight = 18.scaledSp,
                                 color = DarkTextSecondary,
@@ -223,7 +235,7 @@ fun KeywordBlockerScreen(
                                         .background(if (active) Color(0xFF10B981) else DarkTextMuted),
                                 )
                                 Text(
-                                    text = if (active) "Active" else "Inactive",
+                                    text = stringResource(if (active) R.string.pp_active else R.string.kwb_inactive),
                                     fontSize = 15.scaledSp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (active) Color(0xFF34D399) else DarkTextSecondary,
@@ -231,8 +243,14 @@ fun KeywordBlockerScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = if (active) "${words.size} keyword${if (words.size == 1) "" else "s"} on the block list"
-                                else "Add keywords below to start filtering content",
+                                text = if (active) {
+                                    stringResource(
+                                        if (words.size == 1) R.string.kwb_n_one else R.string.kwb_n_many,
+                                        words.size,
+                                    )
+                                } else {
+                                    stringResource(R.string.kwb_empty)
+                                },
                                 fontSize = 11.scaledSp,
                                 color = DarkTextSecondary,
                             )
@@ -273,7 +291,7 @@ fun KeywordBlockerScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (active) "Manage Keywords" else "Add Keywords",
+                        text = stringResource(if (active) R.string.kwb_manage else R.string.kwb_add),
                         fontSize = 15.scaledSp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
@@ -288,7 +306,7 @@ fun KeywordBlockerScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            text = "Clear all keywords",
+                            text = stringResource(R.string.kwb_clear_link),
                             color = Color(0xFFEF4444),
                             fontSize = 13.scaledSp,
                         )
@@ -312,7 +330,7 @@ fun KeywordBlockerScreen(
                         ) {
                             Icon(Icons.Outlined.Lock, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(16.dp))
                             Text(
-                                "Locked — block is active. Keywords cannot be removed until it ends.",
+                                stringResource(R.string.kwb_locked),
                                 color = Color(0xFFFBBF24),
                                  fontSize = 11.scaledSp,
                             )
@@ -325,7 +343,7 @@ fun KeywordBlockerScreen(
             item {
                 Column(modifier = Modifier.padding(top = 8.dp)) {
                     Text(
-                        text = "QUICK PRESETS",
+                        text = stringResource(R.string.kwb_presets),
                     fontSize = 11.scaledSp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.scaledSp,
@@ -333,7 +351,7 @@ fun KeywordBlockerScreen(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Tap a category to add a curated set of keywords. You can edit the full list anytime.",
+                        text = stringResource(R.string.kwb_presets_hint),
                         fontSize = 12.scaledSp,
                         color = DarkTextMuted,
                     )
@@ -353,11 +371,23 @@ fun KeywordBlockerScreen(
                         .background(DarkCard)
                         .border(1.dp, DarkBorder, RoundedCornerShape(16.dp))
                         .clickable {
+                            val presetLabel = context.getString(preset.labelRes)
                             if (allAdded) {
-                                pendingPreset = preset.copy(description = "Every keyword in this preset is already on your block list.")
+                                pendingPreset = PendingPreset(
+                                    label = presetLabel,
+                                    description = context.getString(R.string.kwb_pre_every),
+                                    words = emptyList(),
+                                )
                             } else {
-                                pendingPreset = preset.copy(
-                                    description = "Adds ${additions.size} keyword${if (additions.size == 1) "" else "s"} to your block list: ${additions.take(5).joinToString(", ")}${if (additions.size > 5) "…" else ""}",
+                                val sample = additions.take(5).joinToString(", ") +
+                                    if (additions.size > 5) "…" else ""
+                                pendingPreset = PendingPreset(
+                                    label = presetLabel,
+                                    description = context.getString(
+                                        if (additions.size == 1) R.string.kwb_pre_adds_one else R.string.kwb_pre_adds_many,
+                                        additions.size,
+                                        sample,
+                                    ),
                                     words = additions,
                                 )
                             }
@@ -371,21 +401,28 @@ fun KeywordBlockerScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = preset.label,
+                                text = stringResource(preset.labelRes),
                                 fontSize = 15.scaledSp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = DarkTextPrimary,
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = preset.description,
+                                text = stringResource(preset.descriptionRes),
                                 fontSize = 11.scaledSp,
                                 lineHeight = 17.scaledSp,
                                 color = DarkTextSecondary,
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = if (allAdded) "All added ✓" else "+${preset.words.size} keywords",
+                                text = if (allAdded) {
+                                    stringResource(R.string.kwb_all_added)
+                                } else {
+                                    stringResource(
+                                        if (additions.size == 1) R.string.kwb_plus_one else R.string.kwb_plus_many,
+                                        additions.size,
+                                    )
+                                },
                                 fontSize = 11.scaledSp,
                                 fontWeight = FontWeight.Medium,
                                 color = if (allAdded) Color(0xFF10B981) else BrandPrimary,
@@ -424,7 +461,7 @@ fun KeywordBlockerScreen(
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = "Keyword detection runs entirely on-device. Nothing is sent to the cloud. Accessibility service is required.",
+                        text = stringResource(R.string.kwb_foot),
                         fontSize = 12.scaledSp,
                         lineHeight = 16.scaledSp,
                         color = DarkTextMuted,
@@ -454,8 +491,8 @@ fun KeywordBlockerScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Clear all keywords?") },
-            text = { Text("Removes all ${words.size} keywords from the block list. This cannot be undone.") },
+            title = { Text(stringResource(R.string.kwb_clear_title)) },
+            text = { Text(stringResource(if (words.size == 1) R.string.kwb_clear_msg_one else R.string.kwb_clear_msg_many, words.size)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -464,12 +501,12 @@ fun KeywordBlockerScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                 ) {
-                    Text("Clear All", color = Color.White)
+                    Text(stringResource(R.string.kw_clear_all), color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmClear = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -481,14 +518,14 @@ fun KeywordBlockerScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Defense Password Required") },
+            title = { Text(stringResource(R.string.kw_pin_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Enter your defense password to clear blocked keywords.", fontSize = 13.scaledSp)
+                    Text(stringResource(R.string.kwb_pin_msg), fontSize = 13.scaledSp)
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it },
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.sb_pwd_label)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
@@ -514,12 +551,12 @@ fun KeywordBlockerScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                 ) {
-                    Text("Clear", color = Color.White)
+                    Text(stringResource(R.string.settings_clear), color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pinPrompt = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -533,8 +570,8 @@ fun KeywordBlockerScreen(
             textContentColor = DarkTextSecondary,
             title = {
                 Text(
-                    if (preset.words.isEmpty()) "${preset.label} already added"
-                    else "Add ${preset.label}?",
+                    if (preset.words.isEmpty()) stringResource(R.string.kwb_pre_already, preset.label)
+                    else stringResource(R.string.kwb_pre_add_q, preset.label),
                 )
             },
             text = { Text(preset.description, fontSize = 13.scaledSp) },
@@ -547,13 +584,13 @@ fun KeywordBlockerScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     ) {
-                        Text("Add", color = Color.White)
+                        Text(stringResource(R.string.sb_add), color = Color.White)
                     }
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingPreset = null }) {
-                    Text(if (preset.words.isEmpty()) "Close" else "Cancel", color = DarkTextSecondary)
+                    Text(stringResource(if (preset.words.isEmpty()) R.string.home_close else R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )

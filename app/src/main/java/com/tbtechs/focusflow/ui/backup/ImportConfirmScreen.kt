@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.backup
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -97,6 +99,7 @@ fun ImportConfirmScreen(
     onCancel: () -> Unit,
 ) {
     val isRestoring = importState == ImportState.Restoring
+    val inProgressLabel = stringResource(R.string.ib_progress)
     val canCancel = !isRestoring
     var replaceTasks by remember(pendingEnvelope) { mutableStateOf(false) }
     val enrichmentCandidates =
@@ -125,7 +128,7 @@ fun ImportConfirmScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Import backup",
+                        text = stringResource(R.string.ib_title),
                         color = DarkTextPrimary,
                         fontSize = 18.scaledSp,
                         fontWeight = FontWeight.Bold,
@@ -138,7 +141,7 @@ fun ImportConfirmScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
-                            contentDescription = "Cancel import",
+                            contentDescription = stringResource(R.string.ib_cancel_cd),
                             tint = if (canCancel) DarkTextPrimary else DarkTextMuted,
                         )
                     }
@@ -158,13 +161,16 @@ fun ImportConfirmScreen(
         ) {
             pendingEnvelope?.let { envelope ->
                 ImportHeroCard()
-                ImportSectionLabel("THIS FILE CONTAINS")
+                ImportSectionLabel(stringResource(R.string.ib_contains))
                 BackupSummaryCard(envelope = envelope)
                 (importState as? ImportState.PendingConfirm)
                     ?.takeIf { it.isBundle }
                     ?.let { bundle ->
                         Text(
-                            text = "Bundle · ${bundle.bundleImageCount} images",
+                            text = stringResource(
+                                if (bundle.bundleImageCount == 1) R.string.ib_bundle_one else R.string.ib_bundle_many,
+                                bundle.bundleImageCount,
+                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 4.dp),
@@ -174,8 +180,11 @@ fun ImportConfirmScreen(
                         )
                     }
                 Text(
-                    text = "Exported ${envelope.exportedAtHuman.ifBlank { "Unknown" }} · " +
-                        "App version ${envelope.appVersion?.takeIf(String::isNotBlank) ?: "Unknown"}",
+                    text = stringResource(
+                        R.string.ib_exported,
+                        envelope.exportedAtHuman.ifBlank { stringResource(R.string.ib_unknown) },
+                        envelope.appVersion?.takeIf(String::isNotBlank) ?: stringResource(R.string.ib_unknown),
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 4.dp),
@@ -195,7 +204,7 @@ fun ImportConfirmScreen(
                     )
                 }
 
-                ImportSectionLabel("IMPORT BEHAVIOR")
+                ImportSectionLabel(stringResource(R.string.ib_behavior))
                 ImportBehaviorCard(
                     replaceTasks = replaceTasks,
                     enabled = importState is ImportState.PendingConfirm,
@@ -229,9 +238,9 @@ fun ImportConfirmScreen(
                     )
                     Text(
                         text = when (importState) {
-                            ImportState.Reading -> "Reading backup…"
-                            ImportState.Restoring -> "Restoring backup…"
-                            else -> "No backup is ready to import."
+                            ImportState.Reading -> stringResource(R.string.ib_reading)
+                            ImportState.Restoring -> stringResource(R.string.ib_restoring_msg)
+                            else -> stringResource(R.string.ib_none)
                         },
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         color = DarkTextSecondary,
@@ -252,12 +261,12 @@ fun ImportConfirmScreen(
                     CircularProgressIndicator(
                         modifier = Modifier
                             .size(22.dp)
-                            .semantics { stateDescription = "In progress" },
+                            .semantics { stateDescription = inProgressLabel },
                         color = BrandPrimary,
                         strokeWidth = 2.dp,
                     )
                     Text(
-                        text = "Reading backup…",
+                        text = stringResource(R.string.ib_reading),
                         color = DarkTextSecondary,
                         fontSize = 14.scaledSp,
                     )
@@ -288,7 +297,7 @@ fun ImportConfirmScreen(
                         CircularProgressIndicator(
                             modifier = Modifier
                                 .size(19.dp)
-                                .semantics { stateDescription = "In progress" },
+                                .semantics { stateDescription = inProgressLabel },
                             color = DarkTextPrimary,
                             strokeWidth = 2.dp,
                         )
@@ -296,9 +305,9 @@ fun ImportConfirmScreen(
                     }
                     Text(
                         text = when {
-                            isRestoring -> "Restoring…"
-                            replaceTasks -> "Replace & Import"
-                            else -> "Merge & Import"
+                            isRestoring -> stringResource(R.string.ib_restoring)
+                            replaceTasks -> stringResource(R.string.ib_replace_btn)
+                            else -> stringResource(R.string.ib_merge_btn)
                         },
                         fontWeight = FontWeight.Bold,
                     )
@@ -315,7 +324,7 @@ fun ImportConfirmScreen(
                             contentColor = DarkTextPrimary,
                         ),
                     ) {
-                        Text("Cancel", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.def_cancel), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -328,7 +337,7 @@ fun ImportConfirmScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Could not restore backup", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.ib_err_title), fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     text = error.message,
@@ -339,7 +348,7 @@ fun ImportConfirmScreen(
             },
             confirmButton = {
                 TextButton(onClick = onResetImport) {
-                    Text("OK", color = BrandPrimary)
+                    Text(stringResource(R.string.def_ok), color = BrandPrimary)
                 }
             },
         )
@@ -354,29 +363,29 @@ fun ImportConfirmScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Backup restored", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.ib_done_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("${success.tasksImported} tasks imported.")
-                    Text("${success.tasksSkipped} tasks skipped.")
+                    Text(stringResource(R.string.ib_done_tasks, success.tasksImported))
+                    Text(stringResource(R.string.ib_done_skipped, success.tasksSkipped))
                     if (success.subtasksImported > 0) {
-                        Text("${success.subtasksImported} subtasks imported.")
+                        Text(stringResource(R.string.ib_done_subtasks, success.subtasksImported))
                     }
                     if (success.tasksEnriched > 0) {
-                        Text("${success.tasksEnriched} existing tasks enriched.")
+                        Text(stringResource(R.string.ib_done_enriched, success.tasksEnriched))
                     }
                     if (success.imagesStored > 0) {
-                        Text("${success.imagesStored} images stored.")
+                        Text(stringResource(R.string.ib_done_images, success.imagesStored))
                     }
                     if (success.photosReused > 0) {
-                        Text("${success.photosReused} pictures reused from items with the same name.")
+                        Text(stringResource(R.string.ib_done_reused, success.photosReused))
                     }
                     if (success.warnings.isNotEmpty()) {
                         Text(
                             text = if (success.warnings.size == 1) {
-                                "1 note"
+                                stringResource(R.string.ib_notes_one)
                             } else {
-                                "${success.warnings.size} notes"
+                                stringResource(R.string.ib_notes_many, success.warnings.size)
                             },
                             color = DarkTextSecondary,
                             fontSize = 13.scaledSp,
@@ -405,7 +414,7 @@ fun ImportConfirmScreen(
                         onDone()
                     },
                 ) {
-                    Text("Done", color = BrandPrimary)
+                    Text(stringResource(R.string.photo_mgmt_done), color = BrandPrimary)
                 }
             },
         )
@@ -441,14 +450,14 @@ private fun ImportHeroCard() {
                 )
             }
             Text(
-                text = "FocusFlow backup",
+                text = stringResource(R.string.ib_hero),
                 color = DarkTextPrimary,
                 fontSize = 22.scaledSp,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = "Review what will be brought onto this device before anything changes.",
+                text = stringResource(R.string.ib_hero_body),
                 color = DarkTextSecondary,
                 fontSize = 13.scaledSp,
                 lineHeight = 20.scaledSp,
@@ -514,7 +523,7 @@ private fun ImportWarningCard(
                 if (warnings.size > COLLAPSED_WARNING_COUNT) {
                     TextButton(onClick = { expanded = !expanded }) {
                         Text(
-                            if (expanded) "Show fewer" else "Show ${warnings.size - COLLAPSED_WARNING_COUNT} more",
+                            if (expanded) stringResource(R.string.ib_fewer) else stringResource(R.string.ib_more, warnings.size - COLLAPSED_WARNING_COUNT),
                             color = BrandPrimary,
                             fontSize = 12.scaledSp,
                         )
@@ -532,6 +541,8 @@ private fun EnrichExistingSubtasksCard(
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
+    val selectedLabel = stringResource(R.string.settings_selected)
+    val notSelectedLabel = stringResource(R.string.ib_not_selected)
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(10.dp),
@@ -548,7 +559,7 @@ private fun EnrichExistingSubtasksCard(
                     onValueChange = onCheckedChange,
                 )
                 .semantics {
-                    stateDescription = if (checked) "Selected" else "Not selected"
+                    stateDescription = if (checked) selectedLabel else notSelectedLabel
                 }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -560,7 +571,7 @@ private fun EnrichExistingSubtasksCard(
                 enabled = enabled,
             )
             Text(
-                text = "Add subtasks to $count existing tasks that have none",
+                text = stringResource(if (count == 1) R.string.ib_enrich_one else R.string.ib_enrich_many, count),
                 modifier = Modifier.weight(1f),
                 color = DarkTextPrimary,
                 fontSize = 14.scaledSp,
@@ -577,6 +588,8 @@ private fun ImportBehaviorCard(
     enabled: Boolean,
     onReplaceTasksChange: (Boolean) -> Unit,
 ) {
+    val replaceLabel = stringResource(R.string.ib_replace)
+    val mergeLabel = stringResource(R.string.ib_merge)
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(10.dp),
@@ -594,9 +607,9 @@ private fun ImportBehaviorCard(
                 )
                 .semantics {
                     stateDescription = if (replaceTasks) {
-                        "Replace all existing tasks"
+                        replaceLabel
                     } else {
-                        "Merge with existing tasks"
+                        mergeLabel
                     }
                 }
                 .padding(12.dp),
@@ -609,9 +622,9 @@ private fun ImportBehaviorCard(
             ) {
                 Text(
                     text = if (replaceTasks) {
-                        "Replace all existing tasks"
+                        replaceLabel
                     } else {
-                        "Merge with existing tasks"
+                        mergeLabel
                     },
                     color = DarkTextPrimary,
                     fontSize = 15.scaledSp,
@@ -619,11 +632,9 @@ private fun ImportBehaviorCard(
                 )
                 Text(
                     text = if (replaceTasks) {
-                        "Current tasks will be deleted before backup tasks are restored. " +
-                            "Portable settings are still merged."
+                        stringResource(R.string.ib_replace_desc)
                     } else {
-                        "Existing task IDs are kept. New tasks are added, and portable settings " +
-                            "are merged without clearing other current settings."
+                        stringResource(R.string.ib_merge_desc)
                     },
                     color = DarkTextSecondary,
                     fontSize = 13.scaledSp,
@@ -668,8 +679,7 @@ private fun DestructiveImportWarning() {
             )
             Text(
                 modifier = Modifier.weight(1f),
-                text = "This permanently deletes all current tasks. Replacement is blocked " +
-                    "while a Focus Session is active.",
+                text = stringResource(R.string.ib_danger),
                 color = DarkTextPrimary,
                 fontSize = 13.scaledSp,
                 lineHeight = 19.scaledSp,
@@ -692,8 +702,14 @@ private fun BackupSummaryCard(envelope: BackupEnvelope) {
         Column(modifier = Modifier.padding(horizontal = 12.dp)) {
             if (subtaskCount > 0) {
                 Text(
-                    text = "${envelope.summary.taskCount} tasks · $subtaskCount subtasks · $imageCount images" +
-                        if (photoSlotCount > 0) " · $photoSlotCount photo slots" else "",
+                    text = buildList {
+                        add(countLabel(R.string.ib_sum_t_one, R.string.ib_sum_t_many, envelope.summary.taskCount))
+                        add(countLabel(R.string.ib_sum_s_one, R.string.ib_sum_s_many, subtaskCount))
+                        add(countLabel(R.string.ib_sum_i_one, R.string.ib_sum_i_many, imageCount))
+                        if (photoSlotCount > 0) {
+                            add(countLabel(R.string.ib_sum_p_one, R.string.ib_sum_p_many, photoSlotCount))
+                        }
+                    }.joinToString(" · "),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 12.dp),
@@ -705,31 +721,31 @@ private fun BackupSummaryCard(envelope: BackupEnvelope) {
             }
             BackupSummaryRow(
                 icon = Icons.Outlined.Description,
-                label = "Tasks",
+                label = stringResource(R.string.ib_l_tasks),
                 value = envelope.summary.taskCount.toString(),
             )
             HorizontalDivider(color = DarkBorder.copy(alpha = 0.6f))
             BackupSummaryRow(
                 icon = Icons.Outlined.Settings,
-                label = "Settings fields",
+                label = stringResource(R.string.ib_l_settings),
                 value = envelope.settings.size.toString(),
             )
             HorizontalDivider(color = DarkBorder.copy(alpha = 0.6f))
             BackupSummaryRow(
                 icon = Icons.Outlined.Block,
-                label = "Blocked words",
+                label = stringResource(R.string.ib_l_words),
                 value = envelope.summary.blockedWordCount.toString(),
             )
             HorizontalDivider(color = DarkBorder.copy(alpha = 0.6f))
             BackupSummaryRow(
                 icon = Icons.Outlined.AccessTime,
-                label = "Schedule windows",
+                label = stringResource(R.string.ib_l_sched),
                 value = envelope.summary.greyoutWindowCount.toString(),
             )
             HorizontalDivider(color = DarkBorder.copy(alpha = 0.6f))
             BackupSummaryRow(
                 icon = Icons.Outlined.Timer,
-                label = "Daily allowances",
+                label = stringResource(R.string.ib_l_allow),
                 value = envelope.summary.dailyAllowanceCount.toString(),
             )
         }
@@ -737,6 +753,10 @@ private fun BackupSummaryCard(envelope: BackupEnvelope) {
 }
 
 private const val COLLAPSED_WARNING_COUNT = 3
+
+@Composable
+private fun countLabel(@androidx.annotation.StringRes one: Int, @androidx.annotation.StringRes many: Int, count: Int): String =
+    stringResource(if (count == 1) one else many, count)
 
 @Composable
 private fun BackupSummaryRow(

@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.R
 import android.app.Activity
 import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
@@ -7,6 +8,7 @@ import android.content.Context
 import android.content.pm.LauncherApps
 import android.os.Bundle
 import android.widget.Toast
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import com.tbtechs.focusflow.enforcement.HomePinnedItems.Entry
 import com.tbtechs.focusflow.enforcement.HomePinnedItems.Kind
 import com.tbtechs.focusflow.enforcement.HomePinnedItems.Status
@@ -65,14 +67,14 @@ class PinShortcutActivity : Activity() {
                             .putString(HomePinnedItems.PREF_KEY, HomePinnedItems.serialize(outcome.items))
                             .apply()
                         request.accept()
-                        Toast.makeText(this, "Added to home", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, AppLanguage.localized(this).getString(R.string.nt_added_home), Toast.LENGTH_SHORT).show()
                     }
                     Status.DUPLICATE -> {
                         request.accept()
-                        Toast.makeText(this, "Already on your home screen", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, AppLanguage.localized(this).getString(R.string.nt_already_home), Toast.LENGTH_SHORT).show()
                     }
                     Status.FULL ->
-                        Toast.makeText(this, "Home is full. Remove one first.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, AppLanguage.localized(this).getString(R.string.nt_home_full_one), Toast.LENGTH_LONG).show()
                 }
                 finish()
             }
@@ -100,7 +102,7 @@ class PinShortcutActivity : Activity() {
             .setPositiveButton("Add") { _, _ ->
                 val current = HomeWidgetEntries.parse(prefs.getString(HomeWidgetEntries.PREF_KEY, null))
                 if (current.size >= HomeWidgetEntries.MAX_WIDGETS) {
-                    Toast.makeText(this, "Home is full. Remove a widget first.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, AppLanguage.localized(this).getString(R.string.nt_home_full_widget), Toast.LENGTH_LONG).show()
                 } else {
                     val host = HomeWidgetHost.create(this)
                     val id = try { host.allocateAppWidgetId() } catch (_: Exception) { -1 }
@@ -117,10 +119,10 @@ class PinShortcutActivity : Activity() {
                         prefs.edit()
                             .putString(HomeWidgetEntries.PREF_KEY, HomeWidgetEntries.serialize(outcome.items))
                             .apply()
-                        Toast.makeText(this, "Widget added to home", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, AppLanguage.localized(this).getString(R.string.nt_widget_added), Toast.LENGTH_SHORT).show()
                     } else {
                         if (id >= 0) try { host.deleteAppWidgetId(id) } catch (_: Exception) {}
-                        Toast.makeText(this, "Couldn't add that widget.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, AppLanguage.localized(this).getString(R.string.nt_widget_fail), Toast.LENGTH_SHORT).show()
                     }
                 }
                 finish()

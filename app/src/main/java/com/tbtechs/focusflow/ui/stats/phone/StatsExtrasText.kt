@@ -9,7 +9,7 @@ import com.tbtechs.focusflow.analytics.phone.DayCoverage
 import com.tbtechs.focusflow.analytics.phone.DayPoint
 import com.tbtechs.focusflow.analytics.phone.PhonePeriod
 import com.tbtechs.focusflow.analytics.phone.PhoneReport
-import com.tbtechs.focusflow.analytics.phone.PhoneText
+import com.tbtechs.focusflow.R
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -43,11 +43,11 @@ internal fun showWeekdayChart(days: List<DayPoint>): Boolean =
 internal fun highestWeekday(avgs: List<WeekdayAverage>): WeekdayAverage? =
     avgs.filter { it.avgMs != null }.maxWithOrNull(compareBy<WeekdayAverage> { it.avgMs }.thenByDescending { it.day.value })
 
-internal fun weekdayBarPoints(avgs: List<WeekdayAverage>): List<DayBarPoint> {
+internal fun weekdayBarPoints(f: PhoneFmt, avgs: List<WeekdayAverage>): List<DayBarPoint> {
     val top = highestWeekday(avgs)?.day
     return avgs.map { a ->
         DayBarPoint(
-            label = a.day.getDisplayName(TextStyle.NARROW, Locale.ENGLISH),
+            label = a.day.getDisplayName(TextStyle.NARROW, f.locale),
             value = (a.avgMs ?: 0L).toFloat(),
             dimmed = a.avgMs == null || a.days < WEEKDAY_MIN_SAMPLES,
             highlighted = a.day == top,
@@ -55,69 +55,80 @@ internal fun weekdayBarPoints(avgs: List<WeekdayAverage>): List<DayBarPoint> {
     }
 }
 
-internal fun weekdayCaption(avgs: List<WeekdayAverage>): String? {
+internal fun weekdayCaption(f: PhoneFmt, avgs: List<WeekdayAverage>): String? {
     val top = highestWeekday(avgs) ?: return null
-    val name = top.day.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-    return "Highest on ${name}s · ${PhoneText.duration(top.avgMs ?: 0L)} on average"
+    val name = top.day.getDisplayName(TextStyle.FULL, f.locale)
+    return f.text(R.string.ph_highest_on, name, f.duration(top.avgMs ?: 0L))
 }
 
 // ---------------------------------------------------------------------------------------------- part of the day
 
-private fun periodHours(p: PhonePeriod): String = when (p) {
-    PhonePeriod.MORNING -> "5 AM – 12 PM"
-    PhonePeriod.AFTERNOON -> "12 – 5 PM"
-    PhonePeriod.EVENING -> "5 – 10 PM"
-    PhonePeriod.LATE_NIGHT -> "10 PM – 5 AM"
-}
+/** The name of a part of the day; the enum's own English label is only a code. */
+internal fun periodName(f: PhoneFmt, p: PhonePeriod): String = f.text(
+    when (p) {
+        PhonePeriod.MORNING -> R.string.stats_period_morning
+        PhonePeriod.AFTERNOON -> R.string.stats_period_afternoon
+        PhonePeriod.EVENING -> R.string.stats_period_evening
+        PhonePeriod.LATE_NIGHT -> R.string.stats_period_late_night
+    },
+)
+
+private fun periodHours(f: PhoneFmt, p: PhonePeriod): String = f.text(
+    when (p) {
+        PhonePeriod.MORNING -> R.string.ph_period_morning_hours
+        PhonePeriod.AFTERNOON -> R.string.ph_period_afternoon_hours
+        PhonePeriod.EVENING -> R.string.ph_period_evening_hours
+        PhonePeriod.LATE_NIGHT -> R.string.ph_period_late_night_hours
+    },
+)
 
 /** Screen-on time split across morning / afternoon / evening / late night; empty when there is no screen time. */
-internal fun partOfDayRows(hourlyMs: List<Long>, window: String): List<TopAppRow> {
+internal fun partOfDayRows(f: PhoneFmt, hourlyMs: List<Long>, window: String): List<TopAppRow> {
     val perPeriod = LongArray(PhonePeriod.entries.size)
     hourlyMs.forEachIndexed { hour, ms -> if (hour in 0..23) perPeriod[PhonePeriod.of(hour).ordinal] += ms.coerceAtLeast(0L) }
     val total = perPeriod.sum()
     if (total <= 0L) return emptyList()
-    val suffix = if (isSingleDay(window)) "" else " a day"
     return PhonePeriod.entries.map { p ->
         val ms = perPeriod[p.ordinal]
         val share = ms * 100.0 / total
         TopAppRow(
-            title = p.label + " · " + periodHours(p),
-            subtitle = PhoneText.duration(ms) + suffix,
+            title = periodName(f, p) + " · " + periodHours(f, p),
+            subtitle = if (isSingleDay(window)) f.duration(ms) else f.text(R.string.ph_a_day, f.duration(ms)),
             fraction = (share / 100.0).toFloat().coerceIn(0f, 1f),
-            trailing = PhoneText.percent(share.roundToInt()),
+            trailing = f.percent(share.roundToInt()),
         )
     }
 }
 
 // ---------------------------------------------------------------------------------------------- share summary
 
-internal fun windowPhrase(window: String): String = when (window) {
-    ANALYTICS_TODAY -> "today"
-    ANALYTICS_YESTERDAY -> "yesterday"
-    ANALYTICS_WEEK -> "this week"
-    ANALYTICS_THREE_MONTHS -> "over 3 months"
-    ANALYTICS_ALL_TIME -> "all time"
+internal fun windowPhrase(f: PhoneFmt, window: String): String = when (window) {
+    ANALYTICS_TODAY -> f.text(R.string.ph_window_today)
+    ANALYTICS_YESTERDAY -> f.text(R.string.ph_window_yesterday)
+    ANALYTICS_WEEK -> f.text(R.string.ph_window_week)
+    ANALYTICS_THREE_MONTHS -> f.text(R.string.ph_window_three_months)
+    ANALYTICS_ALL_TIME -> f.text(R.string.ph_window_all_time)
     else -> ""
 }
 
 /** A short plain-text summary the person can send to someone. Only lines with real data are included. */
-internal fun shareSummaryText(report: PhoneReport, window: String): String {
-    val start = PhoneText.weekdayDate(report.range.start)
-    val end = PhoneText.weekdayDate(report.range.end)
+internal fun shareSummaryText(f: PhoneFmt, report: PhoneReport, window: String): String {
+    val start = f.weekdayDate(report.range.start)
+    val end = f.weekdayDate(report.range.end)
     val range = if (report.range.start == report.range.end) start else "$start – $end"
-    val phrase = windowPhrase(window)
+    val phrase = windowPhrase(f, window)
     val lines = mutableListOf<String>()
-    lines += "My phone" + (if (phrase.isEmpty()) "" else " $phrase") + " ($range)"
+    lines += if (phrase.isEmpty()) f.text(R.string.ph_share_header, range) else f.text(R.string.ph_share_header_window, phrase, range)
 
-    val hero = screenTimeHero(report.screenTime, window)
-    if (hero.value != "—") lines += "Screen time: ${hero.value} ${hero.caption}"
+    val hero = screenTimeHero(f, report.screenTime, window)
+    if (hero.value != "—") lines += f.text(R.string.ph_share_screen, hero.value, hero.caption)
 
-    unlocksHero(report.behaviour, window)?.let { lines += "Phone: ${it.value} ${it.caption}" }
+    unlocksHero(f, report.behaviour, window)?.let { lines += f.text(R.string.ph_share_phone, it.value, it.caption) }
 
     val top = report.apps.apps.filter { it.totalMs > 0L }.take(3)
-    if (top.isNotEmpty()) lines += "Most used: " + top.joinToString(", ") { "${it.appName} (${PhoneText.duration(it.totalMs)})" }
+    if (top.isNotEmpty()) lines += f.text(R.string.ph_share_most_used, top.joinToString(", ") { "${it.appName} (${f.duration(it.totalMs)})" })
 
-    busiestCaption(report.screenTime.peakHour, window)?.let { lines += it }
-    lines += "Shared from FocusFlow"
+    busiestCaption(f, report.screenTime.peakHour, window)?.let { lines += it }
+    lines += f.text(R.string.ph_share_footer)
     return lines.joinToString("\n")
 }

@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.profile
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,6 +81,7 @@ fun PasswordProtectionScreen(
     onBack: () -> Unit,
 ) {
     val dimensions = LocalFocusFlowDimensions.current
+    val context = LocalContext.current
     val settings by settingsViewModel.settings.collectAsState()
     var focusSet by remember { mutableStateOf(focusPinManager.isPinSet()) }
     var modal by remember { mutableStateOf<PasswordModal?>(null) }
@@ -93,7 +97,7 @@ fun PasswordProtectionScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Password Protection",
+                        text = stringResource(R.string.pp_title),
                         fontSize = 18.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
@@ -103,7 +107,7 @@ fun PasswordProtectionScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.Outlined.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.perm_back),
                             tint = DarkTextPrimary,
                         )
                     }
@@ -151,14 +155,14 @@ fun PasswordProtectionScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Dual-layer security",
+                            text = stringResource(R.string.pp_dual_title),
                             fontSize = 15.scaledSp,
                             fontWeight = FontWeight.Bold,
                             color = DarkTextPrimary,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Focus Session Password locks in-progress sessions. Defense Password secures your block lists, settings, and prevents disabling protection.",
+                            text = stringResource(R.string.pp_dual_body),
                             fontSize = 13.scaledSp,
                             lineHeight = 18.scaledSp,
                             color = DarkTextSecondary,
@@ -169,54 +173,58 @@ fun PasswordProtectionScreen(
 
             // Defense Password Card
             PasswordCard(
-                title = "Defense Password",
+                title = stringResource(R.string.pp_def_title),
                 isSet = settings.pinProtectionEnabled,
-                badge = if (settings.pinProtectionEnabled) "Active" else "Not set",
+                badge = if (settings.pinProtectionEnabled) stringResource(R.string.pp_active) else stringResource(R.string.pp_not_set),
                 description = if (settings.pinProtectionEnabled) {
-                    "Secured — required to disable protection, clear blocks, or uninstall protected apps."
+                    stringResource(R.string.pp_def_on)
                 } else {
-                    "Not set — defense settings and block lists can be modified without authentication."
+                    stringResource(R.string.pp_def_off)
                 },
                 onSet = { modal = PasswordModal.Setup(PinType.DEFENSE) },
                 onChange = {
                     modal = PasswordModal.Verify(
                         PinType.DEFENSE,
-                        "Verify Current Password",
-                        "Enter your current Defense Password to change it.",
+                        context.getString(R.string.pp_verify_current),
+                        context.getString(R.string.pp_verify_def_change),
+                        isRemove = false,
                     )
                 },
                 onRemove = {
                     modal = PasswordModal.Verify(
                         PinType.DEFENSE,
-                        "Remove Defense Password",
-                        "Enter your current Defense Password to remove it.",
+                        context.getString(R.string.pp_remove_def_title),
+                        context.getString(R.string.pp_remove_def_desc),
+                        isRemove = true,
                     )
                 },
             )
 
             // Focus Session Password Card
             PasswordCard(
-                title = "Focus Session Password",
+                title = stringResource(R.string.pp_focus_title),
                 isSet = focusSet,
-                badge = if (focusSet) "Active" else "Not set",
+                badge = if (focusSet) stringResource(R.string.pp_active) else stringResource(R.string.pp_not_set),
                 description = if (focusSet) {
-                    "Secured — required to end an active focus session before the timer completes."
+                    stringResource(R.string.pp_focus_on)
                 } else {
-                    "Not set — focus sessions can be ended freely at any time."
+                    stringResource(R.string.pp_focus_off)
                 },
                 onSet = { modal = PasswordModal.Setup(PinType.FOCUS) },
                 onChange = {
                     modal = PasswordModal.Verify(
                         PinType.FOCUS,
-                        "Verify Current Password",
-                        "Enter your current Focus Session Password to change it.",
+                        context.getString(R.string.pp_verify_current),
+                        context.getString(R.string.pp_verify_focus_change),
+                        isRemove = false,
                     )
                 },
                 onRemove = {
                     modal = PasswordModal.Verify(
                         PinType.FOCUS,
-                        "Remove Focus Session Password",
-                        "Enter your current Focus Session Password to remove it.",
+                        context.getString(R.string.pp_remove_focus_title),
+                        context.getString(R.string.pp_remove_focus_desc),
+                        isRemove = true,
                     )
                 },
             )
@@ -256,7 +264,7 @@ fun PasswordProtectionScreen(
             description = active.description,
             verify = { raw -> if (active.pinType == PinType.FOCUS) focusPinManager.verifyPin(raw) else settingsViewModel.verifyPin(raw) },
             onVerified = { verifiedPin ->
-                modal = if (active.title.startsWith("Remove")) {
+                modal = if (active.isRemove) {
                     PasswordModal.Remove(active.pinType, verifiedPin)
                 } else {
                     if (active.pinType == PinType.FOCUS) {
@@ -275,8 +283,8 @@ fun PasswordProtectionScreen(
                 containerColor = DarkCard,
                 titleContentColor = DarkTextPrimary,
                 textContentColor = DarkTextSecondary,
-                title = { Text("Remove ${active.pinType.label} Password?") },
-                text = { Text("This removes password authentication. Features will no longer be locked behind this password.", fontSize = 13.scaledSp) },
+                title = { Text(stringResource(if (active.pinType == PinType.FOCUS) R.string.pp_confirm_focus else R.string.pp_confirm_def)) },
+                text = { Text(stringResource(R.string.pp_confirm_body), fontSize = 13.scaledSp) },
                 confirmButton = {
                     Button(
                         onClick = {
@@ -292,12 +300,12 @@ fun PasswordProtectionScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     ) {
-                        Text("Remove", color = Color.White)
+                        Text(stringResource(R.string.def_remove), color = Color.White)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { modal = null }) {
-                        Text("Cancel", color = DarkTextSecondary)
+                        Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                     }
                 },
             )
@@ -308,7 +316,7 @@ fun PasswordProtectionScreen(
 
 private sealed interface PasswordModal {
     data class Setup(val pinType: PinType) : PasswordModal
-    data class Verify(val pinType: PinType, val title: String, val description: String) : PasswordModal
+    data class Verify(val pinType: PinType, val title: String, val description: String, val isRemove: Boolean) : PasswordModal
     data class Remove(val pinType: PinType, val verifiedHash: String) : PasswordModal
 }
 
@@ -383,7 +391,7 @@ private fun PasswordCard(
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Set Password", fontWeight = FontWeight.SemiBold, color = Color.White)
+                        Text(stringResource(R.string.pin_btn_set), fontWeight = FontWeight.SemiBold, color = Color.White)
                     }
                 } else {
                     Button(
@@ -392,7 +400,7 @@ private fun PasswordCard(
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Change", fontWeight = FontWeight.SemiBold, color = Color.White)
+                        Text(stringResource(R.string.home_change), fontWeight = FontWeight.SemiBold, color = Color.White)
                     }
                     OutlinedButton(
                         onClick = onRemove,
@@ -401,13 +409,10 @@ private fun PasswordCard(
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.4f)),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Remove", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.def_remove), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
         }
     }
 }
-
-private val PinType.label: String
-    get() = if (this == PinType.FOCUS) "Focus Session" else "Defense"

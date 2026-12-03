@@ -4,6 +4,7 @@ import com.tbtechs.focusflow.enforcement.receivers.VpnWatchdogReceiver
 
 import android.app.Notification
 import android.app.NotificationChannel
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -528,10 +529,10 @@ class NetworkBlockerVpnService : VpnService() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "FocusFlow Network Block",
+            AppLanguage.localized(this).getString(R.string.nt_ch_net_name),
             NotificationManager.IMPORTANCE_MIN
         ).apply {
-            description = "Active while FocusFlow is blocking app network access"
+            description = AppLanguage.localized(this@NetworkBlockerVpnService).getString(R.string.nt_ch_net_desc)
             setShowBadge(false)
         }
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
@@ -547,8 +548,8 @@ class NetworkBlockerVpnService : VpnService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Network blocked")
-            .setContentText("FocusFlow is blocking internet access")
+            .setContentTitle(AppLanguage.localized(this).getString(R.string.nt_net_blocked_title))
+            .setContentText(AppLanguage.localized(this).getString(R.string.nt_net_blocked_text))
             .setSmallIcon(R.mipmap.ic_launcher)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.permissions
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,28 +83,24 @@ fun RestrictedSettingsBanner(forceVisible: Boolean? = null) {
                     Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(20.dp))
                 }
                 Column(modifier = Modifier.padding(start = 12.dp).weight(1f)) {
-                    Text("Permission toggle is locked by Android", fontSize = 15.scaledSp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text("One-time unlock needed before Accessibility can be turned on.", fontSize = 11.scaledSp)
+                    Text(stringResource(R.string.rs_title), fontSize = 15.scaledSp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Text(stringResource(R.string.rs_sub), fontSize = 11.scaledSp)
                 }
             }
             Text(
-                "Android 13+ may grey out sensitive toggles for apps installed outside trusted app stores. " +
-                    "This is an Android security feature, not a FocusFlow error." +
-                    (installerLabel(installer)?.let { " $it." } ?: ""),
+                stringResource(R.string.rs_explain) +
+                    (installerLabel(installer)?.let { " $it" } ?: ""),
                 fontSize = 11.scaledSp,
                 lineHeight = 17.scaledSp,
             )
-            Text("Quick fix — takes about 10 seconds:", fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.rs_quickfix), fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold)
             Text(
-                "1. Tap Open App Info below.\n" +
-                    "2. Tap the three-dot menu in the top-right corner.\n" +
-                    "3. Tap Allow restricted settings.\n" +
-                    "4. Return here — the Accessibility and Device Admin toggles will work now.",
+                stringResource(R.string.rs_steps),
                 fontSize = 11.scaledSp,
                 lineHeight = 17.scaledSp,
             )
             FocusFlowPrimaryButton(
-                text = "Open App Info",
+                text = stringResource(R.string.rs_open_info),
                 icon = Icons.Outlined.OpenInNew,
                 onClick = {
                     scope.launch {
@@ -111,48 +109,47 @@ fun RestrictedSettingsBanner(forceVisible: Boolean? = null) {
                 },
             )
             FocusFlowSecondaryButton(
-                text = if (expanded) "Hide details" else "Why is this needed?",
+                text = stringResource(if (expanded) R.string.rs_hide else R.string.rs_why),
                 icon = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                 onClick = { expanded = !expanded },
             )
             if (expanded) {
-                Text("What is this?", fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.rs_h1), fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Starting in Android 13, Google added Restricted Settings to stop sideloaded apps " +
-                        "from quietly granting powerful permissions like Accessibility. The toggle is " +
-                        "greyed out because Android is asking you to confirm that you trust this app. " +
-                        "Once you allow it from App Info, the unlock stays available for this install.",
+                    stringResource(R.string.rs_p1),
                 )
-                Text("Why does it work on Samsung without this?", fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.rs_h2), fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Samsung One UI often handles this flow more leniently. Pixel, Oppo, OnePlus, " +
-                        "Realme, Xiaomi, Vivo, Motorola, and Nothing may enforce it strictly.",
+                    stringResource(R.string.rs_p2),
                 )
-                Text("How do I avoid this on the next install?", fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.rs_h3), fontSize = 13.scaledSp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Install FocusFlow from Google Play, Samsung Galaxy Store, Oppo or Realme App Market, " +
-                        "Xiaomi GetApps, Vivo App Store, or Huawei AppGallery. These trusted installers " +
-                        "usually skip this unlock step.",
+                    stringResource(R.string.rs_p3),
                 )
             }
         }
     }
 }
 
-private fun installerLabel(packageName: String?): String? =
-    when (packageName) {
-        null -> "FocusFlow was installed from an unknown source"
+@Composable
+private fun installerLabel(packageName: String?): String? {
+    val store = when (packageName) {
+        "com.sec.android.app.samsungapps" -> "Samsung Galaxy Store"
+        "com.heytap.market", "com.oppo.market" -> "Oppo App Market"
+        "com.xiaomi.market" -> "Xiaomi GetApps"
+        "com.bbk.appstore" -> "Vivo App Store"
+        "com.huawei.appmarket" -> "Huawei AppGallery"
+        "cm.aptoide.pt", "com.aptoide.uploader" -> "Aptoide"
+        "com.uptodown.installer", "com.uptodown" -> "Uptodown"
+        "org.fdroid.fdroid" -> "F-Droid"
+        else -> null
+    }
+    return when (packageName) {
+        null -> stringResource(R.string.rs_inst_unknown)
         "com.android.vending", "com.google.android.feedback" -> null
-        "com.sec.android.app.samsungapps" -> "FocusFlow was installed via Samsung Galaxy Store"
-        "com.heytap.market", "com.oppo.market" -> "FocusFlow was installed via Oppo App Market"
-        "com.xiaomi.market" -> "FocusFlow was installed via Xiaomi GetApps"
-        "com.bbk.appstore" -> "FocusFlow was installed via Vivo App Store"
-        "com.huawei.appmarket" -> "FocusFlow was installed via Huawei AppGallery"
-        "cm.aptoide.pt", "com.aptoide.uploader" -> "FocusFlow was installed via Aptoide"
-        "com.uptodown.installer", "com.uptodown" -> "FocusFlow was installed via Uptodown"
-        "org.fdroid.fdroid" -> "FocusFlow was installed via F-Droid"
         "com.android.packageinstaller",
         "com.google.android.packageinstaller",
-        "com.samsung.android.packageinstaller" -> "FocusFlow was installed from an APK file"
-        else -> "FocusFlow was installed via $packageName"
+        "com.samsung.android.packageinstaller" -> stringResource(R.string.rs_inst_apk)
+        else -> stringResource(R.string.rs_inst_via, store ?: packageName)
     }
+}

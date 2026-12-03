@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.launcher
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import com.tbtechs.focusflow.data.model.AllowedAppPreset
 import com.tbtechs.focusflow.data.repository.InstalledAppsRepository
@@ -23,7 +25,7 @@ fun AllowedAppsModal(
 ) {
     AppPickerSheet(
         visible = visible,
-        title = "Allowed During Focus",
+        title = stringResource(R.string.aps_title_default),
         initialSelected = initialSelected,
         noneWhenEmpty = true,
         presets = presets,

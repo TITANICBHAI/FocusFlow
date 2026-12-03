@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.defense
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.net.VpnService
 import androidx.compose.foundation.background
@@ -53,6 +55,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.tbtechs.focusflow.ui.stats.statsLocale
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -160,7 +165,7 @@ fun GreyoutScheduleModal(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(onClick = onClose) {
-                        Text("Cancel", color = DarkTextSecondary, fontSize = 14.scaledSp)
+                        Text(stringResource(R.string.def_cancel), color = DarkTextSecondary, fontSize = 14.scaledSp)
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -173,7 +178,7 @@ fun GreyoutScheduleModal(
                             modifier = Modifier.size(20.dp),
                         )
                         Text(
-                            text = "Block Schedules",
+                            text = stringResource(R.string.sch_title),
                             fontSize = 17.scaledSp,
                             fontWeight = FontWeight.Bold,
                             color = DarkTextPrimary,
@@ -181,7 +186,7 @@ fun GreyoutScheduleModal(
                     }
                     TextButton(onClick = { onSave(localWindows); onClose() }) {
                         Text(
-                            text = "Save",
+                            text = stringResource(R.string.kw_save),
                             color = BrandPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.scaledSp,
@@ -199,7 +204,7 @@ fun GreyoutScheduleModal(
                         .padding(14.dp),
                 ) {
                     Text(
-                        text = "Scheduled blocks activate automatically at specified hours and days. Configure which apps to block for each window.",
+                        text = stringResource(R.string.sch_intro),
                         fontSize = 12.scaledSp,
                         lineHeight = 16.scaledSp,
                         color = DarkTextSecondary,
@@ -230,14 +235,14 @@ fun GreyoutScheduleModal(
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "No schedules yet",
+                            text = stringResource(R.string.sch_empty_title),
                             fontSize = 15.scaledSp,
                             fontWeight = FontWeight.SemiBold,
                             color = DarkTextPrimary,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Create recurring time windows to automatically restrict apps.",
+                            text = stringResource(R.string.sch_empty_body),
                             fontSize = 12.scaledSp,
                             color = DarkTextMuted,
                         )
@@ -257,16 +262,16 @@ fun GreyoutScheduleModal(
                                 onEdit = {
                                     val action = { editing = ScheduleDraft.from(schedule, index) }
                                     if (requireDefensePin != null) {
-                                        requireDefensePin("Edit Block Window", "Enter your defense password to edit this window.", action)
+                                        requireDefensePin(context.getString(R.string.sch_edit_pin_title), context.getString(R.string.sch_edit_pin_desc), action)
                                     } else action()
                                 },
                                 onDelete = {
                                     if (standaloneActive) {
-                                        pinPrompt = PendingScheduleAction("A standalone block is active; this window cannot be deleted.")
+                                        pinPrompt = PendingScheduleAction(context.getString(R.string.sch_cant_delete))
                                     } else {
                                         val action = { confirmDelete = index }
                                         if (requireDefensePin != null) {
-                                            requireDefensePin("Delete Block Window", "Enter your defense password to delete this window.", action)
+                                            requireDefensePin(context.getString(R.string.sch_delete_pin_title), context.getString(R.string.sch_delete_pin_desc), action)
                                         } else action()
                                     }
                                 },
@@ -287,7 +292,7 @@ fun GreyoutScheduleModal(
                 ) {
                     Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Add Schedule Window", fontSize = 14.scaledSp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.sch_add_window), fontSize = 14.scaledSp, fontWeight = FontWeight.SemiBold)
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -324,8 +329,8 @@ fun GreyoutScheduleModal(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Remove Window", fontWeight = FontWeight.Bold) },
-            text = { Text("Are you sure you want to remove this scheduled block window?", fontSize = 13.scaledSp, lineHeight = 18.scaledSp) },
+            title = { Text(stringResource(R.string.sch_remove_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.sch_remove_body), fontSize = 13.scaledSp, lineHeight = 18.scaledSp) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -336,7 +341,7 @@ fun GreyoutScheduleModal(
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Remove", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.def_remove), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -345,7 +350,7 @@ fun GreyoutScheduleModal(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -358,7 +363,7 @@ fun GreyoutScheduleModal(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Block is Active", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.sch_block_active_title), fontWeight = FontWeight.Bold) },
             text = { Text(it.message, fontSize = 13.scaledSp, lineHeight = 18.scaledSp) },
             confirmButton = {
                 Button(
@@ -367,7 +372,7 @@ fun GreyoutScheduleModal(
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                 ) {
-                    Text("OK", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.def_ok), color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             },
         )
@@ -402,13 +407,13 @@ private fun ScheduleCard(
             }
             Column(modifier = Modifier.weight(1f)) {
                 val appLabel = when {
-                    firstPackage == null -> "(no app)"
+                    firstPackage == null -> stringResource(R.string.sch_no_app)
                     firstApp != null -> firstApp.appName
-                    loading -> "Loading app details…"
-                    else -> "App details unavailable"
+                    loading -> stringResource(R.string.sch_loading_app)
+                    else -> stringResource(R.string.sch_app_unavailable)
                 }
                 Text(
-                    text = if (schedule.packages.size > 1) "$appLabel +${schedule.packages.size - 1} more" else appLabel,
+                    text = if (schedule.packages.size > 1) stringResource(R.string.sch_app_plus_more, appLabel, schedule.packages.size - 1) else appLabel,
                     fontSize = 15.scaledSp,
                     fontWeight = FontWeight.SemiBold,
                     color = DarkTextPrimary,
@@ -470,17 +475,17 @@ private fun ScheduleCard(
                                 .background(DarkSurfaceVariant)
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
                         ) {
-                            Text("Disabled", color = DarkTextMuted, fontSize = 10.scaledSp)
+                            Text(stringResource(R.string.sch_badge_disabled), color = DarkTextMuted, fontSize = 10.scaledSp)
                         }
                     }
                 }
             }
 
             IconButton(onClick = onEdit) {
-                Icon(Icons.Outlined.Edit, contentDescription = "Edit", tint = DarkTextSecondary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.sch_edit_cd), tint = DarkTextSecondary, modifier = Modifier.size(18.dp))
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Outlined.Delete, contentDescription = "Delete", tint = Color(0xFFEF4444), modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.sch_delete_cd), tint = Color(0xFFEF4444), modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -582,7 +587,7 @@ private fun ScheduleEditor(
             current = current.copy(
                 appNames = current.packages.map { packageName ->
                     catalogState.resolve(packageName)?.appName
-                        ?: "App details unavailable"
+                        ?: context.getString(R.string.sch_app_unavailable)
                 },
             )
         }
@@ -623,10 +628,10 @@ private fun ScheduleEditor(
                     TextButton(onClick = onBack) {
                         Icon(Icons.Outlined.ArrowBack, contentDescription = null, tint = DarkTextSecondary, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Back", color = DarkTextSecondary)
+                        Text(stringResource(R.string.sch_back), color = DarkTextSecondary)
                     }
                     Text(
-                        text = if (current.index == null) "Add Schedule Window" else "Edit Schedule Window",
+                        text = stringResource(if (current.index == null) R.string.sch_add_window else R.string.sch_edit_title),
                         fontSize = 17.scaledSp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextPrimary,
@@ -637,7 +642,7 @@ private fun ScheduleEditor(
             // Target Apps section
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "TARGET APPS",
+                    stringResource(R.string.sch_target_apps),
                     fontSize = 12.scaledSp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.scaledSp,
@@ -649,7 +654,7 @@ private fun ScheduleEditor(
                     value = search,
                     onValueChange = { search = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search apps to add…", color = DarkTextMuted, fontSize = 13.scaledSp) },
+                    placeholder = { Text(stringResource(R.string.sch_search_apps), color = DarkTextMuted, fontSize = 13.scaledSp) },
                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = DarkTextSecondary, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
@@ -720,8 +725,8 @@ private fun ScheduleEditor(
                                         }
                                         if (requireDefensePin != null) {
                                             requireDefensePin(
-                                                "Remove App from Window",
-                                                "Enter your defense password to remove this app from the block window.",
+                                                context.getString(R.string.sch_remove_app_pin_title),
+                                                context.getString(R.string.sch_remove_app_pin_desc),
                                                 remove,
                                             )
                                         } else {
@@ -741,9 +746,9 @@ private fun ScheduleEditor(
                                             ?.takeIf { it != pkg }
                                             ?: appInfo?.appName
                                             ?: if (catalogState.loading) {
-                                                "Loading app details…"
+                                                stringResource(R.string.sch_loading_app)
                                             } else {
-                                                "App details unavailable"
+                                                stringResource(R.string.sch_app_unavailable)
                                             },
                                         fontSize = 12.scaledSp,
                                         color = DarkTextPrimary,
@@ -757,7 +762,7 @@ private fun ScheduleEditor(
                                     }
                                     Icon(
                                         Icons.Outlined.Clear,
-                                        contentDescription = "Remove",
+                                        contentDescription = stringResource(R.string.def_remove),
                                         tint = DarkTextSecondary,
                                         modifier = Modifier.size(14.dp),
                                     )
@@ -771,21 +776,21 @@ private fun ScheduleEditor(
             // Time Settings
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "TIME WINDOW",
+                    stringResource(R.string.sch_time_window),
                     fontSize = 12.scaledSp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.scaledSp,
                     color = DarkTextSecondary,
                 )
                 TimeStepperRow(
-                    label = "Start time",
+                    label = stringResource(R.string.sch_start_time),
                     hour = current.startHour,
                     minute = current.startMinute,
                     onHourChange = { current = current.copy(startHour = it) },
                     onMinuteChange = { current = current.copy(startMinute = it) },
                 )
                 TimeStepperRow(
-                    label = "End time",
+                    label = stringResource(R.string.sch_end_time),
                     hour = current.endHour,
                     minute = current.endMinute,
                     onHourChange = { current = current.copy(endHour = it) },
@@ -796,7 +801,7 @@ private fun ScheduleEditor(
             // Active Days
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "ACTIVE DAYS",
+                    stringResource(R.string.sch_active_days),
                     fontSize = 12.scaledSp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.scaledSp,
@@ -806,7 +811,10 @@ private fun ScheduleEditor(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    val dayNames = listOf("S", "M", "T", "W", "T", "F", "S")
+                    val dayLocale = statsLocale()
+                    val dayNames = remember(dayLocale) {
+                        (0..6).map { DayOfWeek.of(if (it == 0) 7 else it).getDisplayName(TextStyle.NARROW, dayLocale) }
+                    }
                     dayNames.forEachIndexed { index, day ->
                         val isSelected = index in current.days
                         Box(
@@ -849,16 +857,16 @@ private fun ScheduleEditor(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Window Enabled", fontSize = 14.scaledSp, fontWeight = FontWeight.SemiBold, color = DarkTextPrimary)
-                        Text("Turn off to temporarily suspend this schedule", fontSize = 12.scaledSp, color = DarkTextSecondary)
+                        Text(stringResource(R.string.sch_enabled), fontSize = 14.scaledSp, fontWeight = FontWeight.SemiBold, color = DarkTextPrimary)
+                        Text(stringResource(R.string.sch_enabled_desc), fontSize = 12.scaledSp, color = DarkTextSecondary)
                     }
                     FocusFlowSwitch(
                         checked = current.enabled,
                         onCheckedChange = { enabled ->
                             if (current.enabled != enabled && requireDefensePin != null) {
                                 requireDefensePin(
-                                    "Change Window Protection",
-                                    "Enter your defense password to change whether this scheduled window is enabled.",
+                                    context.getString(R.string.sch_enabled_pin_title),
+                                    context.getString(R.string.sch_enabled_pin_desc),
                                 ) {
                                     current = current.copy(enabled = enabled)
                                 }
@@ -877,9 +885,9 @@ private fun ScheduleEditor(
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Outlined.VpnKey, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(16.dp))
-                            Text("Block Network (VPN)", fontSize = 14.scaledSp, fontWeight = FontWeight.SemiBold, color = DarkTextPrimary)
+                            Text(stringResource(R.string.sch_vpn_title), fontSize = 14.scaledSp, fontWeight = FontWeight.SemiBold, color = DarkTextPrimary)
                         }
-                        Text("Cut internet access for these apps during this window", fontSize = 12.scaledSp, color = DarkTextSecondary)
+                        Text(stringResource(R.string.sch_vpn_desc), fontSize = 12.scaledSp, color = DarkTextSecondary)
                     }
                     FocusFlowSwitch(
                         checked = current.vpnEnabled,
@@ -890,8 +898,8 @@ private fun ScheduleEditor(
                                 }
                                 if (requireDefensePin != null) {
                                     requireDefensePin(
-                                        "Disable Network Blocking",
-                                        "Enter your defense password to disable VPN blocking for this window.",
+                                        context.getString(R.string.def_vpn_pin_title),
+                                        context.getString(R.string.sch_vpn_pin_desc),
                                         disable,
                                     )
                                 } else {
@@ -928,10 +936,13 @@ private fun ScheduleEditor(
                     .padding(12.dp),
             ) {
                 Text(
-                    text = "Summary: ${current.packages.size} app${if (current.packages.size == 1) "" else "s"} · " +
-                        "${current.startHour.toString().padStart(2, '0')}:${current.startMinute.toString().padStart(2, '0')} – " +
-                        "${current.endHour.toString().padStart(2, '0')}:${current.endMinute.toString().padStart(2, '0')} · " +
+                    text = stringResource(
+                        if (current.packages.size == 1) R.string.sch_summary_one else R.string.sch_summary_many,
+                        current.packages.size,
+                        clock24(current.startHour, current.startMinute),
+                        clock24(current.endHour, current.endMinute),
                         current.days.toScheduleDayLabel(),
+                    ),
                     fontSize = 12.scaledSp,
                     color = DarkTextSecondary,
                 )
@@ -945,9 +956,9 @@ private fun ScheduleEditor(
             Button(
                 onClick = {
                     if (current.packages.isEmpty()) {
-                        validationError = "Select at least one app."
+                        validationError = context.getString(R.string.sch_err_no_app)
                     } else if (current.days.isEmpty()) {
-                        validationError = "Select at least one day."
+                        validationError = context.getString(R.string.sch_err_no_day)
                     } else {
                         validationError = null
                         val commit = { onCommit(current) }
@@ -958,8 +969,8 @@ private fun ScheduleEditor(
                             requireDefensePin != null
                         ) {
                             requireDefensePin(
-                                "Shorten Block Window",
-                                "You are decreasing the block duration. Enter your defense password to confirm.",
+                                context.getString(R.string.sch_shorten_pin_title),
+                                context.getString(R.string.sch_shorten_pin_desc),
                                 commit,
                             )
                         } else {
@@ -974,7 +985,7 @@ private fun ScheduleEditor(
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
             ) {
                 Text(
-                    text = if (current.index == null) "Add Window" else "Update Window",
+                    text = stringResource(if (current.index == null) R.string.sch_commit_add else R.string.sch_commit_update),
                     fontSize = 15.scaledSp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -991,7 +1002,7 @@ private fun ScheduleEditor(
             current = current.copy(vpnEnabled = true)
             onNetworkProtectionRequired()
         } else {
-            validationError = "VPN permission was not granted. Network protection remains off."
+            validationError = context.getString(R.string.sch_vpn_denied)
         }
     }
 
@@ -1095,10 +1106,16 @@ private fun RecurringBlockSchedule.durationMinutes(): Int {
     return if (end > start) end - start else 24 * 60 - start + end
 }
 
+private fun clock24(hour: Int, minute: Int): String =
+    "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+
+/** Day numbers are 0 = Sunday … 6 = Saturday, as stored. */
+@Composable
 private fun List<Int>.toScheduleDayLabel(): String {
-    if (size == 7) return "Every day"
-    if (this == listOf(1, 2, 3, 4, 5)) return "Weekdays"
-    if (this == listOf(0, 6)) return "Weekends"
-    val names = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
-    return sorted().mapNotNull { names.getOrNull(it) }.joinToString(", ").ifBlank { "No days" }
+    if (size == 7) return stringResource(R.string.sch_every_day)
+    if (this == listOf(1, 2, 3, 4, 5)) return stringResource(R.string.sch_weekdays)
+    if (this == listOf(0, 6)) return stringResource(R.string.sch_weekends)
+    val locale = statsLocale()
+    val names = (0..6).map { DayOfWeek.of(if (it == 0) 7 else it).getDisplayName(TextStyle.SHORT, locale) }
+    return sorted().mapNotNull { names.getOrNull(it) }.joinToString(", ").ifBlank { stringResource(R.string.sch_no_days) }
 }

@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.settings
 
+import androidx.compose.ui.res.stringResource
+import com.tbtechs.focusflow.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -83,99 +85,99 @@ internal fun TextSizeSection(
     var expandedTab by remember { mutableStateOf<String?>(null) }
     val tabScales = listOf(
         TabTextScale(
-            title = "Focus",
+            title = stringResource(R.string.tab_focus),
             route = Routes.FOCUS,
             icon = FocusTabIcons.Active,
             scale = settings.focusTextScale,
             screens = listOf(
-                TextSizeTarget(Routes.FOCUS, "Focus", "Active session", Routes.ACTIVE, "The active-session screen opened from Focus."),
-                TextSizeTarget(Routes.FOCUS, "Focus", "Permissions", Routes.PERMISSIONS, "The permissions screen opened from Focus."),
-                TextSizeTarget(Routes.FOCUS, "Focus", "Standalone block", RouteTextScaleContext.FOCUS_STANDALONE_SETUP_SCREEN, "App selection and timing for setting up a standalone block."),
-                TextSizeTarget(Routes.FOCUS, "Focus", "Active standalone block", RouteTextScaleContext.FOCUS_STANDALONE_PANEL_SCREEN, "The active block countdown, app list, and quick time controls."),
-                TextSizeTarget(Routes.FOCUS, "Focus", "Focus extension", RouteTextScaleContext.FOCUS_EXTENSION_SCREEN, "The time-extension choices for a scheduled focus session."),
+                TextSizeTarget(Routes.FOCUS, stringResource(R.string.tab_focus), stringResource(R.string.ts_t_active), Routes.ACTIVE, stringResource(R.string.ts_d_focus_active)),
+                TextSizeTarget(Routes.FOCUS, stringResource(R.string.tab_focus), stringResource(R.string.perm_title), Routes.PERMISSIONS, stringResource(R.string.ts_d_focus_perm)),
+                TextSizeTarget(Routes.FOCUS, stringResource(R.string.tab_focus), stringResource(R.string.ts_t_standalone), RouteTextScaleContext.FOCUS_STANDALONE_SETUP_SCREEN, stringResource(R.string.ts_d_standalone)),
+                TextSizeTarget(Routes.FOCUS, stringResource(R.string.tab_focus), stringResource(R.string.ts_t_standalone_on), RouteTextScaleContext.FOCUS_STANDALONE_PANEL_SCREEN, stringResource(R.string.ts_d_standalone_on)),
+                TextSizeTarget(Routes.FOCUS, stringResource(R.string.tab_focus), stringResource(R.string.ts_t_extension), RouteTextScaleContext.FOCUS_EXTENSION_SCREEN, stringResource(R.string.ts_d_extension)),
             ),
         ) { value ->
             onUpdate(settings.copy(focusTextScale = value))
         },
         TabTextScale(
-            title = "Schedule",
+            title = stringResource(R.string.tab_schedule),
             route = Routes.HOME,
             icon = Icons.Outlined.CalendarMonth,
             scale = settings.homeTextScale,
             screens = listOf(
                 TextSizeTarget(
                     Routes.HOME,
-                    "Schedule",
-                    "Task cards & active banner",
+                    stringResource(R.string.tab_schedule),
+                    stringResource(R.string.ts_t_taskcards),
                     RouteTextScaleContext.HOME_TASK_LIST_SCREEN,
-                    "Task cards, status labels, and the running or ended task banner.",
+                    stringResource(R.string.ts_d_taskcards),
                 ),
-                TextSizeTarget(Routes.HOME, "Schedule", "Quick Add task", RouteTextScaleContext.HOME_QUICK_ADD_SCREEN, "The quick-add task form."),
-                TextSizeTarget(Routes.HOME, "Schedule", "Task details", RouteTextScaleContext.HOME_TASK_DETAILS_SCREEN, "The task details sheet."),
-                TextSizeTarget(Routes.HOME, "Schedule", "Subtask details", RouteTextScaleContext.HOME_SUBTASK_DETAILS_SCREEN, "The subtask detail screen."),
-                TextSizeTarget(Routes.HOME, "Schedule", "Edit task", RouteTextScaleContext.HOME_EDIT_TASK_SCREEN, "The task editing form."),
+                TextSizeTarget(Routes.HOME, stringResource(R.string.tab_schedule), stringResource(R.string.ts_t_quickadd), RouteTextScaleContext.HOME_QUICK_ADD_SCREEN, stringResource(R.string.ts_d_quickadd)),
+                TextSizeTarget(Routes.HOME, stringResource(R.string.tab_schedule), stringResource(R.string.ts_t_taskdetails), RouteTextScaleContext.HOME_TASK_DETAILS_SCREEN, stringResource(R.string.ts_d_taskdetails)),
+                TextSizeTarget(Routes.HOME, stringResource(R.string.tab_schedule), stringResource(R.string.ts_t_subtask), RouteTextScaleContext.HOME_SUBTASK_DETAILS_SCREEN, stringResource(R.string.ts_d_subtask)),
+                TextSizeTarget(Routes.HOME, stringResource(R.string.tab_schedule), stringResource(R.string.ts_t_edit), RouteTextScaleContext.HOME_EDIT_TASK_SCREEN, stringResource(R.string.ts_d_edit)),
             ),
         ) { value ->
             onUpdate(settings.copy(homeTextScale = value))
         },
         TabTextScale(
-            title = "Defense",
+            title = stringResource(R.string.tab_defense),
             route = Routes.DEFENSE,
             icon = DefenseIcons.ActiveFilled,
             scale = settings.defenseTextScale,
             screens = listOf(
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Always-On", Routes.ALWAYS_ON, "Always-On app controls."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Block Defense", Routes.BLOCK_DEFENSE, "Standalone block controls."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Home launcher setup", Routes.HOME_LAUNCHER_SETUP, "Launcher setup and app visibility."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Launcher wallpaper", RouteTextScaleContext.DEFENSE_LAUNCHER_WALLPAPER_SCREEN, "The Wallpaper screen opened from Home launcher setup."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Focus tools picker", RouteTextScaleContext.DEFENSE_FOCUS_TOOLS_PICKER_SCREEN, "The app list for Focus tools in Home launcher setup."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Hidden apps picker", RouteTextScaleContext.DEFENSE_HIDDEN_APPS_PICKER_SCREEN, "The app list for Hidden apps in Home launcher setup."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Keyword blocking", Routes.KEYWORD_BLOCKER, "Keyword blocker controls."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Password protection", Routes.PASSWORD_PROTECTION, "Defense PIN and protection settings."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "VPN block list", Routes.VPN_BLOCK_LIST, "Apps managed by VPN blocking."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Active session", Routes.ACTIVE, "The active-session screen opened from Defense."),
-                TextSizeTarget(Routes.DEFENSE, "Defense", "Permissions", Routes.PERMISSIONS, "The permissions screen opened from Defense."),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.ts_t_alwayson), Routes.ALWAYS_ON, stringResource(R.string.ts_d_alwayson)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.ts_t_blockdef), Routes.BLOCK_DEFENSE, stringResource(R.string.ts_d_blockdef)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.ts_t_launcher), Routes.HOME_LAUNCHER_SETUP, stringResource(R.string.ts_d_launcher)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.ts_t_wallpaper), RouteTextScaleContext.DEFENSE_LAUNCHER_WALLPAPER_SCREEN, stringResource(R.string.ts_d_wallpaper)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.ts_t_toolspicker), RouteTextScaleContext.DEFENSE_FOCUS_TOOLS_PICKER_SCREEN, stringResource(R.string.ts_d_toolspicker)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.ts_t_hiddenpicker), RouteTextScaleContext.DEFENSE_HIDDEN_APPS_PICKER_SCREEN, stringResource(R.string.ts_d_hiddenpicker)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.ts_t_keyword), Routes.KEYWORD_BLOCKER, stringResource(R.string.ts_d_keyword)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.pp_title), Routes.PASSWORD_PROTECTION, stringResource(R.string.ts_d_password)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.vpn_title), Routes.VPN_BLOCK_LIST, stringResource(R.string.ts_d_vpn)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.ts_t_active), Routes.ACTIVE, stringResource(R.string.ts_d_def_active)),
+                TextSizeTarget(Routes.DEFENSE, stringResource(R.string.tab_defense), stringResource(R.string.perm_title), Routes.PERMISSIONS, stringResource(R.string.ts_d_def_perm)),
             ),
         ) { value ->
             onUpdate(settings.copy(defenseTextScale = value))
         },
         TabTextScale(
-            title = "Stats",
+            title = stringResource(R.string.tab_stats),
             route = Routes.STATS,
             icon = Icons.Outlined.BarChart,
             scale = settings.statsTextScale,
             screens = listOf(
-                TextSizeTarget(Routes.STATS, "Stats", "Reports", Routes.REPORTS, "The reports list opened from Stats."),
-                TextSizeTarget(Routes.STATS, "Stats", "Report details", Routes.REPORT, "A report opened from Stats."),
-                TextSizeTarget(Routes.STATS, "Stats", "Extra · Overview", RouteTextScaleContext.STATS_EXTRAS_OVERVIEW_SCREEN, "Extra's Overview tab, whichever period is chosen."),
-                TextSizeTarget(Routes.STATS, "Stats", "Extra · Apps", RouteTextScaleContext.STATS_EXTRAS_APPS_SCREEN, "Extra's Apps tab, whichever period is chosen."),
-                TextSizeTarget(Routes.STATS, "Stats", "Extra · Habits", RouteTextScaleContext.STATS_EXTRAS_HABITS_SCREEN, "Extra's Habits tab, whichever period is chosen."),
+                TextSizeTarget(Routes.STATS, stringResource(R.string.tab_stats), stringResource(R.string.ts_t_reports), Routes.REPORTS, stringResource(R.string.ts_d_reports)),
+                TextSizeTarget(Routes.STATS, stringResource(R.string.tab_stats), stringResource(R.string.ts_t_report), Routes.REPORT, stringResource(R.string.ts_d_report)),
+                TextSizeTarget(Routes.STATS, stringResource(R.string.tab_stats), stringResource(R.string.ts_t_x_overview), RouteTextScaleContext.STATS_EXTRAS_OVERVIEW_SCREEN, stringResource(R.string.ts_d_x_overview)),
+                TextSizeTarget(Routes.STATS, stringResource(R.string.tab_stats), stringResource(R.string.ts_t_x_apps), RouteTextScaleContext.STATS_EXTRAS_APPS_SCREEN, stringResource(R.string.ts_d_x_apps)),
+                TextSizeTarget(Routes.STATS, stringResource(R.string.tab_stats), stringResource(R.string.ts_t_x_habits), RouteTextScaleContext.STATS_EXTRAS_HABITS_SCREEN, stringResource(R.string.ts_d_x_habits)),
             ),
         ) { value ->
             onUpdate(settings.copy(statsTextScale = value))
         },
         TabTextScale(
-            title = "Settings",
+            title = stringResource(R.string.tab_settings),
             route = Routes.SETTINGS,
             icon = Icons.Outlined.Settings,
             scale = settings.settingsTextScale,
             screens = listOf(
-                TextSizeTarget(Routes.SETTINGS, "Settings", "How to Use", Routes.SETTINGS_HOW_TO_USE, "The Settings guide."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Profile", Routes.USER_PROFILE, "Your profile screen."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Changelog", Routes.CHANGELOG, "The app changelog."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Privacy Policy", Routes.PRIVACY_POLICY, "The privacy policy screen."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Terms of Service", Routes.TERMS_OF_SERVICE, "The terms screen."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Permissions", Routes.PERMISSIONS, "The permissions screen opened from Settings."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Custom rules", Routes.CUSTOM_RULES, "The custom screen rules hub."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Custom rules · List", Routes.CUSTOM_RULES_LIST, "The list of custom screen rules."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Custom rules · Edit", Routes.CUSTOM_RULE_EDIT, "Editing one custom screen rule."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Custom rules · Capture", Routes.CUSTOM_RULE_CAPTURE, "Capturing a screen for a custom rule."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Custom rules · Pick", Routes.CUSTOM_RULE_PICK, "Picking the screen a custom rule applies to."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Custom rules · Transfer", Routes.CUSTOM_RULES_TRANSFER, "Importing and exporting custom rules."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Custom rules · Guide", Routes.CUSTOM_RULES_GUIDE, "The custom rules guide."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Usage data", Routes.SETTINGS_USAGE_DATA, "The usage data screen."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "FocusFlow file guide", Routes.FOCUSFLOW_FILE_GUIDE, "The guide to .focusflow files."),
-                TextSizeTarget(Routes.SETTINGS, "Settings", "Text size", Routes.TEXT_SIZE_SETTINGS, "This Text Size screen itself."),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.settings_how_to_use), Routes.SETTINGS_HOW_TO_USE, stringResource(R.string.ts_d_howto)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.prof_title_edit), Routes.USER_PROFILE, stringResource(R.string.ts_d_profile)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.cl_heading), Routes.CHANGELOG, stringResource(R.string.ts_d_changelog)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.ts_t_privacy), Routes.PRIVACY_POLICY, stringResource(R.string.ts_d_privacy)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.ts_t_terms), Routes.TERMS_OF_SERVICE, stringResource(R.string.ts_d_terms)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.perm_title), Routes.PERMISSIONS, stringResource(R.string.ts_d_set_perm)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.act_sr_custom), Routes.CUSTOM_RULES, stringResource(R.string.ts_d_cr)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.act_sr_custom) + " · " + stringResource(R.string.ts_s_list), Routes.CUSTOM_RULES_LIST, stringResource(R.string.ts_d_cr_list)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.act_sr_custom) + " · " + stringResource(R.string.ts_s_edit), Routes.CUSTOM_RULE_EDIT, stringResource(R.string.ts_d_cr_edit)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.act_sr_custom) + " · " + stringResource(R.string.ts_s_capture), Routes.CUSTOM_RULE_CAPTURE, stringResource(R.string.ts_d_cr_capture)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.act_sr_custom) + " · " + stringResource(R.string.ts_s_pick), Routes.CUSTOM_RULE_PICK, stringResource(R.string.ts_d_cr_pick)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.act_sr_custom) + " · " + stringResource(R.string.ts_s_transfer), Routes.CUSTOM_RULES_TRANSFER, stringResource(R.string.ts_d_cr_transfer)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.act_sr_custom) + " · " + stringResource(R.string.ts_s_guide), Routes.CUSTOM_RULES_GUIDE, stringResource(R.string.ts_d_cr_guide)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.ts_t_usage), Routes.SETTINGS_USAGE_DATA, stringResource(R.string.ts_d_usage)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.ts_t_fileguide), Routes.FOCUSFLOW_FILE_GUIDE, stringResource(R.string.ts_d_fileguide)),
+                TextSizeTarget(Routes.SETTINGS, stringResource(R.string.tab_settings), stringResource(R.string.settings_text_size_2), Routes.TEXT_SIZE_SETTINGS, stringResource(R.string.ts_d_textsize)),
             ),
         ) { value ->
             onUpdate(settings.copy(settingsTextScale = value))
@@ -189,9 +191,9 @@ internal fun TextSizeSection(
             val inheritedScale = tab.scale ?: settings.generalTextScale
             val updatedScales = settings.screenTextScales.toMutableMap()
             SettingsSliderRow(
-                title = "Text size",
-                description = screenScale?.let { "Custom size · ${scaleToPercent(it)}%" }
-                    ?: "Matches ${tab.title} · ${scaleToPercent(inheritedScale)}%",
+                title = stringResource(R.string.settings_text_size_2),
+                description = screenScale?.let { stringResource(R.string.settings_custom_size_pct, scaleToPercent(it)) }
+                    ?: stringResource(R.string.settings_matches_target_pct, tab.title, scaleToPercent(inheritedScale)),
                 valuePercent = scaleToPercent(screenScale ?: inheritedScale),
                 onValueChange = { percent ->
                     updatedScales[selectedScreen.scaleKey] = percentToScale(percent)
@@ -204,12 +206,12 @@ internal fun TextSizeSection(
                         onUpdate(settings.copy(screenTextScales = updatedScales))
                     }
                 },
-                resetLabel = "Use ${tab.title}",
+                resetLabel = stringResource(R.string.settings_use_target, tab.title),
             )
         } else {
             SettingsSliderRow(
-                title = "General",
-                description = "Default size for tabs without a custom size.",
+                title = stringResource(R.string.settings_general),
+                description = stringResource(R.string.settings_default_size_for_tabs_without),
                 valuePercent = generalPercent,
                 onValueChange = { percent ->
                     onUpdate(settings.copy(generalTextScale = percentToScale(percent)))
@@ -218,7 +220,7 @@ internal fun TextSizeSection(
             )
             HorizontalDivider(color = DarkBorder, thickness = 1.dp)
             Text(
-                text = "TAB SIZES",
+                text = stringResource(R.string.settings_tab_sizes),
                 fontSize = 11.scaledSp,
                 fontWeight = FontWeight.SemiBold,
                 color = DarkTextSecondary,
@@ -249,8 +251,8 @@ internal fun TextSizeSection(
                             color = DarkTextPrimary,
                         )
                         Text(
-                            text = customPercent?.let { "Custom size · $it%" }
-                                ?: "Matches General · $generalPercent%",
+                            text = customPercent?.let { stringResource(R.string.settings_custom_size_pct, it) }
+                                ?: stringResource(R.string.settings_matches_target_pct, stringResource(R.string.settings_general), generalPercent),
                             fontSize = 12.scaledSp,
                             color = DarkTextSecondary,
                         )
@@ -261,15 +263,15 @@ internal fun TextSizeSection(
                         } else {
                             Icons.Outlined.KeyboardArrowDown
                         },
-                        contentDescription = if (expanded) "Collapse ${tab.title}" else "Expand ${tab.title}",
+                        contentDescription = stringResource(if (expanded) R.string.settings_collapse_target else R.string.settings_expand_target, tab.title),
                         tint = DarkTextSecondary,
                         modifier = Modifier.size(24.dp),
                     )
                 }
                 if (expanded) {
                 SettingsSliderRow(
-                    title = "${tab.title} text size",
-                    description = if (tab.scale == null) "Matches General" else "Custom size",
+                    title = stringResource(R.string.settings_text_size_3, tab.title),
+                    description = stringResource(if (tab.scale == null) R.string.settings_matches_general else R.string.settings_custom_size),
                     valuePercent = customPercent ?: generalPercent,
                     onValueChange = { percent -> tab.update(percentToScale(percent)) },
                     onValueChangeFinished = {},
@@ -316,15 +318,15 @@ private fun TextSizeScreenRow(
                 color = DarkTextPrimary,
             )
             Text(
-                text = scale?.let { "Custom size · ${scaleToPercent(it)}%" }
-                    ?: "Matches tab · ${scaleToPercent(inheritedScale)}%",
+                text = scale?.let { stringResource(R.string.settings_custom_size_pct, scaleToPercent(it)) }
+                    ?: stringResource(R.string.settings_matches_tab_pct, scaleToPercent(inheritedScale)),
                 fontSize = 11.scaledSp,
                 color = DarkTextSecondary,
             )
         }
         Icon(
             imageVector = Icons.Outlined.KeyboardArrowRight,
-            contentDescription = "Customize ${target.title}",
+            contentDescription = stringResource(R.string.settings_customize, target.title),
             tint = DarkTextSecondary,
             modifier = Modifier.size(22.dp),
         )
@@ -339,7 +341,7 @@ private fun SettingsSliderRow(
     onValueChange: (Int) -> Unit,
     onValueChangeFinished: () -> Unit,
     onReset: (() -> Unit)? = null,
-    resetLabel: String = "Use General",
+    resetLabel: String = stringResource(R.string.settings_use_target, stringResource(R.string.settings_general)),
 ) {
     var sliderValue by remember(valuePercent) { mutableStateOf(valuePercent) }
 
@@ -380,6 +382,7 @@ private fun SettingsSliderRow(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val sliderDescription = stringResource(R.string.settings_text_size_3, title)
             Slider(
                 value = sliderValue.toFloat(),
                 onValueChange = { newValue ->
@@ -400,7 +403,7 @@ private fun SettingsSliderRow(
                 ),
                 modifier = Modifier
                     .weight(1f)
-                    .semantics { contentDescription = "$title text size" },
+                    .semantics { contentDescription = sliderDescription },
             )
             Spacer(Modifier.width(8.dp))
             Text(

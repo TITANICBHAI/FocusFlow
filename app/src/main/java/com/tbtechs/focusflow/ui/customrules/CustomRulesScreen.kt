@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -46,7 +48,7 @@ fun CustomRulesScreen(
         contentWindowInsets = RuleScreenInsets,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Custom Screen Rules",
+                title = stringResource(R.string.cr_title),
                 onBack = onBack,
             )
         },
@@ -63,14 +65,14 @@ fun CustomRulesScreen(
 
             RuleCard {
                 Text(
-                    text = "Block one screen, not the whole app",
+                    text = stringResource(R.string.cr_hero_t),
                     fontSize = 15.scaledSp,
                     fontWeight = FontWeight.Bold,
                     color = DarkTextPrimary,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "A rule looks for specific elements on screen. Like Block YouTube Shorts and Block Instagram Reels, it only blocks while that screen is showing, and the rest of the app stays usable. Turn each rule on or off in My rules.",
+                    text = stringResource(R.string.cr_hero_b),
                     fontSize = 12.scaledSp,
                     lineHeight = 18.scaledSp,
                     color = DarkTextSecondary,
@@ -78,11 +80,11 @@ fun CustomRulesScreen(
             }
 
             RuleButton(
-                text = "My rules (${rules.size})",
+                text = stringResource(R.string.cr_my_rules_n, rules.size),
                 onClick = onOpenRules,
             )
             RuleButton(
-                text = "Add rule from screen",
+                text = stringResource(R.string.cr_add_screen),
                 filled = false,
                 enabled = !atLimit,
                 onClick = {
@@ -92,7 +94,7 @@ fun CustomRulesScreen(
                 },
             )
             RuleButton(
-                text = "Add rule manually",
+                text = stringResource(R.string.cr_add_manual),
                 filled = false,
                 enabled = !atLimit,
                 onClick = {
@@ -101,18 +103,18 @@ fun CustomRulesScreen(
                 },
             )
             RuleButton(
-                text = "Import / export",
+                text = stringResource(R.string.cr_import_export),
                 filled = false,
                 onClick = onOpenTransfer,
             )
             RuleButton(
-                text = "Guide (Beta) - How to use",
+                text = stringResource(R.string.cr_guide_btn),
                 filled = false,
                 onClick = onOpenGuide,
             )
             if (atLimit) {
                 Text(
-                    text = "You have the maximum of ${CustomScreenRules.MAX_RULES} rules. Delete one to add another.",
+                    text = stringResource(R.string.cr_limit_msg, CustomScreenRules.MAX_RULES),
                     fontSize = 12.scaledSp,
                     color = DarkTextMuted,
                 )

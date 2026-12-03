@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.permissions
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -142,11 +144,11 @@ fun AccessibilityRestrictedRecovery(
             ) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Lock, contentDescription = null, tint = RefText, modifier = Modifier.size(22.dp))
-                    Text("Accessibility recovery", modifier = Modifier.padding(start = 8.dp), color = RefText, fontSize = 18.scaledSp)
+                    Text(stringResource(R.string.ar_title), modifier = Modifier.padding(start = 8.dp), color = RefText, fontSize = 18.scaledSp)
                 }
                 Icon(
                     Icons.Outlined.Close,
-                    contentDescription = "Dismiss",
+                    contentDescription = stringResource(R.string.perm_dismiss),
                     tint = RefSecondary,
                     modifier = Modifier
                         .size(40.dp)
@@ -159,44 +161,44 @@ fun AccessibilityRestrictedRecovery(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    "Some Android installs need one extra step before FocusFlow can enable Accessibility.",
+                    stringResource(R.string.ar_intro),
                     color = RefSecondary,
                     fontSize = 13.scaledSp,
                     lineHeight = 17.scaledSp,
                 )
                 when (stage) {
                     RecoveryStage.QUESTION -> {
-                        Text("Did you tap the greyed-out FocusFlow entry in Accessibility settings?", color = RefText, fontSize = 13.scaledSp)
-                        FocusFlowPrimaryButton(text = "Yes, I tapped it", onClick = { stage = RecoveryStage.APP_INFO })
-                        FocusFlowSecondaryButton(text = "No, I haven't tapped it", onClick = { stage = RecoveryStage.GREYED_ENTRY })
-                        FocusFlowSecondaryButton(text = "Skip Accessibility", onClick = ::dismissRecovery)
+                        Text(stringResource(R.string.ar_q), color = RefText, fontSize = 13.scaledSp)
+                        FocusFlowPrimaryButton(text = stringResource(R.string.ar_yes), onClick = { stage = RecoveryStage.APP_INFO })
+                        FocusFlowSecondaryButton(text = stringResource(R.string.ar_no), onClick = { stage = RecoveryStage.GREYED_ENTRY })
+                        FocusFlowSecondaryButton(text = stringResource(R.string.ar_skip), onClick = ::dismissRecovery)
                     }
                     RecoveryStage.GREYED_ENTRY -> {
-                        Text("Open Accessibility settings, tap the greyed-out FocusFlow entry, read Android's explanation, then return here.", color = RefSecondary, fontSize = 13.scaledSp, lineHeight = 17.scaledSp)
+                        Text(stringResource(R.string.ar_greyed_help), color = RefSecondary, fontSize = 13.scaledSp, lineHeight = 17.scaledSp)
                         if (!greyedReturned) {
-                            FocusFlowPrimaryButton(text = "Open Accessibility Settings", icon = Icons.Outlined.OpenInNew, onClick = { openAccessibility(RecoveryStage.GREYED_ENTRY) })
+                            FocusFlowPrimaryButton(text = stringResource(R.string.perm_acc_action), icon = Icons.Outlined.OpenInNew, onClick = { openAccessibility(RecoveryStage.GREYED_ENTRY) })
                         } else {
-                            Text("Welcome back. Continue when you have tapped the greyed-out entry.", color = RefText, fontSize = 13.scaledSp)
-                            FocusFlowPrimaryButton(text = "I'm done — continue", onClick = { stage = RecoveryStage.APP_INFO })
-                            FocusFlowSecondaryButton(text = "Open settings again", onClick = { openAccessibility(RecoveryStage.GREYED_ENTRY) })
+                            Text(stringResource(R.string.ar_welcome), color = RefText, fontSize = 13.scaledSp)
+                            FocusFlowPrimaryButton(text = stringResource(R.string.ar_done_continue), onClick = { stage = RecoveryStage.APP_INFO })
+                            FocusFlowSecondaryButton(text = stringResource(R.string.ar_open_again), onClick = { openAccessibility(RecoveryStage.GREYED_ENTRY) })
                         }
                     }
                     RecoveryStage.APP_INFO -> {
-                        Text("In App Info, tap the three-dot menu and choose Allow restricted settings.", color = RefSecondary, fontSize = 13.scaledSp, lineHeight = 17.scaledSp)
-                        if (restricted) Text("Restricted settings are still blocked. Finish the steps, then check again.", color = RefRed, fontSize = 11.scaledSp)
-                        FocusFlowPrimaryButton(text = "Open FocusFlow App Info", icon = Icons.Outlined.OpenInNew, onClick = ::openAppInfo)
-                        Text("1. Open the three-dot menu\n2. Tap Allow restricted settings\n3. Return and check again", color = RefSecondary, fontSize = 11.scaledSp, lineHeight = 17.scaledSp)
+                        Text(stringResource(R.string.ar_appinfo_help), color = RefSecondary, fontSize = 13.scaledSp, lineHeight = 17.scaledSp)
+                        if (restricted) Text(stringResource(R.string.ar_still_blocked), color = RefRed, fontSize = 11.scaledSp)
+                        FocusFlowPrimaryButton(text = stringResource(R.string.ar_open_appinfo), icon = Icons.Outlined.OpenInNew, onClick = ::openAppInfo)
+                        Text(stringResource(R.string.ar_appinfo_steps), color = RefSecondary, fontSize = 11.scaledSp, lineHeight = 17.scaledSp)
                         if (!fallbackExpanded) {
-                            FocusFlowSecondaryButton(text = "Didn't tap the greyed-out entry?", onClick = { fallbackExpanded = true })
+                            FocusFlowSecondaryButton(text = stringResource(R.string.ar_didnt_tap), onClick = { fallbackExpanded = true })
                         } else {
-                            Text("Open Accessibility settings, tap the greyed-out FocusFlow entry, then come back.", color = RefSecondary, fontSize = 11.scaledSp, lineHeight = 17.scaledSp)
+                            Text(stringResource(R.string.ar_fallback_help), color = RefSecondary, fontSize = 11.scaledSp, lineHeight = 17.scaledSp)
                             if (!fallbackReturned) {
-                                FocusFlowPrimaryButton(text = "Open Accessibility Settings", icon = Icons.Outlined.OpenInNew, onClick = {
+                                FocusFlowPrimaryButton(text = stringResource(R.string.perm_acc_action), icon = Icons.Outlined.OpenInNew, onClick = {
                                     fallbackReturned = false
                                     openAccessibility(RecoveryStage.FALLBACK)
                                 })
                             } else {
-                                FocusFlowSecondaryButton(text = "I tapped it — check again", icon = Icons.Outlined.CheckCircle, onClick = {
+                                FocusFlowSecondaryButton(text = stringResource(R.string.ar_tapped_check), icon = Icons.Outlined.CheckCircle, onClick = {
                                     fallbackReturned = false
                                     stage = RecoveryStage.CHECKING
                                     scope.launch {
@@ -206,7 +208,7 @@ fun AccessibilityRestrictedRecovery(
                                 })
                             }
                         }
-                        FocusFlowSecondaryButton(text = "I'm done — check settings", onClick = {
+                        FocusFlowSecondaryButton(text = stringResource(R.string.ar_done_check), onClick = {
                             stage = RecoveryStage.CHECKING
                             scope.launch {
                                 restricted = UsageStatsRepository(context).isRestrictedSettingsBlocked()
@@ -216,16 +218,16 @@ fun AccessibilityRestrictedRecovery(
                     }
                     RecoveryStage.CHECKING -> {
                         CircularProgressIndicator(color = RefText, modifier = Modifier.size(22.dp))
-                        Text("Checking Android settings…", color = RefSecondary, fontSize = 13.scaledSp)
+                        Text(stringResource(R.string.ar_checking), color = RefSecondary, fontSize = 13.scaledSp)
                     }
                     RecoveryStage.ENABLE -> {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF34D399), modifier = Modifier.size(22.dp))
-                            Text("Restricted settings are ready.", modifier = Modifier.padding(start = 8.dp), color = RefText, fontSize = 13.scaledSp)
+                            Text(stringResource(R.string.ar_ready), modifier = Modifier.padding(start = 8.dp), color = RefText, fontSize = 13.scaledSp)
                         }
-                        Text("One last step: return to Accessibility settings and enable FocusFlow.", color = RefSecondary, fontSize = 13.scaledSp)
-                        FocusFlowPrimaryButton(text = "Open Accessibility Settings", icon = Icons.Outlined.OpenInNew, onClick = { openAccessibility(RecoveryStage.ENABLE) })
-                        Text("The recovery stays open until Accessibility is actually enabled.", color = RefSecondary, fontSize = 11.scaledSp)
+                        Text(stringResource(R.string.ar_last_step), color = RefSecondary, fontSize = 13.scaledSp)
+                        FocusFlowPrimaryButton(text = stringResource(R.string.perm_acc_action), icon = Icons.Outlined.OpenInNew, onClick = { openAccessibility(RecoveryStage.ENABLE) })
+                        Text(stringResource(R.string.ar_stays_open), color = RefSecondary, fontSize = 11.scaledSp)
                     }
                     RecoveryStage.FALLBACK, RecoveryStage.SKIPPED -> Unit
                 }

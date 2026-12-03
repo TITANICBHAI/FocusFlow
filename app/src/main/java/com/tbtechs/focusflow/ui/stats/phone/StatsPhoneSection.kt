@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.stats.phone
 
+import androidx.compose.ui.res.stringResource
+import com.tbtechs.focusflow.R
 import android.app.Activity
 import com.tbtechs.focusflow.ui.theme.scaledSp
 import android.content.ActivityNotFoundException
@@ -56,61 +58,67 @@ internal fun PhoneStatsSection(
 private fun PhoneHabitsCard(report: PhoneReport, window: String, onOpenHabits: () -> Unit) {
     val screen = report.screenTime
     val single = isSingleDay(window)
-    val hero = screenTimeHero(screen, window)
-    val unlocks = unlocksHero(report.behaviour, window)
+    val f = rememberPhoneFmt()
+    val hero = screenTimeHero(f, screen, window)
+    val unlocks = unlocksHero(f, report.behaviour, window)
     val context = LocalContext.current
+    val habitsDescription = stringResource(R.string.stats_phone_habits_screen_time, hero.value)
 
     StatsCard {
         Column(
-            Modifier.padding(16.dp).semantics { contentDescription = "Phone habits: screen time ${hero.value}" },
+            Modifier.padding(16.dp).semantics { contentDescription = habitsDescription },
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Phone habits", modifier = Modifier.weight(1f), fontSize = 16.scaledSp, fontWeight = FontWeight.ExtraBold)
-                TextButton(onClick = { shareText(context, shareSummaryText(report, window)) }) { Text("Share") }
+                Text(stringResource(R.string.stats_phone_habits), modifier = Modifier.weight(1f), fontSize = 16.scaledSp, fontWeight = FontWeight.ExtraBold)
+                val shareTitle = stringResource(R.string.stats_share_summary_title)
+                TextButton(onClick = { shareText(context, shareSummaryText(f, report, window), shareTitle) }) { Text(stringResource(R.string.stats_share)) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PhoneHabitTile(hero.value, if (single) "Screen on" else "Screen on a day", StatsBlue, Modifier.weight(1f))
+                PhoneHabitTile(hero.value, stringResource(if (single) R.string.stats_tile_screen_on else R.string.stats_tile_screen_on_day), StatsBlue, Modifier.weight(1f))
                 if (unlocks != null) {
                     PhoneHabitTile(unlocks.value, shortUnlockLabel(unlocks, single), StatsGreen, Modifier.weight(1f))
                 }
                 screen.peakHour?.let {
-                    PhoneHabitTile(PhoneText.hour(it), "Busiest hour", SunAmber, Modifier.weight(1f))
+                    PhoneHabitTile(f.hour(it), stringResource(R.string.stats_tile_busiest_hour), SunAmber, Modifier.weight(1f))
                 }
             }
             if (single) {
                 HourBars(
                     values = screen.screenOnByHourAvgMs.map { it.toFloat() },
-                    contentDescription = "Bar chart of screen-on time for each hour of the day",
+                    contentDescription = stringResource(R.string.stats_bar_chart_of_screen_on),
                     highlightIndex = screen.peakHour,
                     height = 56.dp,
                 )
             } else if (screen.days.size >= 2) {
                 val shown = screen.days.takeLast(30)
                 DayBars(
-                    points = toDayBarPoints(shown, screen.highest?.date),
-                    contentDescription = "Bar chart of screen time for each of the last ${shown.size} days",
+                    points = toDayBarPoints(shown, screen.highest?.date, f.locale),
+                    contentDescription = stringResource(R.string.stats_bar_chart_of_screen_time, shown.size),
                     height = 56.dp,
                 )
             }
-            TextButton(onClick = onOpenHabits, modifier = Modifier.fillMaxWidth()) { Text("See your habits  →") }
+            TextButton(onClick = onOpenHabits, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.stats_see_your_habits)) }
         }
     }
 }
 
-/** "unlocks" / "unlocks a day" / "wake-ups" → a label short enough for a third of the card. */
-private fun shortUnlockLabel(hero: HeroText, single: Boolean): String = when {
-    hero.caption.contains("wake") -> if (single) "Wake-ups" else "Wake-ups a day"
-    else -> if (single) "Unlocks" else "Unlocks a day"
-}
+/** Unlocks or wake-ups, per day or in total → a label short enough for a third of the card. */
+@Composable
+private fun shortUnlockLabel(hero: HeroText, single: Boolean): String = stringResource(
+    when {
+        hero.wakes -> if (single) R.string.stats_tile_wakeups else R.string.stats_tile_wakeups_day
+        else -> if (single) R.string.stats_tile_unlocks else R.string.stats_tile_unlocks_day
+    },
+)
 
 /** Opens the system share sheet with a plain-text summary. Nothing is sent until the person picks an app. */
-private fun shareText(context: Context, text: String) {
+private fun shareText(context: Context, text: String, title: String) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    val chooser = Intent.createChooser(send, "Share summary")
+    val chooser = Intent.createChooser(send, title)
     if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
         context.startActivity(chooser)

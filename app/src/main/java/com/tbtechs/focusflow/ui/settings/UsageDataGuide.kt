@@ -1,5 +1,9 @@
 package com.tbtechs.focusflow.ui.settings
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import com.tbtechs.focusflow.R
 import com.tbtechs.focusflow.analytics.phone.PhoneBuckets
 import com.tbtechs.focusflow.analytics.phone.PhoneThresholds
 import com.tbtechs.focusflow.notifications.NudgeSchedule
@@ -167,3 +171,125 @@ internal fun usageDataGuide(): List<UsageGuideSection> = listOf(
         ),
     ),
 )
+
+/**
+ * The same guide as [usageDataGuide], in the language the app is showing. The English version above stays the
+ * source of truth for the tests; this one reads every number from the same constants.
+ */
+@Composable
+internal fun localizedUsageDataGuide(): List<UsageGuideSection> {
+    val locale = LocalConfiguration.current.locales[0]
+    val ratio = String.format(locale, "%.1f", PhoneThresholds.RISING_MIN_RATIO)
+    val buckets = listOf(
+        stringResource(R.string.ph_bucket_1),
+        stringResource(R.string.ph_bucket_2),
+        stringResource(R.string.ph_bucket_3),
+        stringResource(R.string.ph_bucket_4),
+        stringResource(R.string.ph_bucket_5),
+    ).joinToString(", ")
+    return listOf(
+        UsageGuideSection(
+            stringResource(R.string.ud_s1),
+            listOf(
+                UsageGuideEntry(stringResource(R.string.ud_1_q), stringResource(R.string.ud_1_a)),
+                UsageGuideEntry(
+                    stringResource(R.string.ud_2_q),
+                    stringResource(R.string.ud_2_a, PhoneThresholds.BACKFILL_DAYS, PhoneThresholds.DAY_ROW_RETENTION_DAYS),
+                ),
+                UsageGuideEntry(stringResource(R.string.ud_3_q), stringResource(R.string.ud_3_a)),
+                UsageGuideEntry(stringResource(R.string.ud_4_q), stringResource(R.string.ud_4_a)),
+            ),
+        ),
+        UsageGuideSection(
+            stringResource(R.string.ud_s2),
+            listOf(
+                UsageGuideEntry(stringResource(R.string.ud_5_q), stringResource(R.string.ud_5_a)),
+                UsageGuideEntry(stringResource(R.string.ud_6_q), stringResource(R.string.ud_6_a)),
+                UsageGuideEntry(stringResource(R.string.ud_7_q), stringResource(R.string.ud_7_a)),
+            ),
+        ),
+        UsageGuideSection(
+            stringResource(R.string.ud_s3),
+            listOf(
+                UsageGuideEntry(stringResource(R.string.ud_8_q), stringResource(R.string.ud_8_a)),
+                UsageGuideEntry(stringResource(R.string.ud_9_q), stringResource(R.string.ud_9_a)),
+                UsageGuideEntry(
+                    stringResource(R.string.ud_10_q),
+                    stringResource(R.string.ud_10_a, PhoneThresholds.QUICK_CHECK_MAX_MS / 1000, buckets),
+                ),
+                UsageGuideEntry(
+                    stringResource(R.string.ud_11_q),
+                    stringResource(R.string.ud_11_a, PhoneThresholds.FIRST_APP_AFTER_MS / 1000),
+                ),
+                UsageGuideEntry(
+                    stringResource(R.string.ud_12_q),
+                    stringResource(R.string.ud_12_a, PhoneThresholds.UNLOCK_GAP_CAP_MS / 3_600_000),
+                ),
+            ),
+        ),
+        UsageGuideSection(
+            stringResource(R.string.ud_s4),
+            listOf(UsageGuideEntry(stringResource(R.string.ud_13_q), stringResource(R.string.ud_13_a))),
+        ),
+        UsageGuideSection(
+            stringResource(R.string.ud_s5),
+            listOf(
+                UsageGuideEntry(
+                    stringResource(R.string.ud_14_q),
+                    stringResource(
+                        R.string.ud_14_a,
+                        stringResource(R.string.stats_cat_social),
+                        stringResource(R.string.stats_cat_entertainment),
+                        stringResource(R.string.stats_cat_games),
+                        stringResource(R.string.stats_cat_other),
+                    ),
+                ),
+                UsageGuideEntry(
+                    stringResource(R.string.ud_15_q),
+                    stringResource(
+                        R.string.ud_15_a,
+                        PhoneThresholds.REFLEX_MIN_OPENS_PER_DAY.toInt(),
+                        PhoneThresholds.REFLEX_MIN_ACTIVE_DAYS,
+                    ),
+                ),
+                UsageGuideEntry(
+                    stringResource(R.string.ud_16_q),
+                    stringResource(
+                        R.string.ud_16_a,
+                        ratio,
+                        PhoneThresholds.RISING_MIN_DELTA_MS / 60_000,
+                        PhoneThresholds.RISING_MIN_PREVIOUS_MS / 60_000,
+                    ),
+                ),
+            ),
+        ),
+        UsageGuideSection(
+            stringResource(R.string.ud_s6),
+            listOf(
+                UsageGuideEntry(stringResource(R.string.ud_17_q), stringResource(R.string.ud_17_a)),
+                UsageGuideEntry(stringResource(R.string.ud_18_q), stringResource(R.string.ud_18_a)),
+            ),
+        ),
+        UsageGuideSection(
+            stringResource(R.string.ud_s7),
+            listOf(
+                UsageGuideEntry(stringResource(R.string.ud_19_q), stringResource(R.string.ud_19_a)),
+                UsageGuideEntry(stringResource(R.string.ud_20_q), stringResource(R.string.ud_20_a)),
+            ),
+        ),
+        UsageGuideSection(
+            stringResource(R.string.ud_s8),
+            listOf(
+                UsageGuideEntry(
+                    stringResource(R.string.ud_21_q),
+                    stringResource(R.string.ud_21_a, PhoneNudgePlanner.LEAD_MINUTES),
+                ),
+                UsageGuideEntry(
+                    stringResource(R.string.ud_22_q),
+                    stringResource(R.string.ud_22_a, NudgeSchedule.MAX_NUDGES, NudgeSchedule.MIN_GAP_MINUTES),
+                ),
+                UsageGuideEntry(stringResource(R.string.ud_23_q), stringResource(R.string.ud_23_a)),
+            ),
+        ),
+    )
+}

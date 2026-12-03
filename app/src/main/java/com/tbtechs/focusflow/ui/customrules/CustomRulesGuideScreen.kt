@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,8 +56,8 @@ fun CustomRulesGuideScreen(onBack: () -> Unit) {
         contentWindowInsets = RuleScreenInsets,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Screen rules guide",
-                subtitle = "Beta",
+                title = stringResource(R.string.crg_title),
+                subtitle = stringResource(R.string.crc_beta),
                 onBack = onBack,
             )
         },
@@ -68,24 +70,24 @@ fun CustomRulesGuideScreen(onBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            GuideCallout("Beta", RULES_GUIDE_BETA_NOTE, highlighted = true)
+            GuideCallout(stringResource(R.string.crc_beta), stringResource(R.string.crg_beta_note), highlighted = true)
 
             RuleCard {
                 Text(
-                    text = "AI screen-rule prompt",
+                    text = stringResource(R.string.crg_ai_t),
                     fontSize = 15.scaledSp,
                     color = DarkTextPrimary,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "Copy this and paste it into an AI assistant, then give it your exported scan. Steps are in section 2.",
+                    text = stringResource(R.string.crg_ai_d),
                     fontSize = 12.scaledSp,
                     lineHeight = 18.scaledSp,
                     color = DarkTextSecondary,
                     modifier = Modifier.padding(top = 4.dp),
                 )
                 RuleButton(
-                    text = if (copied) "Prompt copied" else "Copy screen-rule prompt",
+                    text = stringResource(if (copied) R.string.crg_copied else R.string.crg_copy),
                     modifier = Modifier.padding(top = 8.dp),
                     onClick = {
                         clipboard.setText(AnnotatedString(prompt))
@@ -94,28 +96,27 @@ fun CustomRulesGuideScreen(onBack: () -> Unit) {
                 )
             }
 
-            GuideArticleSection("1. Make a rule yourself") {
-                GuideFacts(RULES_GUIDE_STEPS_YOU)
+            GuideArticleSection(stringResource(R.string.crg_s1)) {
+                GuideFacts(rulesGuideStepsYou())
                 Text(
-                    "Choosing good elements",
+                    stringResource(R.string.crg_good),
                     color = DarkTextSecondary,
                     fontSize = 13.scaledSp,
                 )
-                GuideFacts(RULES_GUIDE_GOOD_ELEMENTS)
+                GuideFacts(rulesGuideGoodElements())
             }
 
-            GuideArticleSection("2. Let an AI assistant write it") {
+            GuideArticleSection(stringResource(R.string.crg_s2)) {
                 Text(
-                    "Handy when you do not want to pick elements by hand. The assistant reads an exported scan " +
-                        "and returns rules you paste into FocusFlow.",
+                    stringResource(R.string.crg_s2_intro),
                     color = DarkTextSecondary,
                     fontSize = 14.scaledSp,
                     lineHeight = 21.scaledSp,
                 )
-                GuideFacts(RULES_GUIDE_STEPS_AGENT)
-                GuideCallout("Optional", RULES_GUIDE_AGENT_NOTE)
+                GuideFacts(rulesGuideStepsAgent())
+                GuideCallout(stringResource(R.string.crg_optional), stringResource(R.string.crg_agent_note))
                 Text(
-                    "The file the assistant should return looks like this:",
+                    stringResource(R.string.crg_example_intro),
                     color = DarkTextSecondary,
                     fontSize = 13.scaledSp,
                 )
@@ -124,3 +125,32 @@ fun CustomRulesGuideScreen(onBack: () -> Unit) {
         }
     }
 }
+
+@Composable
+private fun item(@androidx.annotation.StringRes title: Int, @androidx.annotation.StringRes body: Int) =
+    com.tbtechs.focusflow.ui.support.FocusFlowGuideItem(stringResource(title), stringResource(body))
+
+@Composable
+private fun rulesGuideStepsYou() = listOf(
+    item(R.string.crg_y1_t, R.string.crg_y1_b),
+    item(R.string.crg_y2_t, R.string.crg_y2_b),
+    item(R.string.crg_y3_t, R.string.crg_y3_b),
+)
+
+@Composable
+private fun rulesGuideGoodElements() = listOf(
+    item(R.string.crg_g1_t, R.string.crg_g1_b),
+    item(R.string.crg_g2_t, R.string.crg_g2_b),
+    item(R.string.crg_g3_t, R.string.crg_g3_b),
+    item(R.string.crg_g4_t, R.string.crg_g4_b),
+    item(R.string.crg_g5_t, R.string.crg_g5_b),
+)
+
+@Composable
+private fun rulesGuideStepsAgent() = listOf(
+    item(R.string.crg_a1_t, R.string.crg_a1_b),
+    item(R.string.crg_a2_t, R.string.crg_a2_b),
+    item(R.string.crg_a3_t, R.string.crg_a3_b),
+    item(R.string.crg_a4_t, R.string.crg_a4_b),
+    item(R.string.crg_a5_t, R.string.crg_a5_b),
+)

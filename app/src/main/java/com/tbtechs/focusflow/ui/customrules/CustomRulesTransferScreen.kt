@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,13 +39,17 @@ import com.tbtechs.focusflow.ui.theme.scaledSp
 fun CustomRulesTransferScreen(
     viewModel: CustomRulesViewModel,
     onBack: () -> Unit,
+    onOpenRules: () -> Unit = {},
 ) {
     val rules by viewModel.rules.collectAsState()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val exportText = remember(rules) { viewModel.exportJson() }
 
-    var importText by rememberSaveable { mutableStateOf("") }
+    // A very long paste is not kept across a screen rotation or app switch: the saved state of a
+    // screen is small, and losing a huge paste is better than crashing when the app is backgrounded.
+    var importText by rememberSaveable(stateSaver = ImportTextSaver) { mutableStateOf("") }
+    var imported by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf<ImportResult?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var copied by remember { mutableStateOf(false) }
@@ -53,7 +59,7 @@ fun CustomRulesTransferScreen(
         contentWindowInsets = RuleScreenInsets,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Import / export rules",
+                title = stringResource(R.string.crx_title),
                 onBack = onBack,
             )
         },
@@ -71,7 +77,7 @@ fun CustomRulesTransferScreen(
             // ── Export ──
             RuleCard {
                 Text(
-                    text = "EXPORT",
+                    text = stringResource(R.string.crx_export_h),
                     fontSize = 11.scaledSp,
                     fontWeight = FontWeight.Bold,
                     color = DarkTextMuted,
@@ -79,14 +85,21 @@ fun CustomRulesTransferScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 if (rules.isEmpty()) {
                     Text(
-                        text = "No rules to export yet.",
+                        text = stringResource(R.string.crx_none_export),
                         fontSize = 13.scaledSp,
                         color = DarkTextSecondary,
                     )
                 } else {
+                    Text(
+                        text = stringResource(if (rules.size == 1) R.string.crx_export_note_one else R.string.crx_export_note_many, rules.size),
+                        fontSize = 12.scaledSp,
+                        lineHeight = 18.scaledSp,
+                        color = DarkTextSecondary,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                     RuleTextField(
                         value = exportText,
-                        label = "Rules (JSON)",
+                        label = stringResource(R.string.crx_rules_json),
                         singleLine = false,
                         minLines = 4,
                         maxLines = 8,
@@ -95,7 +108,7 @@ fun CustomRulesTransferScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     RuleButton(
-                        text = if (copied) "Copied" else "Copy",
+                        text = stringResource(if (copied) R.string.crx_copied else R.string.crx_copy),
                         filled = false,
                         onClick = {
                             clipboard.setText(AnnotatedString(exportText))
@@ -104,14 +117,14 @@ fun CustomRulesTransferScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     RuleButton(
-                        text = "Share",
+                        text = stringResource(R.string.crx_share),
                         filled = false,
                         onClick = {
                             val send = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, exportText)
                             }
-                            context.startActivity(Intent.createChooser(send, "Share rules"))
+                            context.startActivity(Intent.createChooser(send, context.getString(R.string.crx_share_chooser)))
                         },
                     )
                 }
@@ -120,14 +133,14 @@ fun CustomRulesTransferScreen(
             // ── Import ──
             RuleCard {
                 Text(
-                    text = "IMPORT",
+                    text = stringResource(R.string.crx_import_h),
                     fontSize = 11.scaledSp,
                     fontWeight = FontWeight.Bold,
                     color = DarkTextMuted,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Only import rules from people you trust. Imported rules are switched off until you turn them on.",
+                    text = stringResource(R.string.crx_import_warn),
                     fontSize = 12.scaledSp,
                     lineHeight = 18.scaledSp,
                     color = DarkTextSecondary,
@@ -135,7 +148,7 @@ fun CustomRulesTransferScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 RuleTextField(
                     value = importText,
-                    label = "Paste rules (JSON)",
+                    label = stringResource(R.string.crx_paste_label),
                     singleLine = false,
                     minLines = 4,
                     maxLines = 8,
@@ -143,11 +156,29 @@ fun CustomRulesTransferScreen(
                         importText = it
                         preview = null
                         message = null
+                        imported = false
                     },
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 RuleButton(
-                    text = "Preview",
+                    text = stringResource(R.string.crx_paste_clip),
+                    filled = false,
+                    onClick = {
+                        val pasted = clipboard.getText()?.text.orEmpty()
+                        if (pasted.isBlank()) {
+                            message = context.getString(R.string.crx_clip_empty)
+                        } else {
+                            importText = pasted
+                            message = null
+                            imported = false
+                            // Show what would happen straight away, so pasting is one tap.
+                            preview = viewModel.previewImport(pasted)
+                        }
+                    },
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                RuleButton(
+                    text = stringResource(R.string.crx_preview),
                     filled = false,
                     enabled = importText.isNotBlank(),
                     onClick = {
@@ -161,7 +192,7 @@ fun CustomRulesTransferScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     if (result.accepted.isNotEmpty()) {
                         Text(
-                            text = "Can import:",
+                            text = stringResource(R.string.crx_can_import),
                             fontSize = 13.scaledSp,
                             fontWeight = FontWeight.SemiBold,
                             color = DarkTextPrimary,
@@ -174,10 +205,26 @@ fun CustomRulesTransferScreen(
                             )
                         }
                     }
+                    if (result.duplicates.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.crx_already_skipped),
+                            fontSize = 13.scaledSp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = DarkTextPrimary,
+                        )
+                        result.duplicates.forEach { reason ->
+                            Text(
+                                text = "• $reason",
+                                fontSize = 12.scaledSp,
+                                color = DarkTextSecondary,
+                            )
+                        }
+                    }
                     if (result.rejected.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Can't import:",
+                            text = stringResource(R.string.crx_cant_import),
                             fontSize = 13.scaledSp,
                             fontWeight = FontWeight.SemiBold,
                             color = RuleDanger,
@@ -193,17 +240,20 @@ fun CustomRulesTransferScreen(
                     if (result.accepted.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
                         RuleButton(
-                            text = "Import ${result.accepted.size} rule${if (result.accepted.size == 1) "" else "s"}",
+                            text = stringResource(if (result.accepted.size == 1) R.string.crx_import_n_one else R.string.crx_import_n_many, result.accepted.size),
                             onClick = {
                                 val done = viewModel.import(importText)
                                 val n = done.accepted.size
+                                val skipped = done.duplicates.size
+                                val skippedNote = if (skipped > 0) " " + context.getString(R.string.crx_skipped_note, skipped) else ""
                                 message = if (n == 0) {
-                                    "Nothing was imported."
+                                    context.getString(if (skipped > 0) R.string.crx_nothing_new else R.string.crx_nothing_imported)
                                 } else {
-                                    "Imported $n rule${if (n == 1) "" else "s"}. Turn them on in the Defense tab."
+                                    context.getString(if (n == 1) R.string.crx_imported_one else R.string.crx_imported_many, n, skippedNote)
                                 }
                                 preview = null
                                 importText = ""
+                                imported = n > 0
                             },
                         )
                     }
@@ -212,9 +262,18 @@ fun CustomRulesTransferScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(text = it, fontSize = 13.scaledSp, color = DarkTextPrimary)
                 }
+                if (imported) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    RuleButton(text = stringResource(R.string.crx_open_rules), onClick = onOpenRules)
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
+
+private val ImportTextSaver = androidx.compose.runtime.saveable.Saver<String, String>(
+    save = { if (it.length <= 50_000) it else "" },
+    restore = { it },
+)

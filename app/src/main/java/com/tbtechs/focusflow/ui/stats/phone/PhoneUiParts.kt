@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.stats.phone
 
+import androidx.compose.ui.res.stringResource
+import com.tbtechs.focusflow.R
 import androidx.compose.foundation.background
 import com.tbtechs.focusflow.ui.theme.scaledSp
 import androidx.compose.foundation.layout.Arrangement
@@ -31,11 +33,11 @@ import com.tbtechs.focusflow.ui.stats.StatsCard
 import com.tbtechs.focusflow.ui.theme.DarkTextMuted
 
 /** The window choices shown on the Stats and Extra screens, in display order. */
-internal val PHONE_WINDOW_OPTIONS: List<Pair<String, String>> = listOf(
-    ANALYTICS_TODAY to "Today",
-    ANALYTICS_YESTERDAY to "Yesterday",
-    ANALYTICS_WEEK to "Week",
-    ANALYTICS_ALL_TIME to "All time",
+internal val PHONE_WINDOW_OPTIONS: List<String> = listOf(
+    ANALYTICS_TODAY,
+    ANALYTICS_YESTERDAY,
+    ANALYTICS_WEEK,
+    ANALYTICS_ALL_TIME,
 )
 
 /** Small upper-case heading, like the ones in `PhoneTimeCard`. */
@@ -87,17 +89,17 @@ internal fun PhoneStateMessage(
         ) {
             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(10.dp))
-            Text("Loading phone habits…", fontSize = 13.scaledSp, color = DarkTextMuted)
+            Text(stringResource(R.string.stats_loading_phone_habits), fontSize = 13.scaledSp, color = DarkTextMuted)
         }
         PhoneReportUiState.PermissionNeeded -> StatsCard(modifier) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Usage access is needed to analyse phone habits.", fontSize = 14.scaledSp)
-                Button(onClick = onOpenUsageAccessSettings) { Text("Open settings") }
+                Text(stringResource(R.string.stats_usage_access_is_needed_to), fontSize = 14.scaledSp)
+                Button(onClick = onOpenUsageAccessSettings) { Text(stringResource(R.string.settings_open_settings)) }
             }
         }
         PhoneReportUiState.NoData -> StatsCard(modifier) {
             Text(
-                "No phone activity recorded yet. FocusFlow builds this history from now on.",
+                stringResource(R.string.stats_phone_no_activity),
                 fontSize = 14.scaledSp,
                 color = DarkTextMuted,
                 modifier = Modifier.padding(12.dp),
@@ -105,7 +107,7 @@ internal fun PhoneStateMessage(
         }
         is PhoneReportUiState.Failed -> StatsCard(modifier) {
             Text(
-                "Couldn't load phone habits right now.",
+                stringResource(R.string.stats_phone_load_failed),
                 fontSize = 14.scaledSp,
                 color = DarkTextMuted,
                 modifier = Modifier.padding(12.dp),

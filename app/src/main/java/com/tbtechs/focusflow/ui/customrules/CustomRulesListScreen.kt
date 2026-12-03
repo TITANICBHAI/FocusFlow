@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -63,8 +65,8 @@ fun CustomRulesListScreen(
         contentWindowInsets = RuleScreenInsets,
         topBar = {
             FocusFlowInternalHeader(
-                title = "My rules",
-                subtitle = "${rules.size} rule${if (rules.size == 1) "" else "s"}",
+                title = stringResource(R.string.cr_list_title),
+                subtitle = stringResource(if (rules.size == 1) R.string.cr_list_count_one else R.string.cr_list_count_many, rules.size),
                 onBack = onBack,
             )
         },
@@ -82,7 +84,7 @@ fun CustomRulesListScreen(
                     item {
                         RuleCard {
                             Text(
-                                text = "No rules yet. Go back and add one from a screen you captured, or build one by hand.",
+                                text = stringResource(R.string.cr_list_empty),
                                 fontSize = 13.scaledSp,
                                 lineHeight = 18.scaledSp,
                                 color = DarkTextSecondary,
@@ -92,7 +94,7 @@ fun CustomRulesListScreen(
                 } else {
                     item {
                         Text(
-                            text = "Switch a rule on to start blocking its screen. Tap a rule to edit or delete it.",
+                            text = stringResource(R.string.cr_list_hint),
                             fontSize = 12.scaledSp,
                             lineHeight = 18.scaledSp,
                             color = DarkTextMuted,
@@ -163,9 +165,13 @@ private fun RuleRow(
             )
             Spacer(modifier = Modifier.height(2.dp))
             val count = rule.matchers.size
-            val mode = if (rule.matchMode == MatchMode.ALL) "all" else "any"
+            val matchersRes = if (rule.matchMode == MatchMode.ALL) {
+                if (count == 1) R.string.cr_matchers_all_one else R.string.cr_matchers_all_many
+            } else {
+                if (count == 1) R.string.cr_matchers_any_one else R.string.cr_matchers_any_many
+            }
             Text(
-                text = "$count matcher${if (count == 1) "" else "s"} · match $mode",
+                text = stringResource(matchersRes, count),
                 fontSize = 11.scaledSp,
                 color = DarkTextMuted,
             )
@@ -176,7 +182,7 @@ private fun RuleRow(
         )
         Icon(
             imageVector = Icons.Outlined.ChevronRight,
-            contentDescription = "Edit rule",
+            contentDescription = stringResource(R.string.cr_edit_rule_cd),
             tint = DarkTextMuted,
             modifier = Modifier.size(18.dp),
         )

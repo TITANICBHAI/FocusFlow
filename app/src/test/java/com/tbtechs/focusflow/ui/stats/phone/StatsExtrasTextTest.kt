@@ -16,6 +16,8 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 
 class StatsExtrasTextTest {
+    private val fmt = englishFmt()
+
     private val min = 60_000L
     private val hour = 60 * min
     private val base = PhoneReportFixtures.emptyReport()
@@ -73,7 +75,7 @@ class StatsExtrasTextTest {
 
     @Test fun barPoints() {
         val avgs = weekdayAverages(listOf(day(0, hour), day(7, hour), day(5, 5 * hour)))
-        val pts = weekdayBarPoints(avgs)
+        val pts = weekdayBarPoints(fmt, avgs)
         assertEquals(listOf("M", "T", "W", "T", "F", "S", "S"), pts.map { it.label })
         assertEquals(listOf(hour.toFloat(), 0f, 0f, 0f, 0f, (5 * hour).toFloat(), 0f), pts.map { it.value })
         // Monday has 2 samples (full strength); Saturday has 1 (dimmed); the rest have none (dimmed).
@@ -83,15 +85,15 @@ class StatsExtrasTextTest {
 
     @Test fun captionNamesTheHighestWeekday() {
         val avgs = weekdayAverages(listOf(day(5, 245 * min), day(0, hour)))
-        assertEquals("Highest on Saturdays · 4h 5m on average", weekdayCaption(avgs))
-        assertNull(weekdayCaption(weekdayAverages(emptyList())))
+        assertEquals("Highest on Saturday · 4h 5m on average", weekdayCaption(fmt, avgs))
+        assertNull(weekdayCaption(fmt, weekdayAverages(emptyList())))
     }
 
     // ---- partOfDayRows ----
     private fun hourly(vararg at: Pair<Int, Long>): List<Long> = MutableList(24) { 0L }.also { l -> at.forEach { (h, v) -> l[h] += v } }
 
     @Test fun hourBoundariesLandInTheRightPart() {
-        fun partOf(h: Int): String = partOfDayRows(hourly(h to hour), "today").single { it.trailing == "100%" }.title.substringBefore(" ·")
+        fun partOf(h: Int): String = partOfDayRows(fmt, hourly(h to hour), "today").single { it.trailing == "100%" }.title.substringBefore(" ·")
         assertEquals("Late night", partOf(4))
         assertEquals("Morning", partOf(5))
         assertEquals("Morning", partOf(11))
@@ -105,7 +107,7 @@ class StatsExtrasTextTest {
     }
 
     @Test fun rowsHaveSharesRangesAndSuffix() {
-        val rows = partOfDayRows(hourly(8 to hour, 13 to 2 * hour, 20 to hour), "week")
+        val rows = partOfDayRows(fmt, hourly(8 to hour, 13 to 2 * hour, 20 to hour), "week")
         assertEquals(4, rows.size)
         assertEquals(TopAppRow("Morning · 5 AM – 12 PM", "1h a day", 0.25f, "25%"), rows[0])
         assertEquals(TopAppRow("Afternoon · 12 – 5 PM", "2h a day", 0.5f, "50%"), rows[1])
@@ -114,34 +116,34 @@ class StatsExtrasTextTest {
     }
 
     @Test fun singleDayHasNoSuffix() {
-        assertEquals("1h", partOfDayRows(hourly(8 to hour), "yesterday")[0].subtitle)
+        assertEquals("1h", partOfDayRows(fmt, hourly(8 to hour), "yesterday")[0].subtitle)
     }
 
     @Test fun noScreenTimeGivesNoRows() {
-        assertTrue(partOfDayRows(List(24) { 0L }, "week").isEmpty())
-        assertTrue(partOfDayRows(emptyList(), "week").isEmpty())
-        assertTrue(partOfDayRows(hourly(3 to -5L), "week").isEmpty())
+        assertTrue(partOfDayRows(fmt, List(24) { 0L }, "week").isEmpty())
+        assertTrue(partOfDayRows(fmt, emptyList(), "week").isEmpty())
+        assertTrue(partOfDayRows(fmt, hourly(3 to -5L), "week").isEmpty())
     }
 
     @Test fun aNegativeHourDoesNotSkewTheShares() {
-        val rows = partOfDayRows(hourly(3 to -30 * min, 8 to hour), "today")
+        val rows = partOfDayRows(fmt, hourly(3 to -30 * min, 8 to hour), "today")
         assertEquals("100%", rows[0].trailing)
         assertEquals("0%", rows[3].trailing)
     }
 
     @Test fun extraHoursBeyond24AreIgnored() {
-        val rows = partOfDayRows(hourly(8 to hour) + listOf(hour, hour), "today")
+        val rows = partOfDayRows(fmt, hourly(8 to hour) + listOf(hour, hour), "today")
         assertEquals("100%", rows[0].trailing)
     }
 
     // ---- windowPhrase ----
     @Test fun phrases() {
-        assertEquals("today", windowPhrase("today"))
-        assertEquals("yesterday", windowPhrase("yesterday"))
-        assertEquals("this week", windowPhrase("week"))
-        assertEquals("over 3 months", windowPhrase("three_months"))
-        assertEquals("all time", windowPhrase("all_time"))
-        assertEquals("", windowPhrase("other"))
+        assertEquals("today", windowPhrase(fmt, "today"))
+        assertEquals("yesterday", windowPhrase(fmt, "yesterday"))
+        assertEquals("this week", windowPhrase(fmt, "week"))
+        assertEquals("over 3 months", windowPhrase(fmt, "three_months"))
+        assertEquals("all time", windowPhrase(fmt, "all_time"))
+        assertEquals("", windowPhrase(fmt, "other"))
     }
 
     // ---- shareSummaryText ----
@@ -168,7 +170,7 @@ class StatsExtrasTextTest {
                 "Busiest around 9 PM · average per day",
                 "Shared from FocusFlow",
             ).joinToString("\n"),
-            shareSummaryText(report, "week"),
+            shareSummaryText(fmt, report, "week"),
         )
     }
 
@@ -178,7 +180,7 @@ class StatsExtrasTextTest {
             range = PhoneDateRange(LocalDate.of(2026, 11, 7), LocalDate.of(2026, 11, 7)),
             screenTime = base.screenTime.copy(totalScreenOnMs = 90 * min),
         )
-        val lines = shareSummaryText(report, "today").lines()
+        val lines = shareSummaryText(fmt, report, "today").lines()
         assertEquals("My phone today (Sat, Nov 7)", lines[0])
         assertEquals("Screen time: 1h 30m screen on today so far", lines[1])
     }
@@ -187,12 +189,12 @@ class StatsExtrasTextTest {
         val report = base.copy(window = "week", range = PhoneDateRange(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 7)))
         assertEquals(
             "My phone this week (Sun, Nov 1 – Sat, Nov 7)\nShared from FocusFlow",
-            shareSummaryText(report, "week"),
+            shareSummaryText(fmt, report, "week"),
         )
     }
 
     @Test fun appsWithNoTimeAreLeftOut() {
         val report = base.copy(window = "week", apps = base.apps.copy(apps = listOf(app("Idle", 0))))
-        assertFalse(shareSummaryText(report, "week").contains("Most used"))
+        assertFalse(shareSummaryText(fmt, report, "week").contains("Most used"))
     }
 }

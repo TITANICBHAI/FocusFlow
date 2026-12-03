@@ -13,8 +13,12 @@
           "New Guide (Beta) - How to use page: steps for making a rule yourself, plus a copyable prompt for an AI assistant that turns an exported scan into rules you can import.",
           "A new My rules screen holds your rules and their switches. Custom Screen Rules is now a simple home with My rules, Add rule from screen, Add rule manually, Import / export and the guide.",
           "Custom rule screens now stay clear of the system navigation bar, with both 3-button and gesture navigation.",
-    "Rules now react the moment you tap a tab, instead of needing a second tap. FocusFlow looks at the screen right after each tap and again shortly after an app opens, and no longer skips a change that lands just after a check.",
-    "FocusFlow now only offers to open .focusflow files. Before, it showed up for every kind of file. If your file manager hides the file name from other apps, use Settings - Import instead."
+          "Rules now react the moment you tap a tab, instead of needing a second tap. FocusFlow looks at the screen right after each tap and again shortly after an app opens, and no longer skips a change that lands just after a check.",
+          "FocusFlow now only offers to open .focusflow files. Before, it showed up for every kind of file. If your file manager hides the file name from other apps, use Settings - Import instead.",
+          "Importing rules skips any rule you already have (same app and same matchers, whatever the name), and the preview lists what was skipped.",
+          "Importing rules is easier: a Paste from clipboard button, and it reads rules wrapped in a code block, with text around them, or with curly quotes. A rule with a misspelled matcher field, a wrong match mode or a matcher it cannot read is refused with a clear reason, instead of being imported with that part missing. Exports are now laid out readably, and a full export of 30 large rules can always be imported again.",
+          "Picking an element that has no id, text or label (a plain icon) no longer adds a rule that can't be saved. FocusFlow explains why in plain words and offers the named element next to it, such as the tab that holds the icon. The editor also marks the matcher that is too generic.",
+          "Your custom screen rules are now part of a .focusflow backup. Restoring adds them to the rules already on the phone: your own rules are left as they are, a rule you already have is not added twice, and rules that are not safe are skipped. Rules keep their on or off state, and the restore message says how many were added."
         ]
       },
       {
@@ -25,7 +29,8 @@
           "How usage data is calculated now lives on one page in Settings - About, instead of on each card.",
           "Stats and Extra headers now follow your screen and text size like the other tabs, instead of a fixed height.",
           "The How was today / yesterday prompt scrolls with the page and goes away once you answer it.",
-          "Achievements were removed from Overview and All-time stats."
+          "Achievements were removed from Overview and All-time stats.",
+          "Your phone's home screen is no longer counted as an app. Stats used to say you often reach for the system launcher first, because only seven launchers were recognised; now any launcher is skipped, including old saved days, so those insights and top-app lists no longer show it."
         ]
       },
       {
@@ -39,7 +44,10 @@
       {
         "heading": "Blocking",
         "items": [
-          "WhatsApp (and WhatsApp Business) is no longer a hard-protected app that silently ignored blocks. It now works like the SMS apps: the app picker warns first, and once you confirm, the block really applies."
+          "WhatsApp (and WhatsApp Business) is no longer a hard-protected app that silently ignored blocks. It now works like the SMS apps: the app picker warns first, and once you confirm, the block really applies.",
+          "Nuclear Mode now works with FocusFlow's own protection on. Before, System Protection and the uninstall protections could close the very uninstall screen Nuclear Mode opened, so nothing seemed to happen. Now that one screen is let through for a short while after you tap Uninstall (never one for FocusFlow itself).",
+          "Nuclear Mode now knows system apps. For a preinstalled app that was updated, the button says Remove updates and explains that the app stays; for one that was never updated, it says App info so you can disable it. After the Android screen closes, you see whether the app was removed, cancelled, or could not be removed.",
+          "After a restart, FocusFlow no longer crashes if Android refuses to restart its status notification (a stricter rule on Android 15). If that happens you get a notification, FocusFlow protection is paused, and tapping it turns protection back on."
         ]
       },
       {
@@ -50,6 +58,13 @@
           "Long-press now works on Android's own widgets, such as the system clock. Before, the widget swallowed the press.",
           "The status pill now stays on the home screen while Status is on, and says Ready when nothing is going on. Turn Status Off to hide it.",
           "Home layout (beta): Customize home has a List | Grid switch. Grid lets you place and resize icons, app widgets and FocusFlow cards on a fixed grid, with drag from the app drawer. List stays the default."
+        ]
+      },
+      {
+        "heading": "Languages",
+        "items": [
+          "FocusFlow is now translated into German, Spanish, French, Japanese, Korean and Chinese (Simplified). The app follows your phone language; on Android 13 and newer you can also set it per app from Settings - Appearance - Language.",
+          "Translated: the app screens, the launcher home, the block screen, notifications and the widget. Still in English: Privacy and Terms, and some generated text such as rule-check results, insight sentences and the reason shown on a block."
         ]
       }
     ]

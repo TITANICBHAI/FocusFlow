@@ -31,29 +31,29 @@ class PhoneChartMathTest {
 
     @Test
     fun sevenBarsUseWeekdayInitials() {
-        val labels = (0 until 7).map { dayBarLabel(monday.plusDays(it.toLong()), 7, it) }
+        val labels = (0 until 7).map { dayBarLabel(monday.plusDays(it.toLong()), 7, it, java.util.Locale.ENGLISH) }
         assertEquals(listOf("M", "T", "W", "T", "F", "S", "S"), labels)
     }
 
     @Test
     fun fewerThanSevenBarsAlsoUseInitials() {
-        assertEquals("M", dayBarLabel(monday, 1, 0))
-        assertEquals("S", dayBarLabel(monday.plusDays(6), 3, 2))
+        assertEquals("M", dayBarLabel(monday, 1, 0, java.util.Locale.ENGLISH))
+        assertEquals("S", dayBarLabel(monday.plusDays(6), 3, 2, java.util.Locale.ENGLISH))
     }
 
     @Test
     fun thirtyBarsShowTheDayNumberEverySeventhAndOnTheLastBar() {
         val start = LocalDate.of(2026, 10, 9)
-        fun label(i: Int) = dayBarLabel(start.plusDays(i.toLong()), 30, i)
+        fun label(i: Int) = dayBarLabel(start.plusDays(i.toLong()), 30, i, java.util.Locale.ENGLISH)
         for (i in listOf(0, 7, 14, 21, 28, 29)) assertEquals(start.plusDays(i.toLong()).dayOfMonth.toString(), label(i))
         for (i in listOf(1, 3, 6, 8, 13, 20, 27)) assertEquals("", label(i))
     }
 
     @Test
     fun eightBarsSwitchToDayNumbers() {
-        assertEquals("2", dayBarLabel(monday, 8, 0))
-        assertEquals("", dayBarLabel(monday.plusDays(1), 8, 1))
-        assertEquals("9", dayBarLabel(monday.plusDays(7), 8, 7)) // index 7 is both a 7th bar and the last bar
+        assertEquals("2", dayBarLabel(monday, 8, 0, java.util.Locale.ENGLISH))
+        assertEquals("", dayBarLabel(monday.plusDays(1), 8, 1, java.util.Locale.ENGLISH))
+        assertEquals("9", dayBarLabel(monday.plusDays(7), 8, 7, java.util.Locale.ENGLISH)) // index 7 is both a 7th bar and the last bar
     }
 
     // ---- toDayBarPoints --------------------------------------------------------------------------------
@@ -65,21 +65,21 @@ class PhoneChartMathTest {
             point(monday, DayCoverage.COMPLETE), point(monday.plusDays(1), DayCoverage.PARTIAL),
             point(monday.plusDays(2), DayCoverage.MISSING), point(monday.plusDays(3), DayCoverage.LIVE),
         )
-        assertEquals(listOf(false, true, true, false), toDayBarPoints(days, null).map { it.dimmed })
+        assertEquals(listOf(false, true, true, false), toDayBarPoints(days, null, java.util.Locale.ENGLISH).map { it.dimmed })
     }
 
     @Test
     fun highlightFollowsTheHighestDate() {
         val days = (0 until 3).map { point(monday.plusDays(it.toLong()), DayCoverage.COMPLETE) }
-        assertEquals(listOf(false, true, false), toDayBarPoints(days, monday.plusDays(1)).map { it.highlighted })
-        assertTrue(toDayBarPoints(days, null).none { it.highlighted })
-        assertTrue(toDayBarPoints(days, monday.plusDays(10)).none { it.highlighted })
+        assertEquals(listOf(false, true, false), toDayBarPoints(days, monday.plusDays(1), java.util.Locale.ENGLISH).map { it.highlighted })
+        assertTrue(toDayBarPoints(days, null, java.util.Locale.ENGLISH).none { it.highlighted })
+        assertTrue(toDayBarPoints(days, monday.plusDays(10), java.util.Locale.ENGLISH).none { it.highlighted })
     }
 
     @Test
     fun valueIsScreenOnMillisAndLabelsComeFromTheDate() {
         val days = (0 until 7).map { point(monday.plusDays(it.toLong()), DayCoverage.COMPLETE, ms = (it + 1) * 60_000L) }
-        val points = toDayBarPoints(days, null)
+        val points = toDayBarPoints(days, null, java.util.Locale.ENGLISH)
         assertEquals(60_000f, points[0].value, 0f)
         assertEquals(420_000f, points[6].value, 0f)
         assertEquals(listOf("M", "T", "W", "T", "F", "S", "S"), points.map { it.label })
@@ -89,13 +89,13 @@ class PhoneChartMathTest {
     @Test
     fun longRangesUseDayNumberLabels() {
         val days = (0 until 30).map { point(monday.plusDays(it.toLong()), DayCoverage.COMPLETE) }
-        val labels = toDayBarPoints(days, null).map { it.label }
+        val labels = toDayBarPoints(days, null, java.util.Locale.ENGLISH).map { it.label }
         assertEquals("2", labels[0])
         assertEquals("", labels[1])
         assertEquals(monday.plusDays(29).dayOfMonth.toString(), labels[29])
     }
 
-    @Test fun emptyDaysGiveNoPoints() = assertTrue(toDayBarPoints(emptyList(), null).isEmpty())
+    @Test fun emptyDaysGiveNoPoints() = assertTrue(toDayBarPoints(emptyList(), null, java.util.Locale.ENGLISH).isEmpty())
 
     // ---- shareBarFraction ------------------------------------------------------------------------------
     @Test

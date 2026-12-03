@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.focus
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -41,7 +43,7 @@ enum class ActiveStatusLevel {
 
 data class ActiveStatusSummary(
     val level: ActiveStatusLevel,
-    val description: String,
+    @androidx.annotation.StringRes val descriptionRes: Int,
     val activeLayersCount: Int,
 )
 
@@ -107,17 +109,17 @@ fun evaluateActiveProtection(
     return when {
         vpnProblem -> ActiveStatusSummary(
             level = ActiveStatusLevel.WARNING,
-            description = "Protection warning: VPN block requires attention. Tap to view Active status.",
+            descriptionRes = R.string.ah_warn,
             activeLayersCount = activeCount,
         )
         activeCount > 0 -> ActiveStatusSummary(
             level = ActiveStatusLevel.ACTIVE,
-            description = "Protections active ($activeCount layers running). Tap to view Active status.",
+            descriptionRes = R.string.ah_active,
             activeLayersCount = activeCount,
         )
         else -> ActiveStatusSummary(
             level = ActiveStatusLevel.INACTIVE,
-            description = "No protection active. Tap to view Active status.",
+            descriptionRes = R.string.ah_none,
             activeLayersCount = 0,
         )
     }
@@ -205,15 +207,22 @@ fun ActiveStatusIndicator(
         )
     }
 
+    val openLabel = stringResource(R.string.ah_open_cd)
+    val summaryDescription = if (summary.descriptionRes == R.string.ah_active) {
+        stringResource(summary.descriptionRes, summary.activeLayersCount)
+    } else {
+        stringResource(summary.descriptionRes)
+    }
+
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(
                 onClick = onOpenActiveBlocks,
-                onClickLabel = "Open active protections",
+                onClickLabel = openLabel,
             )
             .semantics {
-                contentDescription = summary.description
+                contentDescription = summaryDescription
                 role = Role.Button
             }
             .padding(horizontal = 4.dp, vertical = 2.dp),

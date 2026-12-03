@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.stats.phone
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,7 +51,7 @@ internal fun HourBars(
     val fractions = remember(values) { barFractions(values) }
     if (fractions.none { it > 0f }) {
         Text(
-            "No data yet",
+            stringResource(R.string.stats_no_data_yet),
             fontSize = 12.sp,
             color = DarkTextMuted,
             modifier = modifier

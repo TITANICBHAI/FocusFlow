@@ -15,13 +15,14 @@ object StatusCardMapper {
         clock: StatusCardClock,
         needsAttention: Boolean = false,
         healthKnown: Boolean = true,
+        strings: StatusCardStrings = EnglishStatusCardStrings,
     ) = StatusCardModel(
         mode = StatusCardMode.IDLE,
         title = "FocusFlow",
         text = when {
-            !healthKnown -> "Checking protection status — tap to open"
-            needsAttention -> "Needs attention — tap to fix"
-            else -> "Monitoring active — tap to open"
+            !healthKnown -> strings.idleChecking()
+            needsAttention -> strings.idleNeedsAttention()
+            else -> strings.idleOk()
         },
         subText = null,
         chronometerBaseMs = clock.elapsedRealtimeMs - (clock.wallClockMs - serviceStartMs),
@@ -44,18 +45,10 @@ object StatusCardMapper {
         remainingMs: Long,
         nextName: String?,
         clock: StatusCardClock,
+        strings: StatusCardStrings = EnglishStatusCardStrings,
     ): StatusCardModel {
         val endTime = Instant.ofEpochMilli(endTimeMs).atZone(clock.zoneId)
-        val hour = endTime.hour
-        val hour12 = if (hour % 12 == 0) 12 else hour % 12
-        val amPm = if (hour < 12) "AM" else "PM"
-        val endLabel = String.format(
-            clock.locale,
-            "%d:%02d %s",
-            hour12,
-            endTime.minute,
-            amPm,
-        )
+        val endLabel = strings.endTime(endTime, clock.locale)
 
         val totalMs = if (startTimeMs > 0L) endTimeMs - startTimeMs else remainingMs
         val elapsedMs = (totalMs - remainingMs).coerceAtLeast(0L)
@@ -68,8 +61,8 @@ object StatusCardMapper {
         return StatusCardModel(
             mode = StatusCardMode.FOCUS,
             title = "🎯 $taskName",
-            text = "ends $endLabel",
-            subText = nextName?.let { "Next: $it" },
+            text = strings.ends(endLabel),
+            subText = nextName?.let { strings.next(it) },
             chronometerBaseMs = endTimeMs - clock.wallClockMs + clock.elapsedRealtimeMs,
             chronometerCountDown = true,
             progressPercent = progressPercent,
@@ -83,11 +76,12 @@ object StatusCardMapper {
         taskName: String,
         breakUntilMs: Long,
         clock: StatusCardClock,
+        strings: StatusCardStrings = EnglishStatusCardStrings,
     ) = StatusCardModel(
         mode = StatusCardMode.BREAK,
-        title = "☕ Break · $taskName",
-        text = "Apps temporarily unlocked",
-        subText = "Back to work when the break ends",
+        title = strings.breakTitle(taskName),
+        text = strings.breakText(),
+        subText = strings.breakSubText(),
         chronometerBaseMs = breakUntilMs - clock.wallClockMs + clock.elapsedRealtimeMs,
         chronometerCountDown = true,
         progressPercent = null,

@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.support
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,7 +59,7 @@ internal fun FocusFlowFileGuideScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = {
                     Text(
-                        "FocusFlow File Guide",
+                        stringResource(R.string.fg_title),
                         color = DarkTextPrimary,
                         fontSize = 18.scaledSp,
                         fontWeight = FontWeight.SemiBold,
@@ -67,7 +69,7 @@ internal fun FocusFlowFileGuideScreen(onBack: () -> Unit) {
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.perm_back),
                             tint = DarkTextPrimary,
                         )
                     }
@@ -90,7 +92,7 @@ internal fun FocusFlowFileGuideScreen(onBack: () -> Unit) {
             FocusFlowFormatGuideHeader()
 
             Text(
-                "Open the full web guide: $FOCUSFLOW_FILE_FORMAT_URL",
+                stringResource(R.string.fg_open_web, FOCUSFLOW_FILE_FORMAT_URL),
                 modifier = Modifier.clickable {
                     uriHandler.openUri(FOCUSFLOW_FILE_FORMAT_URL)
                 },
@@ -108,15 +110,13 @@ internal fun FocusFlowFileGuideScreen(onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(9.dp),
             ) {
                 Text(
-                    "AI task-backup prompt",
+                    stringResource(R.string.fg_prompt_title),
                     color = DarkTextPrimary,
                     fontSize = 15.scaledSp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "FocusFlow includes focus sessions, app/network blocking, allowances, " +
-                        "and usage insights as well as tasks. This prompt creates a task-only " +
-                        ".focusflow backup and leaves app-wide settings alone.",
+                    stringResource(R.string.fg_prompt_desc),
                     color = DarkTextSecondary,
                     fontSize = 13.scaledSp,
                     lineHeight = 19.scaledSp,
@@ -130,7 +130,7 @@ internal fun FocusFlowFileGuideScreen(onBack: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 ) {
                     Text(
-                        if (copied) "Prompt copied" else "Copy task-backup prompt",
+                        stringResource(if (copied) R.string.fg_prompt_copied else R.string.fg_prompt_copy),
                         color = Color.White,
                         fontSize = 14.scaledSp,
                         fontWeight = FontWeight.SemiBold,

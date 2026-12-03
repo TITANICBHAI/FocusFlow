@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.active
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -223,8 +225,8 @@ fun ActiveScreen(
         containerColor = DarkBackground,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Active",
-                subtitle = "Live status of your protections",
+                title = stringResource(R.string.act_title),
+                subtitle = stringResource(R.string.act_subtitle),
                 onBack = onBack,
                 trailing = {
                     ActiveStatusIndicator(
@@ -252,21 +254,21 @@ fun ActiveScreen(
             // 1. Focus Session Card
             item {
                 ActiveSectionCard(
-                    title = "Focus Session",
-                    status = if (session?.isActive == true) "Active" else "Not active",
+                    title = stringResource(R.string.act_fs_title),
+                    status = if (session?.isActive == true) stringResource(R.string.act_active) else stringResource(R.string.act_not_active),
                     statusColor = if (session?.isActive == true) Color(0xFF10B981) else DarkTextMuted,
                     icon = FocusTabIcons.Active,
                 ) {
                     if (session?.isActive == true) {
                         Text(
-                            "Task: ${focusTask?.title ?: "Task in progress"}",
+                            stringResource(R.string.act_task_fmt, focusTask?.title ?: stringResource(R.string.act_task_in_progress)),
                             fontSize = 14.scaledSp,
                             color = DarkTextPrimary,
                             fontWeight = FontWeight.Medium,
                         )
                         focusTask?.let {
                             Text(
-                                "Ends at ${it.endTime.formatActiveTime()}",
+                                stringResource(R.string.act_ends_at, it.endTime.formatActiveTime()),
                                 fontSize = 13.scaledSp,
                                 color = DarkTextSecondary,
                             )
@@ -279,11 +281,11 @@ fun ActiveScreen(
                         ) {
                             Icon(Icons.Outlined.StopCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Stop Focus")
+                            Text(stringResource(R.string.fs_stop_focus))
                         }
                     } else {
                         Text(
-                            "No task-based focus session is running.",
+                            stringResource(R.string.act_no_session),
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
                         )
@@ -294,22 +296,22 @@ fun ActiveScreen(
             // 2. Standalone Block Card
             item {
                 ActiveSectionCard(
-                    title = "Standalone Block",
-                    status = if (standaloneActive) "Active" else "Not active",
+                    title = stringResource(R.string.sbs_title),
+                    status = if (standaloneActive) stringResource(R.string.act_active) else stringResource(R.string.act_not_active),
                     statusColor = if (standaloneActive) Color(0xFFEF4444) else DarkTextMuted,
                     icon = Icons.Outlined.Block,
                 ) {
                     KeyValueRow(
-                        label = "Apps",
-                        value = if (settings.standaloneBlockPackages.isEmpty()) "None selected"
-                        else "${settings.standaloneBlockPackages.size} blocked",
+                        label = stringResource(R.string.act_apps),
+                        value = if (settings.standaloneBlockPackages.isEmpty()) stringResource(R.string.act_none_selected)
+                        else countText(R.string.act_n_blocked_one, R.string.act_n_blocked_many, settings.standaloneBlockPackages.size),
                     )
                     KeyValueRow(
-                        label = "Until",
+                        label = stringResource(R.string.act_until),
                         value = if (settings.standaloneBlockUntilMs > System.currentTimeMillis()) {
                             settings.standaloneBlockUntilMs.formatActiveDateTime()
                         } else {
-                            "No timer running"
+                            stringResource(R.string.act_no_timer)
                         },
                     )
                     Spacer(Modifier.height(4.dp))
@@ -320,7 +322,7 @@ fun ActiveScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                                 shape = RoundedCornerShape(8.dp),
                             ) {
-                                Text("Add time or apps")
+                                Text(stringResource(R.string.act_add_time))
                             }
                         }
                         settings.standaloneBlockPackages.isNotEmpty() -> {
@@ -338,7 +340,7 @@ fun ActiveScreen(
                                     brush = SolidColor(Color(0xFFEF4444).copy(alpha = 0.5f)),
                                 ),
                             ) {
-                                Text("Clear saved apps")
+                                Text(stringResource(R.string.act_clear_saved))
                             }
                         }
                     }
@@ -348,8 +350,8 @@ fun ActiveScreen(
             // 3. Always-On Apps Card
             item {
                 ActiveSectionCard(
-                    title = "Always-On Apps",
-                    status = if (alwaysOnActive) "Active" else "Not active",
+                    title = stringResource(R.string.act_ao_title),
+                    status = if (alwaysOnActive) stringResource(R.string.act_active) else stringResource(R.string.act_not_active),
                     statusColor = if (alwaysOnActive) Color(0xFF10B981) else DarkTextMuted,
                     icon = Icons.Outlined.AllInclusive,
                     expandable = settings.alwaysBlockPackages.isNotEmpty(),
@@ -357,9 +359,9 @@ fun ActiveScreen(
                     onToggle = { expanded = if (expanded == "always") "" else "always" },
                 ) {
                     KeyValueRow(
-                        label = "Apps",
-                        value = if (settings.alwaysBlockPackages.isEmpty()) "No always-on apps"
-                        else "${settings.alwaysBlockPackages.size} blocked continuously",
+                        label = stringResource(R.string.act_apps),
+                        value = if (settings.alwaysBlockPackages.isEmpty()) stringResource(R.string.act_ao_none)
+                        else countText(R.string.act_ao_n_one, R.string.act_ao_n_many, settings.alwaysBlockPackages.size),
                     )
                     if (expanded == "always") {
                         PackageList(
@@ -371,7 +373,7 @@ fun ActiveScreen(
                     Spacer(Modifier.height(4.dp))
                     ManageButton(
                         icon = Icons.Outlined.Settings,
-                        label = "Manage Always-On apps",
+                        label = stringResource(R.string.act_ao_manage),
                         onClick = onOpenAlwaysOn,
                     )
                 }
@@ -380,9 +382,9 @@ fun ActiveScreen(
             // 4. Daily Allowance Card
             item {
                 ActiveSectionCard(
-                    title = "Daily Allowance",
-                    status = if (allowancePackages.isEmpty()) "Not configured"
-                    else "${allowancePackages.size} apps configured",
+                    title = stringResource(R.string.settings_daily_allowance),
+                    status = if (allowancePackages.isEmpty()) stringResource(R.string.act_not_configured)
+                    else countText(R.string.act_da_n_one, R.string.act_da_n_many, allowancePackages.size),
                     statusColor = if (allowancePackages.isNotEmpty()) BrandPrimary else DarkTextMuted,
                     icon = Icons.Outlined.AccessTime,
                     expandable = allowancePackages.isNotEmpty(),
@@ -391,7 +393,7 @@ fun ActiveScreen(
                 ) {
                     if (allowancePackages.isEmpty()) {
                         Text(
-                            "No per-app daily limits are configured.",
+                            stringResource(R.string.act_da_none),
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
                         )
@@ -407,7 +409,7 @@ fun ActiveScreen(
                         }
                     } else {
                         Text(
-                            "${allowancePackages.size} apps tracked · tap card to see usage",
+                            countText(R.string.act_da_tracked_one, R.string.act_da_tracked_many, allowancePackages.size),
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
                         )
@@ -415,7 +417,7 @@ fun ActiveScreen(
                     Spacer(Modifier.height(4.dp))
                     ManageButton(
                         icon = Icons.Outlined.Settings,
-                        label = "Manage daily allowance",
+                        label = stringResource(R.string.act_da_manage),
                         onClick = onOpenDefense,
                     )
                 }
@@ -424,8 +426,8 @@ fun ActiveScreen(
             // 5. Keyword Blocker Card (Screenshot 5b)
             item {
                 ActiveSectionCard(
-                    title = "Keyword Blocker",
-                    status = if (settings.blockedWords.isEmpty()) "Not active" else "Active",
+                    title = stringResource(R.string.def_keyword_label),
+                    status = if (settings.blockedWords.isEmpty()) stringResource(R.string.act_not_active) else stringResource(R.string.act_active),
                     statusColor = if (settings.blockedWords.isNotEmpty()) Color(0xFF10B981) else DarkTextMuted,
                     icon = Icons.Outlined.TextFields,
                     expandable = settings.blockedWords.isNotEmpty(),
@@ -433,9 +435,9 @@ fun ActiveScreen(
                     onToggle = { expanded = if (expanded == "keywords") "" else "keywords" },
                 ) {
                     KeyValueRow(
-                        label = "Keywords",
-                        value = if (settings.blockedWords.isEmpty()) "No keywords configured"
-                        else "${settings.blockedWords.size} active immediately",
+                        label = stringResource(R.string.act_kw_label),
+                        value = if (settings.blockedWords.isEmpty()) stringResource(R.string.act_kw_none)
+                        else stringResource(R.string.act_kw_active, settings.blockedWords.size),
                     )
                     if (expanded == "keywords" && settings.blockedWords.isNotEmpty()) {
                         Text(
@@ -452,7 +454,7 @@ fun ActiveScreen(
                     Spacer(Modifier.height(4.dp))
                     ManageButton(
                         icon = Icons.Outlined.Edit,
-                        label = "Manage keywords",
+                        label = stringResource(R.string.act_kw_manage),
                         onClick = onOpenKeywordBlocker,
                     )
                 }
@@ -461,7 +463,7 @@ fun ActiveScreen(
             // 6. VPN Blocking Card
             item {
                 ActiveSectionCard(
-                    title = "VPN Blocking",
+                    title = stringResource(R.string.act_vpn_title),
                     status = vpnStatusTitle(vpnStatus, vpnConfigured),
                     statusColor = if (vpnNeedsAttention) Color(0xFFEF4444)
                     else if (vpnRunning) Color(0xFF10B981) else DarkTextMuted,
@@ -472,25 +474,25 @@ fun ActiveScreen(
                     onToggle = { expanded = if (expanded == "vpn") "" else "vpn" },
                 ) {
                     KeyValueRow(
-                        label = "Status",
+                        label = stringResource(R.string.act_status),
                         value = vpnStatusTitle(vpnStatus, vpnConfigured),
                     )
                     val desired = vpnPackages.size
                     val applied = if (vpnRunning) desired else 0
                     KeyValueRow(
-                        label = "Policy sync",
-                        value = "Desired $desired · applied $applied",
+                        label = stringResource(R.string.act_policy_sync),
+                        value = stringResource(R.string.act_desired_applied, desired, applied),
                     )
                     if (vpnStatus?.failedPackages?.isNotEmpty() == true) {
                         Text(
-                            "${vpnStatus?.failedPackages?.size} apps could not be registered",
+                            countText(R.string.act_vpn_failed_one, R.string.act_vpn_failed_many, vpnStatus?.failedPackages?.size ?: 0),
                             color = Color(0xFFF87171),
                             fontSize = 12.5.scaledSp,
                         )
                     }
                     if (vpnStatus?.invalidPackages?.isNotEmpty() == true) {
                         Text(
-                            "${vpnStatus?.invalidPackages?.size} selected VPN apps are not installed",
+                            countText(R.string.act_vpn_invalid_one, R.string.act_vpn_invalid_many, vpnStatus?.invalidPackages?.size ?: 0),
                             color = Color(0xFFF87171),
                             fontSize = 12.5.scaledSp,
                         )
@@ -505,7 +507,7 @@ fun ActiveScreen(
                     Spacer(Modifier.height(4.dp))
                     ManageButton(
                         icon = Icons.Outlined.Settings,
-                        label = "Manage VPN blocking",
+                        label = stringResource(R.string.act_vpn_manage),
                         onClick = onOpenVpnBlockList,
                     )
                 }
@@ -514,8 +516,8 @@ fun ActiveScreen(
             // 7. Screen rules Card (custom rules + Shorts / Reels / install / system controls)
             item {
                 ActiveSectionCard(
-                    title = "Screen rules",
-                    status = if (screenRules.isActive) "${screenRules.activeCount} active" else "None active",
+                    title = stringResource(R.string.act_sr_title),
+                    status = if (screenRules.isActive) stringResource(R.string.act_sr_n_active, screenRules.activeCount) else stringResource(R.string.act_sr_none_active),
                     statusColor = if (screenRules.isActive) Color(0xFF10B981) else DarkTextMuted,
                     icon = Icons.Outlined.Layers,
                     expandable = true,
@@ -523,14 +525,14 @@ fun ActiveScreen(
                     onToggle = { expanded = if (expanded == "screenRules") "" else "screenRules" },
                 ) {
                     KeyValueRow(
-                        label = "Custom rules",
-                        value = if (screenRules.customTotal == 0) "None created"
-                        else "${screenRules.customEnabled} of ${screenRules.customTotal} on",
+                        label = stringResource(R.string.act_sr_custom),
+                        value = if (screenRules.customTotal == 0) stringResource(R.string.act_sr_none_created)
+                        else stringResource(R.string.act_sr_n_of_m_on, screenRules.customEnabled, screenRules.customTotal),
                     )
-                    KeyValueRow(label = "YouTube Shorts", value = if (screenRules.shorts) "Blocked" else "Off")
-                    KeyValueRow(label = "Instagram Reels", value = if (screenRules.reels) "Blocked" else "Off")
-                    KeyValueRow(label = "Install protection", value = if (screenRules.installProtection) "On" else "Off")
-                    KeyValueRow(label = "Protect system controls", value = if (screenRules.systemControls) "On" else "Off")
+                    KeyValueRow(label = stringResource(R.string.act_shorts), value = if (screenRules.shorts) stringResource(R.string.act_blocked) else stringResource(R.string.act_off))
+                    KeyValueRow(label = stringResource(R.string.act_reels), value = if (screenRules.reels) stringResource(R.string.act_blocked) else stringResource(R.string.act_off))
+                    KeyValueRow(label = stringResource(R.string.act_install_prot), value = if (screenRules.installProtection) stringResource(R.string.act_on) else stringResource(R.string.act_off))
+                    KeyValueRow(label = stringResource(R.string.act_sys_controls), value = if (screenRules.systemControls) stringResource(R.string.act_on) else stringResource(R.string.act_off))
                     if (expanded == "screenRules") {
                         customRules.filter { it.enabled }.forEach { rule ->
                             Text(
@@ -544,7 +546,7 @@ fun ActiveScreen(
                     Spacer(Modifier.height(4.dp))
                     ManageButton(
                         icon = Icons.Outlined.Settings,
-                        label = "Manage",
+                        label = stringResource(R.string.act_manage),
                         onClick = onOpenScreenRules,
                     )
                 }
@@ -553,11 +555,11 @@ fun ActiveScreen(
             // 8. Scheduled Blocks Card
             item {
                 ActiveSectionCard(
-                    title = "Scheduled Blocks",
+                    title = stringResource(R.string.def_scheduled_label),
                     status = when {
-                        settings.recurringBlockSchedules.isEmpty() -> "Not configured"
-                        activeSchedules.isNotEmpty() -> "${activeSchedules.size} active · ${settings.recurringBlockSchedules.size} configured"
-                        else -> "${settings.recurringBlockSchedules.size} configured · none active"
+                        settings.recurringBlockSchedules.isEmpty() -> stringResource(R.string.act_not_configured)
+                        activeSchedules.isNotEmpty() -> stringResource(R.string.act_sched_n_active, activeSchedules.size, settings.recurringBlockSchedules.size)
+                        else -> stringResource(R.string.act_sched_n_inactive, settings.recurringBlockSchedules.size)
                     },
                     statusColor = if (activeSchedules.isNotEmpty()) Color(0xFF10B981) else DarkTextMuted,
                     icon = Icons.Outlined.Layers,
@@ -567,14 +569,14 @@ fun ActiveScreen(
                 ) {
                     if (settings.recurringBlockSchedules.isEmpty()) {
                         Text(
-                            "No recurring scheduled blocks are configured.",
+                            stringResource(R.string.act_sched_none),
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
                         )
                     } else if (expanded == "schedules") {
                         settings.recurringBlockSchedules.forEach { schedule ->
                             Text(
-                                "Scheduled block · ${schedule.packages.size} apps · ${schedule.startHour}:00–${schedule.endHour}:00",
+                                stringResource(if (schedule.packages.size == 1) R.string.act_sched_row_one else R.string.act_sched_row_many, schedule.packages.size, schedule.startHour, schedule.endHour),
                                 fontSize = 13.scaledSp,
                                 color = DarkTextPrimary,
                                 modifier = Modifier.padding(vertical = 2.dp),
@@ -582,7 +584,7 @@ fun ActiveScreen(
                         }
                     } else {
                         Text(
-                            "${settings.recurringBlockSchedules.size} scheduled blocks configured",
+                            countText(R.string.act_sched_count_one, R.string.act_sched_count_many, settings.recurringBlockSchedules.size),
                             fontSize = 13.scaledSp,
                             color = DarkTextSecondary,
                         )
@@ -590,7 +592,7 @@ fun ActiveScreen(
                     Spacer(Modifier.height(4.dp))
                     ManageButton(
                         icon = Icons.Outlined.Settings,
-                        label = "Manage scheduled blocks",
+                        label = stringResource(R.string.act_sched_manage),
                         onClick = onOpenDefense,
                     )
                 }
@@ -609,7 +611,7 @@ fun ActiveScreen(
 
     if (defensePinGate) {
         ActivePinGateDialog(
-            title = "Defense Password Required",
+            title = stringResource(R.string.kw_pin_title),
             value = defensePin,
             onValueChange = { defensePin = it },
             onDismiss = {
@@ -632,8 +634,8 @@ fun ActiveScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Clear standalone apps?", fontWeight = FontWeight.Bold) },
-            text = { Text("Remove ${settings.standaloneBlockPackages.size} saved apps from the timed block list?") },
+            title = { Text(stringResource(R.string.act_clear_title), fontWeight = FontWeight.Bold) },
+            text = { Text(countText(R.string.act_clear_msg_one, R.string.act_clear_msg_many, settings.standaloneBlockPackages.size)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -644,11 +646,11 @@ fun ActiveScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("Clear") }
+                ) { Text(stringResource(R.string.settings_clear)) }
             },
             dismissButton = {
                 TextButton(onClick = { clearStandaloneConfirmation = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -660,8 +662,8 @@ fun ActiveScreen(
             containerColor = DarkCard,
             titleContentColor = DarkTextPrimary,
             textContentColor = DarkTextSecondary,
-            title = { Text("Stop focus session?", fontWeight = FontWeight.Bold) },
-            text = { Text("This ends app blocking for the current task.") },
+            title = { Text(stringResource(R.string.act_stop_title), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.act_stop_msg)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -674,11 +676,11 @@ fun ActiveScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     shape = RoundedCornerShape(8.dp),
-                ) { Text("Stop") }
+                ) { Text(stringResource(R.string.photo_dl_stop)) }
             },
             dismissButton = {
                 TextButton(onClick = { stopFocusConfirmation = false }) {
-                    Text("Cancel", color = DarkTextSecondary)
+                    Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
                 }
             },
         )
@@ -686,7 +688,7 @@ fun ActiveScreen(
 
     if (focusPinRequired) {
         ActivePinGateDialog(
-            title = "Focus Session Password Required",
+            title = stringResource(R.string.act_pin_focus),
             value = focusPin,
             onValueChange = { focusPin = it },
             onDismiss = {
@@ -713,8 +715,8 @@ private fun ActiveLoadingScreen(
         containerColor = DarkBackground,
         topBar = {
             FocusFlowInternalHeader(
-                title = "Active",
-                subtitle = "Live status of your protections",
+                title = stringResource(R.string.act_title),
+                subtitle = stringResource(R.string.act_subtitle),
                 onBack = onBack,
             )
         },
@@ -729,7 +731,7 @@ private fun ActiveLoadingScreen(
         ) {
             CircularProgressIndicator(color = BrandPrimary)
             Text(
-                text = "Loading active protections…",
+                text = stringResource(R.string.act_loading),
                 modifier = Modifier.padding(top = 16.dp),
                 color = DarkTextPrimary,
                 fontSize = 16.scaledSp,
@@ -737,7 +739,7 @@ private fun ActiveLoadingScreen(
             )
             if (loadedAppCount > 0) {
                 Text(
-                    text = "Checking $loadedAppCount installed apps",
+                    text = countText(R.string.act_checking_one, R.string.act_checking_many, loadedAppCount),
                     modifier = Modifier.padding(top = 6.dp),
                     color = DarkTextSecondary,
                     fontSize = 13.scaledSp,
@@ -785,14 +787,14 @@ private fun ActiveSummaryBanner(nothingActive: Boolean) {
                     Spacer(Modifier.width(10.dp))
             Column {
                 Text(
-                    if (nothingActive) "Nothing blocking right now" else "Protection is active",
+                    if (nothingActive) stringResource(R.string.act_nothing) else stringResource(R.string.act_protect_on),
                     fontSize = 15.scaledSp,
                     fontWeight = FontWeight.Bold,
                     color = DarkTextPrimary,
                 )
                 Text(
-                    if (nothingActive) "Start Focus or configure a protection layer in Defense."
-                    else "Protection is active, but this screen remains interactive and updates automatically.",
+                    if (nothingActive) stringResource(R.string.act_hint_idle)
+                    else stringResource(R.string.act_hint_active),
                     fontSize = 11.scaledSp,
                     color = DarkTextSecondary,
                 )
@@ -856,7 +858,7 @@ private fun ActiveSectionCard(
                 if (warning) {
                     Icon(
                         Icons.Outlined.Warning,
-                        contentDescription = "Attention required",
+                        contentDescription = stringResource(R.string.act_attention_cd),
                         tint = Color(0xFFEF4444),
                         modifier = Modifier.size(16.dp).padding(end = 4.dp),
                     )
@@ -948,7 +950,7 @@ private fun PackageList(
                 AppIcon(appInfo?.icon, size = 22.dp)
                 Column {
                     Text(
-                        appInfo?.appName ?: if (loading) "Loading app details…" else "App details unavailable",
+                        appInfo?.appName ?: if (loading) stringResource(R.string.act_app_loading) else stringResource(R.string.act_app_unavail),
                         fontSize = 11.scaledSp,
                         color = DarkTextPrimary,
                     )
@@ -970,10 +972,10 @@ private fun AllowanceRow(
     isActiveSession: Boolean,
 ) {
     val usageLabel = when (usage?.mode) {
-        "count" -> "used ${usage.count} opens today"
-        "interval" -> "used ${usage.usedMs / 60_000L} min in window"
-        "time_budget" -> "used ${usage.usedMs / 60_000L} min today"
-        else -> "no usage recorded"
+        "count" -> stringResource(if (usage.count == 1) R.string.act_use_count_one else R.string.act_use_count_many, usage.count)
+        "interval" -> stringResource(R.string.act_use_interval, usage.usedMs / 60_000L)
+        "time_budget" -> stringResource(R.string.act_use_budget, usage.usedMs / 60_000L)
+        else -> stringResource(R.string.act_use_none)
     }
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
@@ -983,7 +985,7 @@ private fun AllowanceRow(
         AppIcon(appInfo?.icon, size = 22.dp)
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                appInfo?.appName ?: if (loading) "Loading app details…" else "App details unavailable",
+                appInfo?.appName ?: if (loading) stringResource(R.string.act_app_loading) else stringResource(R.string.act_app_unavail),
                 fontSize = 11.scaledSp,
                 fontWeight = FontWeight.Medium,
                 color = DarkTextPrimary,
@@ -993,7 +995,7 @@ private fun AllowanceRow(
             }
         }
         Text(
-            "$usageLabel${if (isActiveSession) " · in use" else ""}",
+            if (isActiveSession) stringResource(R.string.act_in_use, usageLabel) else usageLabel,
             fontSize = 11.scaledSp,
             color = if (isActiveSession) Color(0xFF10B981) else DarkTextSecondary,
         )
@@ -1028,14 +1030,14 @@ private fun ActiveTodayFooter(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                "TODAY",
+                stringResource(R.string.act_today),
                 fontSize = 11.5.scaledSp,
                 fontWeight = FontWeight.Bold,
                 color = DarkTextMuted,
                 letterSpacing = 0.8.scaledSp,
             )
             Text(
-                "$completedCount/$todayTasks tasks · ${todayFocusMinutes}m focus · $todayOverrideCount blocked attempts",
+                stringResource(R.string.act_today_summary, completedCount, todayTasks, todayFocusMinutes, todayOverrideCount),
                 fontSize = 14.scaledSp,
                 fontWeight = FontWeight.Medium,
                 color = DarkTextPrimary,
@@ -1062,7 +1064,7 @@ private fun ActivePinGateDialog(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                label = { Text("Password", color = DarkTextMuted) },
+                label = { Text(stringResource(R.string.sb_pwd_label), color = DarkTextMuted) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = DarkTextPrimary,
@@ -1077,11 +1079,11 @@ private fun ActivePinGateDialog(
                 onClick = onVerified,
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 shape = RoundedCornerShape(8.dp),
-            ) { Text("Continue") }
+            ) { Text(stringResource(R.string.ls_continue)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = DarkTextSecondary)
+                Text(stringResource(R.string.def_cancel), color = DarkTextSecondary)
             }
         },
     )
@@ -1108,6 +1110,11 @@ private fun com.tbtechs.focusflow.data.model.RecurringBlockSchedule.isActiveNow(
     }
 }
 
+@androidx.compose.runtime.Composable
+private fun countText(@androidx.annotation.StringRes one: Int, @androidx.annotation.StringRes many: Int, n: Int): String =
+    stringResource(if (n == 1) one else many, n)
+
+@androidx.compose.runtime.Composable
 private fun vpnStatusTitle(status: NetworkBlockStatus?, configured: Boolean): String {
     if (
         status != null &&
@@ -1119,18 +1126,18 @@ private fun vpnStatusTitle(status: NetworkBlockStatus?, configured: Boolean): St
             "startup_failed",
         )
     ) {
-        return "Some VPN targets are unavailable"
+        return stringResource(R.string.act_vpn_some_unavail)
     }
     return when (status?.state) {
-        "starting" -> "Starting"
-        "running" -> if (status.running) "Running normally" else "Recovery pending"
-        "permission_missing" -> "Permission required"
-        "another_vpn_active" -> "Another VPN is active"
-        "package_registration_failed" -> "Registration issue"
-        "startup_failed" -> "Startup failed"
-        "disabled" -> "Disabled"
-        "stopped" -> if (configured) "Configured but stopped" else "No VPN apps configured"
-        else -> if (configured) "VPN status unavailable" else "No VPN apps configured"
+        "starting" -> stringResource(R.string.act_vpn_starting)
+        "running" -> if (status.running) stringResource(R.string.act_vpn_running) else stringResource(R.string.act_vpn_recovery)
+        "permission_missing" -> stringResource(R.string.act_vpn_perm)
+        "another_vpn_active" -> stringResource(R.string.act_vpn_other)
+        "package_registration_failed" -> stringResource(R.string.act_vpn_reg)
+        "startup_failed" -> stringResource(R.string.act_vpn_failed)
+        "disabled" -> stringResource(R.string.act_vpn_disabled)
+        "stopped" -> if (configured) stringResource(R.string.act_vpn_cfg_stopped) else stringResource(R.string.act_vpn_none_cfg)
+        else -> if (configured) stringResource(R.string.act_vpn_unknown) else stringResource(R.string.act_vpn_none_cfg)
     }
 }
 

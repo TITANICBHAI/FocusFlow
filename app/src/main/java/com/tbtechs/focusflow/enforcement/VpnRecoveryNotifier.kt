@@ -11,6 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.tbtechs.focusflow.MainActivity
 import com.tbtechs.focusflow.R
+import com.tbtechs.focusflow.ui.settings.AppLanguage
 
 /**
  * Posts the one user-facing notification used when an active VPN block loses
@@ -49,7 +50,8 @@ object VpnRecoveryNotifier {
 
         if (prefs.getBoolean(PREF_POSTED, false)) return
 
-        createChannel(notificationManager)
+        val words = AppLanguage.localized(appContext)
+        createChannel(notificationManager, words)
 
         val tapIntent = Intent(appContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -64,12 +66,10 @@ object VpnRecoveryNotifier {
 
         val notification = NotificationCompat.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("VPN permission required")
-            .setContentText("Tap to restore FocusFlow network blocking.")
+            .setContentTitle(words.getString(R.string.nt_vpn_req_title))
+            .setContentText(words.getString(R.string.nt_vpn_req_text))
             .setStyle(
-                NotificationCompat.BigTextStyle().bigText(
-                    "FocusFlow is still blocking the selected app, but Android VPN consent was revoked. Tap to restore protection."
-                )
+                NotificationCompat.BigTextStyle().bigText(words.getString(R.string.nt_vpn_req_big))
             )
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -91,16 +91,16 @@ object VpnRecoveryNotifier {
             ?.cancel(NOTIFICATION_ID)
     }
 
-    private fun createChannel(notificationManager: NotificationManager) {
+    private fun createChannel(notificationManager: NotificationManager, words: Context) {
         if (notificationManager.getNotificationChannel(CHANNEL_ID) != null) return
 
         notificationManager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "VPN recovery",
+                words.getString(R.string.nt_ch_vpn_name),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "Alerts when FocusFlow loses VPN permission during blocking"
+                description = words.getString(R.string.nt_ch_vpn_desc)
                 setShowBadge(true)
             }
         )

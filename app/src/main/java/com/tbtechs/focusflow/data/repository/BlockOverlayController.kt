@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.data.repository
 
+import com.tbtechs.focusflow.R
 import android.content.Context
 import android.content.SharedPreferences
 import com.tbtechs.focusflow.data.images.WallpaperPathPolicy
@@ -18,6 +19,28 @@ class BlockOverlayController(private val context: Context) {
 
     companion object {
         private const val PREFS_NAME = "focusday_prefs"
+
+        /** The built-in quotes in the app language; [DEFAULT_QUOTES] stays English for the editor. */
+        private val DEFAULT_QUOTE_RES = listOf(
+            R.string.bq_1,
+            R.string.bq_2,
+            R.string.bq_3,
+            R.string.bq_4,
+            R.string.bq_5,
+            R.string.bq_6,
+            R.string.bq_7,
+            R.string.bq_8,
+            R.string.bq_9,
+            R.string.bq_10,
+            R.string.bq_11,
+            R.string.bq_12,
+            R.string.bq_13,
+            R.string.bq_14,
+            R.string.bq_15,
+        )
+
+        fun localizedDefaultQuotes(context: Context): List<String> =
+            DEFAULT_QUOTE_RES.map { context.getString(it) }
 
         val DEFAULT_QUOTES = listOf(
             "The present moment is the only time over which we have dominion.",

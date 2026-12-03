@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.ui.launcher
 
+import com.tbtechs.focusflow.R
+import androidx.compose.ui.res.stringResource
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
@@ -125,7 +127,7 @@ fun QuickBlockSheet(
                 runCatching { onSettingsChanged() }
                 onClose()
             } catch (exception: Exception) {
-                error = exception.message ?: "Could not start the temporary block."
+                error = exception.message ?: context.getString(R.string.qb_err_start)
             } finally {
                 loading = false
             }
@@ -179,7 +181,7 @@ fun QuickBlockSheet(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Quick Block $appName",
+                        stringResource(R.string.qb_title, appName),
                         maxLines = 1,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -188,11 +190,11 @@ fun QuickBlockSheet(
                     Text(
                         when {
                             isAlwaysOn && isTemporarilyBlocked ->
-                                "Always-On and temporary blocking are both active"
-                            isAlwaysOn -> "Always-On protection is active"
+                                stringResource(R.string.qb_sub_both)
+                            isAlwaysOn -> stringResource(R.string.qb_sub_always)
                             isTemporarilyBlocked ->
-                                "Blocked until ${formatExpiry(settings.standaloneBlockUntilMs)}"
-                             else -> "Choose how long to block this app"
+                                stringResource(R.string.qb_sub_until, formatExpiry(settings.standaloneBlockUntilMs))
+                             else -> stringResource(R.string.qb_sub_choose)
                         },
                         fontSize = 12.sp,
                         lineHeight = 17.sp,
@@ -200,12 +202,12 @@ fun QuickBlockSheet(
                     )
                 }
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Close", tint = DarkTextMuted)
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.ef_close), tint = DarkTextMuted)
                 }
             }
 
             Text(
-                "TEMPORARY BLOCK",
+                stringResource(R.string.qb_temp_header),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 0.8.sp,
@@ -217,14 +219,14 @@ fun QuickBlockSheet(
             ) {
                 QuickBlockAction(
                     icon = Icons.Outlined.AccessTime,
-                    label = "1 hour",
+                    label = stringResource(R.string.qb_1h),
                     onClick = { applyTemporary(60 * 60 * 1000L) },
                     enabled = !loading,
                     modifier = Modifier.weight(1f),
                 )
                 QuickBlockAction(
                     icon = Icons.Outlined.WbSunny,
-                    label = "Until tonight",
+                    label = stringResource(R.string.qb_tonight),
                     onClick = {
                         val now = LocalDateTime.now()
                         var tonight = LocalDateTime.of(now.toLocalDate(), LocalTime.of(20, 0))
@@ -242,7 +244,7 @@ fun QuickBlockSheet(
             ) {
                 QuickBlockAction(
                     icon = Icons.Outlined.Nightlight,
-                    label = "Tomorrow morning",
+                    label = stringResource(R.string.qb_tomorrow),
                     onClick = {
                         val now = LocalDateTime.now()
                         val morning = profileWakeTime(settingsRepository)
@@ -257,11 +259,11 @@ fun QuickBlockSheet(
                 )
                 QuickBlockAction(
                     icon = Icons.Outlined.CalendarMonth,
-                    label = if (customExpiry == null) "Choose time" else "Time selected",
+                    label = stringResource(if (customExpiry == null) R.string.qb_choose_time else R.string.qb_time_selected),
                     onClick = {
                         showCustomDateTimePicker(context) { until ->
                             if (until <= System.currentTimeMillis()) {
-                                error = "Choose a time in the future."
+                                error = context.getString(R.string.qb_err_future)
                             } else {
                                 customExpiry = until
                                 applyUntil(until)
@@ -274,7 +276,7 @@ fun QuickBlockSheet(
             }
 
             Text(
-                "ALWAYS-ON PROTECTION",
+                stringResource(R.string.qb_always_header),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 0.8.sp,
@@ -306,17 +308,17 @@ fun QuickBlockSheet(
                 Column(Modifier.weight(1f)) {
                     Text(
                         when {
-                            isAlwaysOn -> "Already Always-On"
-                            listedButToggleOff -> "In list, enforcement is off"
-                            else -> "Block always"
+                            isAlwaysOn -> stringResource(R.string.qb_already)
+                            listedButToggleOff -> stringResource(R.string.qb_listed_off)
+                            else -> stringResource(R.string.qb_block_always)
                         },
                         fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = if (isAlwaysOn) StatusReadyText else DarkTextPrimary,
                     )
                     Text(
-                        if (listedButToggleOff) "Turn Always-On enforcement back on to block this app"
-                        else "Keep this app blocked until you remove it from the Always-On list",
+                        if (listedButToggleOff) stringResource(R.string.qb_turn_on_hint)
+                        else stringResource(R.string.qb_keep_hint),
                         fontSize = 11.sp,
                         lineHeight = 16.sp,
                         color = DarkTextSecondary,
@@ -343,7 +345,7 @@ fun QuickBlockSheet(
                         },
                         shape = RoundedCornerShape(14.dp),
                     ) {
-                        Text(if (listedButToggleOff) "Turn on" else "Block", color = StatusNotSetUpText, fontWeight = FontWeight.Bold)
+                        Text(stringResource(if (listedButToggleOff) R.string.qb_turn_on else R.string.qb_block), color = StatusNotSetUpText, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -368,7 +370,7 @@ fun QuickBlockSheet(
                             modifier = Modifier.size(19.dp),
                         )
                         Text(
-                            "Need to remove this later?",
+                            stringResource(R.string.qb_remove_later),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = DarkTextPrimary,
@@ -377,13 +379,13 @@ fun QuickBlockSheet(
                     Text(
                         when {
                              isTemporarilyBlocked && isAlwaysOn ->
-                                "This app has both a temporary block and Always-On protection. Manage them separately:"
+                                stringResource(R.string.qb_rm_both)
                             isTemporarilyBlocked ->
-                                "This timed block is managed from Active. It expires automatically."
+                                stringResource(R.string.qb_rm_timed)
                             isAlwaysOn ->
-                                "Always-On protection stays until you remove the app from the Always-On list."
+                                stringResource(R.string.qb_rm_always)
                             else ->
-                                "Temporary blocks expire automatically. Always-On apps are managed from Settings."
+                                stringResource(R.string.qb_rm_else)
                         },
                         fontSize = 12.sp,
                         lineHeight = 17.sp,
@@ -406,7 +408,7 @@ fun QuickBlockSheet(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
-                                Text("Open Active", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.qb_open_active), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         if (isAlwaysOn) {
@@ -423,7 +425,7 @@ fun QuickBlockSheet(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
-                                Text("Open Always-On", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.qb_open_always), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -436,7 +438,7 @@ fun QuickBlockSheet(
 
             if (loading) {
                 Text(
-                    "Updating protection…",
+                    stringResource(R.string.qb_updating),
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     fontSize = 12.sp,
@@ -444,7 +446,7 @@ fun QuickBlockSheet(
                 )
             }
             Text(
-                 "Quick Block adds a temporary block to FocusFlow's existing protection list. It does not create a separate block history.",
+                 stringResource(R.string.qb_footer),
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 fontSize = 11.sp,
@@ -503,15 +505,15 @@ private fun ProtectedSystemAppDialog(onDismiss: () -> Unit) {
         containerColor = DarkCard,
         titleContentColor = DarkTextPrimary,
         textContentColor = DarkTextSecondary,
-        title = { Text("Protected system app", fontWeight = FontWeight.Bold) },
-        text = { Text("This system app cannot be blocked because doing so could make the device unusable.") },
+        title = { Text(stringResource(R.string.qb_protected_title), fontWeight = FontWeight.Bold) },
+        text = { Text(stringResource(R.string.qb_protected_msg)) },
         confirmButton = {
             androidx.compose.material3.Button(
                 onClick = onDismiss,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 shape = RoundedCornerShape(14.dp),
             ) {
-                Text("OK")
+                Text(stringResource(R.string.def_ok))
             }
         },
     )

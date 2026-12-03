@@ -1,6 +1,8 @@
 package com.tbtechs.focusflow.ui.customrules
 
+import com.tbtechs.focusflow.R
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -36,6 +38,21 @@ class CustomRulesViewModel(private val appContext: Context) : ViewModel() {
     private val _rules = MutableStateFlow(CustomRuleStore.read(prefs))
     val rules: StateFlow<List<CustomScreenRule>> = _rules.asStateFlow()
 
+    // Rules can change behind this screen's back (restoring a backup). The listener is kept in a
+    // field because SharedPreferences only holds it weakly.
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == CustomRuleStore.PREF_KEY) refresh()
+    }
+
+    init {
+        prefs.registerOnSharedPreferenceChangeListener(prefsListener)
+    }
+
+    override fun onCleared() {
+        prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
+        super.onCleared()
+    }
+
     /** The rule being edited. Shared by the edit and pick-node screens. */
     private val _draft = MutableStateFlow<CustomScreenRule?>(null)
     val draft: StateFlow<CustomScreenRule?> = _draft.asStateFlow()
@@ -68,7 +85,7 @@ class CustomRulesViewModel(private val appContext: Context) : ViewModel() {
         val current = CustomRuleStore.read(prefs)
         val exists = current.any { it.id == clean.id }
         if (!exists && current.size >= CustomScreenRules.MAX_RULES) {
-            return "You can have at most ${CustomScreenRules.MAX_RULES} rules."
+            return appContext.getString(R.string.cr_vm_max, CustomScreenRules.MAX_RULES)
         }
         val next = if (exists) {
             // Enabling is only done from the toggles; an edit never changes it.
@@ -116,30 +133,35 @@ class CustomRulesViewModel(private val appContext: Context) : ViewModel() {
 
     fun exportJson(): String = CustomScreenRules.exportEnvelope(_rules.value)
 
-    /** Reads import text without saving anything. */
-    fun previewImport(text: String): ImportResult =
-        CustomScreenRules.parseImport(text, appContext.packageName)
+    /**
+     * Reads import text without saving anything, against the rules saved right now. What it
+     * returns is exactly what [import] will add: rules the same as one you already have are
+     * skipped, and the list is cut at [CustomScreenRules.MAX_RULES] counting your existing rules.
+     */
+    fun previewImport(text: String): ImportResult {
+        val current = CustomRuleStore.read(prefs)
+        val parsed = CustomScreenRules.parseImport(text, appContext.packageName, current)
+        val room = (CustomScreenRules.MAX_RULES - current.size).coerceAtLeast(0)
+        if (parsed.accepted.size <= room) return parsed
+        val overflow = parsed.accepted.size - room
+        return ImportResult(
+            accepted = parsed.accepted.take(room),
+            rejected = parsed.rejected + appContext.getString(R.string.cr_vm_overflow, overflow, CustomScreenRules.MAX_RULES),
+            duplicates = parsed.duplicates,
+        )
+    }
 
     /**
-     * Adds the valid rules from [text] after the existing ones (existing rules are kept).
-     * Stops at [CustomScreenRules.MAX_RULES]. Imported rules are disabled. The result lists
-     * the rules actually added and everything that was refused, including those over the limit.
+     * Adds the rules [previewImport] accepts after the existing ones (existing rules are kept).
+     * Imported rules are disabled. Importing the same text again adds nothing.
      */
     fun import(text: String): ImportResult {
-        val parsed = previewImport(text)
-        val current = CustomRuleStore.read(prefs)
-        val room = (CustomScreenRules.MAX_RULES - current.size).coerceAtLeast(0)
-        val added = parsed.accepted.take(room)
-        val rejected = parsed.rejected.toMutableList()
-        val overflow = parsed.accepted.size - added.size
-        if (overflow > 0) {
-            rejected += "$overflow rule(s) not added: the limit is ${CustomScreenRules.MAX_RULES} rules."
-        }
-        if (added.isNotEmpty()) {
-            CustomRuleStore.write(prefs, current + added)
+        val result = previewImport(text)
+        if (result.accepted.isNotEmpty()) {
+            CustomRuleStore.write(prefs, CustomRuleStore.read(prefs) + result.accepted)
             refresh()
         }
-        return ImportResult(added, rejected)
+        return result
     }
 
     companion object {
