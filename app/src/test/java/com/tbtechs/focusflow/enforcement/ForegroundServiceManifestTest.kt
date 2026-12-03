@@ -52,4 +52,22 @@ class ForegroundServiceManifestTest {
     fun specialUsePermissionIsDeclared() {
         assertTrue(manifest.contains("android.permission.FOREGROUND_SERVICE_SPECIAL_USE"))
     }
+
+    private fun subtypeOf(name: String): String? {
+        val start = manifest.indexOf("android:name=\"$name\"")
+        assertTrue("service $name is not declared", start >= 0)
+        val end = manifest.indexOf("</service>", start).let { if (it < 0) manifest.length else it }
+        return Regex("""PROPERTY_SPECIAL_USE_FGS_SUBTYPE"\s*android:value="([^"]+)"""")
+            .find(manifest.substring(start, end))?.groupValues?.get(1)
+    }
+
+    /** Play reviewers read this text, so a one-word label is not enough. */
+    @Test
+    fun specialUseSubtypesExplainTheUseCase() {
+        listOf(".enforcement.ForegroundTaskService", ".enforcement.NetworkBlockerVpnService").forEach { name ->
+            val subtype = subtypeOf(name)
+            assertNotNull("$name has no special-use subtype", subtype)
+            assertTrue("$name subtype is too short to explain the use: $subtype", subtype!!.length >= 60)
+        }
+    }
 }

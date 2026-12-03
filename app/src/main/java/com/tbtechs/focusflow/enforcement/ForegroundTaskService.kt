@@ -519,6 +519,8 @@ class ForegroundTaskService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // The service is running again, so a "tap to resume" prompt from a refused boot start is stale.
+        ServiceResumeNotifier.clear(applicationContext)
         when (intent?.action) {
             ACTION_ENSURE_RUNNING -> {
                 // MainActivity.onStart() reaches this path to refresh the idle card.

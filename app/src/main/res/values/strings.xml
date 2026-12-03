@@ -3064,4 +3064,9 @@
     <string name="ta_extend">+15m  Extend</string>
     <string name="fsi_title">Allow full-screen task alarms?</string>
     <string name="fsi_body">On Android 14 and later, task-end notifications may appear without opening the alarm screen unless full-screen alarm access is allowed.</string>
+    <string name="nt_ch_resume_name">Protection reminders</string>
+    <string name="nt_ch_resume_desc">Shown only if Android stops FocusFlow from restarting after a reboot</string>
+    <string name="nt_resume_title">FocusFlow protection is paused</string>
+    <string name="nt_resume_text">Android did not let FocusFlow restart after the reboot. Tap to turn it back on.</string>
+    <string name="nt_resume_big">Android did not let FocusFlow restart after the reboot, so the status notification is off. Opening FocusFlow starts it again.</string>
 </resources>

@@ -3063,4 +3063,9 @@
     <string name="ta_extend">+15分  延長</string>
     <string name="fsi_title">タスクのフルスクリーンアラームを許可しますか？</string>
     <string name="fsi_body">Android 14 以降では、フルスクリーンアラームのアクセスを許可しないと、タスク終了の通知がアラーム画面を開かずに表示されることがあります。</string>
+    <string name="nt_ch_resume_name">保護のお知らせ</string>
+    <string name="nt_ch_resume_desc">再起動後に Android が FocusFlow の再開を止めた場合にのみ表示されます</string>
+    <string name="nt_resume_title">FocusFlow の保護が一時停止しています</string>
+    <string name="nt_resume_text">再起動後、Android が FocusFlow の再開を許可しませんでした。タップして再び有効にします。</string>
+    <string name="nt_resume_big">再起動後、Android が FocusFlow の再開を許可しなかったため、ステータス通知がオフになっています。FocusFlow を開くと再開します。</string>
 </resources>

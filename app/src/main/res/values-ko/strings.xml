@@ -3063,4 +3063,9 @@
     <string name="ta_extend">+15분  연장</string>
     <string name="fsi_title">작업 알람을 전체 화면으로 표시할까요?</string>
     <string name="fsi_body">Android 14 이상에서는 전체 화면 알람 접근을 허용하지 않으면 작업 종료 알림이 알람 화면을 열지 않고 표시될 수 있어요.</string>
+    <string name="nt_ch_resume_name">보호 알림</string>
+    <string name="nt_ch_resume_desc">재부팅 후 Android가 FocusFlow의 재시작을 막은 경우에만 표시돼요</string>
+    <string name="nt_resume_title">FocusFlow 보호가 일시 중지되었어요</string>
+    <string name="nt_resume_text">재부팅 후 Android가 FocusFlow의 재시작을 허용하지 않았어요. 눌러서 다시 켜세요.</string>
+    <string name="nt_resume_big">재부팅 후 Android가 FocusFlow의 재시작을 허용하지 않아 상태 알림이 꺼져 있어요. FocusFlow를 열면 다시 시작돼요.</string>
 </resources>

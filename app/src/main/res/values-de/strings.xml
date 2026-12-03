@@ -3063,4 +3063,9 @@
     <string name="ta_extend">+15 Min.  Verlängern</string>
     <string name="fsi_title">Vollbild-Aufgabenalarme erlauben?</string>
     <string name="fsi_body">Ab Android 14 erscheinen Benachrichtigungen zum Aufgabenende möglicherweise ohne den Alarmbildschirm, solange der Vollbild-Alarmzugriff nicht erlaubt ist.</string>
+    <string name="nt_ch_resume_name">Schutz-Erinnerungen</string>
+    <string name="nt_ch_resume_desc">Wird nur angezeigt, wenn Android verhindert, dass FocusFlow nach einem Neustart wieder startet</string>
+    <string name="nt_resume_title">FocusFlow-Schutz ist pausiert</string>
+    <string name="nt_resume_text">Android hat FocusFlow nach dem Neustart nicht wieder starten lassen. Tippe, um den Schutz wieder einzuschalten.</string>
+    <string name="nt_resume_big">Android hat FocusFlow nach dem Neustart nicht wieder starten lassen, daher ist die Statusbenachrichtigung aus. Wenn du FocusFlow öffnest, startet sie wieder.</string>
 </resources>

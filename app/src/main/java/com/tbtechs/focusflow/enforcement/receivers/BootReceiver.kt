@@ -3,6 +3,7 @@ package com.tbtechs.focusflow.enforcement.receivers
 import com.tbtechs.focusflow.enforcement.AppBlockerAccessibilityService
 import com.tbtechs.focusflow.enforcement.ForegroundTaskService
 import com.tbtechs.focusflow.enforcement.NetworkBlockerVpnService
+import com.tbtechs.focusflow.enforcement.ServiceResumeNotifier
 import com.tbtechs.focusflow.enforcement.DayRatingNotificationScheduler
 import com.tbtechs.focusflow.enforcement.VpnPolicyBoundaryScheduler
 import com.tbtechs.focusflow.enforcement.VpnPolicyCoordinator
@@ -18,6 +19,9 @@ import android.os.UserManager
  * BootReceiver
  *
  * Listens for BOOT_COMPLETED and QUICKBOOT_POWERON (some OEMs) broadcasts.
+ *
+ * Android 12-15 foreground-service start rules, the resume notification and the open device tests
+ * are written up in BOOT_RECOVERY.md at the repo root. Read it before changing the start logic.
  *
  * Behaviour:
  *   1. If a focus session was active when the phone shut down → restart service in ACTIVE mode
@@ -129,7 +133,7 @@ class BootReceiver : BroadcastReceiver() {
                 putExtra(ForegroundTaskService.EXTRA_END_MS, endTimeMs)
                 nextName?.let { putExtra(ForegroundTaskService.EXTRA_NEXT_NAME, it) }
             }
-            startService(context, serviceIntent)
+            startService(context, serviceIntent, action)
 
             // Rearm the VPN watchdog alarm — it was cancelled when the process
             // was killed. If network blocking was active it will restart the VPN
@@ -151,25 +155,38 @@ class BootReceiver : BroadcastReceiver() {
             val idleIntent = Intent(context, ForegroundTaskService::class.java).apply {
                 this.action = ForegroundTaskService.ACTION_SET_IDLE
             }
-            startService(context, idleIntent)
+            startService(context, idleIntent, action)
         }
     }
 
-    // Android 12+ can refuse a foreground-service start from a receiver, for example from
-    // USER_UNLOCKED or an OEM quick-boot broadcast that has no background-start exemption.
-    // An uncaught throw here would crash the app at boot. The refusal is written to the
-    // in-app diagnostics log instead, and the service is not retried from here because the
-    // platform would refuse again. The alarms, VPN recovery and watchdog above are already
-    // armed, and MainActivity.onStart() calls ensureRunning() the next time the app opens.
-    private fun startService(context: Context, intent: Intent) {
+    // Android 12+ can refuse a foreground-service start from a receiver. The documented exemptions
+    // are BOOT_COMPLETED, LOCKED_BOOT_COMPLETED and MY_PACKAGE_REPLACED; USER_UNLOCKED and the OEM
+    // quick-boot action are not on that list. An uncaught throw here would crash the app at boot,
+    // so a refusal is caught and written to the in-app diagnostics log.
+    //
+    // After an exempt trigger a refusal is a real problem: the user gets a "tap to resume"
+    // notification, because tapping a notification is itself an exemption and MainActivity.onStart()
+    // then calls ensureRunning(). After a non-exempt trigger the start is a best-effort extra try
+    // and the exempt broadcast normally follows, so it is logged quietly and nothing is shown.
+    // The service is not retried from here because the platform would refuse again. The alarms, VPN
+    // recovery and watchdog above are already armed.
+    private fun startService(context: Context, intent: Intent, action: String) {
         try {
             context.startForegroundService(intent)
         } catch (e: Exception) {
-            StartupLogger.error(
-                TAG,
-                "Boot recovery could not start ForegroundTaskService (${e.javaClass.simpleName})",
-                e,
-            )
+            if (BootRecoveryPolicy.shouldPromptOnRefusal(action)) {
+                StartupLogger.error(
+                    TAG,
+                    "Boot recovery could not start ForegroundTaskService after $action (${e.javaClass.simpleName})",
+                    e,
+                )
+                runCatching { ServiceResumeNotifier.postStartRefused(context) }
+            } else {
+                StartupLogger.info(
+                    TAG,
+                    "Boot start after $action was refused as expected (${e.javaClass.simpleName}); waiting for BOOT_COMPLETED",
+                )
+            }
         }
     }
 

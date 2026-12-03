@@ -147,13 +147,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Foreground-service types and boot start rules: see BOOT_RECOVERY.md. Never use dataSync here. -->
         <service
             android:name=".enforcement.ForegroundTaskService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="productivity" />
+                android:value="focus_session_status_and_blocker_keepalive: ongoing notification that shows the active focus session or standby state and keeps app blocking running while the user has turned it on" />
         </service>
 
         <service
@@ -180,7 +181,7 @@
                  dedicated VPN type; the permission is already declared above. -->
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="network_blocking_vpn" />
+                android:value="user_enabled_network_blocking_vpn: on-device VPN that cuts network access for the apps the user chose to restrict during a focus session" />
         </service>
 
         <receiver

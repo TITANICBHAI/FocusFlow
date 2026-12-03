@@ -3061,5 +3061,10 @@
  "ta_done": "✓  完成",
  "ta_extend": "+15 分钟  延长",
  "fsi_title": "允许任务闹钟全屏显示吗？",
- "fsi_body": "在 Android 14 及更高版本中，如果未允许全屏闹钟权限，任务结束通知可能不会打开闹钟界面。"
+ "fsi_body": "在 Android 14 及更高版本中，如果未允许全屏闹钟权限，任务结束通知可能不会打开闹钟界面。",
+ "nt_ch_resume_name": "保护提醒",
+ "nt_ch_resume_desc": "仅当 Android 阻止 FocusFlow 在重启后自动运行时才会显示",
+ "nt_resume_title": "FocusFlow 保护已暂停",
+ "nt_resume_text": "重启后 Android 未允许 FocusFlow 自动运行。点按即可重新开启。",
+ "nt_resume_big": "重启后 Android 未允许 FocusFlow 自动运行，因此状态通知已关闭。打开 FocusFlow 即可重新启动。"
 }

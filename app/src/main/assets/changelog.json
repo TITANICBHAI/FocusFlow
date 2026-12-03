@@ -46,7 +46,8 @@
         "items": [
           "WhatsApp (and WhatsApp Business) is no longer a hard-protected app that silently ignored blocks. It now works like the SMS apps: the app picker warns first, and once you confirm, the block really applies.",
           "Nuclear Mode now works with FocusFlow's own protection on. Before, System Protection and the uninstall protections could close the very uninstall screen Nuclear Mode opened, so nothing seemed to happen. Now that one screen is let through for a short while after you tap Uninstall (never one for FocusFlow itself).",
-          "Nuclear Mode now knows system apps. For a preinstalled app that was updated, the button says Remove updates and explains that the app stays; for one that was never updated, it says App info so you can disable it. After the Android screen closes, you see whether the app was removed, cancelled, or could not be removed."
+          "Nuclear Mode now knows system apps. For a preinstalled app that was updated, the button says Remove updates and explains that the app stays; for one that was never updated, it says App info so you can disable it. After the Android screen closes, you see whether the app was removed, cancelled, or could not be removed.",
+          "After a restart, FocusFlow no longer crashes if Android refuses to restart its status notification (a stricter rule on Android 15). If that happens you get a notification, FocusFlow protection is paused, and tapping it turns protection back on."
         ]
       },
       {
@@ -63,7 +64,7 @@
         "heading": "Languages",
         "items": [
           "FocusFlow is now translated into German, Spanish, French, Japanese, Korean and Chinese (Simplified). The app follows your phone language; on Android 13 and newer you can also set it per app from Settings - Appearance - Language.",
-          "Translated so far: Home, Settings dialogs and the Language setting. The long guides, Stats, Defense, Support and Launcher screens are still in English and will follow. The Privacy and Terms text stays in English."
+          "Translated: the app screens, the launcher home, the block screen, notifications and the widget. Still in English: Privacy and Terms, and some generated text such as rule-check results, insight sentences and the reason shown on a block."
         ]
       }
     ]

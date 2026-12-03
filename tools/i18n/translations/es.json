@@ -3061,5 +3061,10 @@
  "ta_done": "✓  Hecho",
  "ta_extend": "+15 min  Ampliar",
  "fsi_title": "¿Permitir alarmas de tareas a pantalla completa?",
- "fsi_body": "En Android 14 y posteriores, las notificaciones de fin de tarea pueden aparecer sin abrir la pantalla de alarma si no se permite el acceso a alarmas a pantalla completa."
+ "fsi_body": "En Android 14 y posteriores, las notificaciones de fin de tarea pueden aparecer sin abrir la pantalla de alarma si no se permite el acceso a alarmas a pantalla completa.",
+ "nt_ch_resume_name": "Recordatorios de protección",
+ "nt_ch_resume_desc": "Solo aparece si Android impide que FocusFlow se reinicie tras reiniciar el teléfono",
+ "nt_resume_title": "La protección de FocusFlow está en pausa",
+ "nt_resume_text": "Android no dejó que FocusFlow se reiniciara tras reiniciar el teléfono. Toca para volver a activarla.",
+ "nt_resume_big": "Android no dejó que FocusFlow se reiniciara tras reiniciar el teléfono, así que la notificación de estado está apagada. Al abrir FocusFlow se vuelve a iniciar."
 }
