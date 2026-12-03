@@ -147,7 +147,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Foreground-service types and boot start rules: see BOOT_RECOVERY.md. Never use dataSync here. -->
+        <!-- Foreground-service types and boot start rules: see BOOT_RECOVERY.md. Never use the data-sync type here. -->
         <service
             android:name=".enforcement.ForegroundTaskService"
             android:exported="false"
