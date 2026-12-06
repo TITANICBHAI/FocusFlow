@@ -1,5 +1,9 @@
 package com.tbtechs.focusflow.enforcement.receivers
 
+import com.tbtechs.focusflow.enforcement.ServiceRecoveryPolicy
+import com.tbtechs.focusflow.enforcement.ForegroundServiceKeeper
+import com.tbtechs.focusflow.data.repository.SetupPersistenceManager
+import android.os.SystemClock
 import com.tbtechs.focusflow.enforcement.AppBlockerAccessibilityService
 import com.tbtechs.focusflow.enforcement.ForegroundTaskService
 import com.tbtechs.focusflow.enforcement.NetworkBlockerVpnService
@@ -56,6 +60,7 @@ class BootReceiver : BroadcastReceiver() {
         // The receiver is direct-boot aware, but Room and normal SharedPreferences
         // are credential-encrypted. Wait for USER_UNLOCKED before touching them.
         if (!isUserUnlocked(context)) return
+        StartupLogger.warn(TAG, "Received $action ${SystemClock.elapsedRealtime() / 1000}s after boot")
         runCatching { TaskAlarmReconcileWorker.enqueue(context, "boot_or_unlock") }
 
         val prefs: SharedPreferences = context.getSharedPreferences(
@@ -68,8 +73,6 @@ class BootReceiver : BroadcastReceiver() {
         val focusActive   = prefs.getBoolean("focus_active", false)
         val endTimeMs     = prefs.getLong("task_end_ms", 0L)
         val startTimeMs   = prefs.getLong("task_start_ms", 0L)
-        val durationMs    = prefs.getLong("task_duration_ms", 0L)
-        val lastWrittenMs = prefs.getLong("task_last_written_ms", 0L)
         val standaloneActive = prefs.getBoolean("standalone_block_active", false)
         val standaloneUntilMs = prefs.getLong("standalone_block_until_ms", 0L)
         val persistentVpn = NetworkBlockerVpnService.hasPersistentVpnConfiguration(prefs)
@@ -78,47 +81,59 @@ class BootReceiver : BroadcastReceiver() {
 
         val now = System.currentTimeMillis()
 
-        // Primary clock-based check
-        val primaryValid = endTimeMs > 0L && endTimeMs > now
-
-        // Secondary duration-based check: guards against clock being advanced forward
-        // before reboot to make the session appear expired.
-        // If the wall clock was set forward by X ms, (now - lastWrittenMs) > durationMs
-        // even though real elapsed time is < durationMs — mismatch reveals tampering.
-        val secondaryValid = durationMs > 0L && lastWrittenMs > 0L &&
-                             (now - lastWrittenMs) < durationMs + 60_000L
-
-        val sessionValid = focusActive && (primaryValid || secondaryValid)
+        // Shared with the other triggers: includes the break and moved-clock cases.
+        val restore = ServiceRecoveryPolicy.restore(ForegroundServiceKeeper.storedSession(prefs), now)
         val standaloneValid = standaloneActive && (standaloneUntilMs == 0L || standaloneUntilMs > now)
 
         if (persistentVpn && netBlockEnabled && selfHeal) {
             // Boot kills the process-local VPN state and cancels its alarm.
             // Rearm recovery for always-on-only configurations as well as focus.
-            VpnWatchdogReceiver.schedule(context)
+            runCatching { VpnWatchdogReceiver.schedule(context) }
         }
 
         // Clear an expired timed standalone block, but preserve an indefinite
         // standalone block (until=0) across reboot.
         if (standaloneActive && standaloneUntilMs > 0L && standaloneUntilMs <= now) {
             prefs.edit().putBoolean("standalone_block_active", false).apply()
-            VpnPolicyCoordinator.requestSync(context)
+            runCatching { VpnPolicyCoordinator.requestSync(context) }
         }
-        VpnPolicyBoundaryScheduler.scheduleNextBoundary(context)
+        runCatching { VpnPolicyBoundaryScheduler.scheduleNextBoundary(context) }
 
         // Receiver-delivered recovery must not wait for the watchdog interval.
         // BOOT_COMPLETED may arrive before file-based-encryption data is
         // unlocked, so defer the durable reconciliation until USER_UNLOCKED
         // when Android reports the user is still locked.
         if (persistentVpn && netBlockEnabled && isUserUnlocked(context)) {
-            NetworkBlockerVpnService.requestRecoverySync(context)
+            runCatching { NetworkBlockerVpnService.requestRecoverySync(context) }
         }
 
         // Always recreate the alarm: AlarmManager alarms are cleared by reboot,
         // but the scheduler's persisted metadata survives.
-        DayRatingNotificationScheduler.ensureScheduled(context)
-        com.tbtechs.focusflow.notifications.HabitNudgeScheduler.rescheduleAsync(context)
+        runCatching { DayRatingNotificationScheduler.ensureScheduled(context) }
+        runCatching { com.tbtechs.focusflow.notifications.HabitNudgeScheduler.rescheduleAsync(context) }
 
-        if (sessionValid && endTimeMs > 0L) {
+        val consented = SetupPersistenceManager(context).isUserConsentedBackgroundService()
+        if (ServiceRecoveryPolicy.shouldKeepAlive(consented, restore)) {
+            ServiceKeepAliveReceiver.schedule(context)
+        }
+
+        if (restore == ServiceRecoveryPolicy.Restore.BREAK) {
+            // The service restores the break itself; an active or idle start would end it.
+            val breakIntent = Intent(context, ForegroundTaskService::class.java).apply {
+                this.action = ForegroundTaskService.ACTION_ENSURE_RUNNING
+            }
+            startService(context, breakIntent, action)
+            if (netBlockEnabled && selfHeal) {
+                runCatching { VpnWatchdogReceiver.schedule(context) }
+            }
+        } else if (restore != ServiceRecoveryPolicy.Restore.NONE && endTimeMs > 0L) {
+            if (restore == ServiceRecoveryPolicy.Restore.RESUME_AFTER_BREAK) {
+                prefs.edit()
+                    .putBoolean("focus_active", true)
+                    .remove("focus_break_until_ms")
+                    .apply()
+                runCatching { VpnPolicyCoordinator.requestSync(context) }
+            }
             // ── Restart in ACTIVE focus mode ──────────────────────────────────
             val taskId   = prefs.getString("task_id", "") ?: ""
             val taskName = prefs.getString("task_name", "Focus Task") ?: "Focus Task"
@@ -139,7 +154,7 @@ class BootReceiver : BroadcastReceiver() {
             // was killed. If network blocking was active it will restart the VPN
             // within one watchdog interval without the user noticing.
             if (netBlockEnabled && selfHeal) {
-                VpnWatchdogReceiver.schedule(context)
+                runCatching { VpnWatchdogReceiver.schedule(context) }
             }
         } else {
             // ── Clear any stale focus flag, then start IDLE to keep process alive ──
@@ -147,11 +162,11 @@ class BootReceiver : BroadcastReceiver() {
                 prefs.edit().putBoolean("focus_active", false).apply()
             }
             // Huawei AppGallery rule 2.19: only auto-start the idle foreground
-            // service if the user has completed onboarding and explicitly
-            // authorised background operation. The flag is written by the JS
-            // onboarding screen on first-run completion via SharedPrefsModule.
-            val consented = prefs.getString("user_consented_background_service", null) == "true"
-            if (!consented) return
+            // service if the user has explicitly authorised background operation.
+            if (!consented) {
+                StartupLogger.warn(TAG, "Idle service not started: no background-service consent stored")
+                return
+            }
             val idleIntent = Intent(context, ForegroundTaskService::class.java).apply {
                 this.action = ForegroundTaskService.ACTION_SET_IDLE
             }

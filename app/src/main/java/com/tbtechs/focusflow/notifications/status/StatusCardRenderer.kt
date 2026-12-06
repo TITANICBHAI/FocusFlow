@@ -42,6 +42,8 @@ object StatusCardRenderer {
             .setSubText(model.subText)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setOngoing(model.ongoing)
+            // Android 12+ may otherwise hold a foreground-service notification back for 10 s.
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOnlyAlertOnce(model.onlyAlertOnce)
             .setContentIntent(tapPendingIntent)
             .setPriority(

@@ -1,5 +1,6 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.data.repository.StartupLogger
 import com.tbtechs.focusflow.R
 import com.tbtechs.focusflow.ui.settings.AppLanguage
 import com.tbtechs.focusflow.data.images.WallpaperLoader
@@ -589,6 +590,8 @@ class AppBlockerAccessibilityService : AccessibilityService() {
     private var allowanceScope: CoroutineScope? = null
     private var allowanceUsageCoordinator: AllowanceUsageCoordinator? = null
 
+    private var lastServiceCheckMs = 0L
+
     override fun onServiceConnected() {
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
 
@@ -617,6 +620,11 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         usageSessionTracker = AppModule.createAppUsageAndSessionTracker(this)
         AppModule.usageRollupCoordinator.trigger("service_start")
         instance = this
+        // The system binds this service on its own after a reboot or a kill, so do not
+        // wait for BOOT_COMPLETED to bring the foreground service up.
+        StartupLogger.warn("Accessibility", "Connected ${SystemClock.elapsedRealtime() / 1000}s after boot")
+        lastServiceCheckMs = SystemClock.elapsedRealtime()
+        ForegroundServiceKeeper.ensureRunning(this, "accessibility_connected")
     }
 
     /**
@@ -845,6 +853,14 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun reviveForegroundServiceIfNeeded() {
+        if (ForegroundTaskService.isInForeground) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastServiceCheckMs < 60_000L) return
+        lastServiceCheckMs = now
+        ForegroundServiceKeeper.ensureRunning(this, "accessibility_watchdog")
+    }
+
     private fun startForegroundWatchdog() {
         foregroundWatchdogRunnable?.let { handler.removeCallbacks(it) }
         val runnable = object : Runnable {
@@ -854,6 +870,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                 } catch (_: Exception) {
                     // UsageStats may be unavailable while the service is reconnecting.
                 }
+                reviveForegroundServiceIfNeeded()
                 handler.postDelayed(this, 1_500L)
             }
         }

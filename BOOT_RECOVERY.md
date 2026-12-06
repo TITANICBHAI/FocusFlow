@@ -1,10 +1,11 @@
-# Boot recovery and the foreground service (Android 10-15)
+# Boot recovery and the foreground service (Android 10-16)
 
 Read this before changing `BootReceiver`, `ForegroundTaskService`, the `<service>` entries or the
 `RECEIVE_BOOT_COMPLETED` receiver in `AndroidManifest.xml`.
 
-Last updated 2026-12-03 on branch `test`. Nothing here has been run on a device: the changes are
-checked by CI (build plus unit tests) only. See "Device acceptance test" at the end.
+Last updated 2026-12-06. Nothing here has been run on a device. The 2026-12-06 changes have not
+been built as an APK either: only the pure-Kotlin policy tests and the manifest test were run, so
+run CI before relying on them. See "Device acceptance test" at the end.
 
 ## What problem this solves
 
@@ -49,6 +50,50 @@ Why the non-exempt triggers still try to start the service: some devices may nev
 `BOOT_COMPLETED` (OEM boot managers), so dropping the attempt could lose recovery entirely. The
 attempt is harmless because the refusal is caught.
 
+## Other start triggers (added 2026-12-06)
+
+The boot broadcast is no longer the only way back. All of these go through
+`ForegroundServiceKeeper.ensureRunning`, which needs background-service consent or a live session,
+and logs a refusal instead of throwing.
+
+| Trigger | When |
+| --- | --- |
+| Accessibility service connected | The system binds it on its own after a reboot or a kill. |
+| Accessibility watchdog | Once a minute while the foreground service is down. |
+| `LauncherActivity.onResume` | Users who use FocusFlow as their home app. |
+| `ServiceKeepAliveReceiver` | Inexact alarm about every 15 minutes; does not wake a sleeping phone. |
+
+Whether Android 12+ allows these background starts depends on an exemption. The battery-optimisation
+exemption is documented. An exemption through the accessibility binding is an inference from AOSP
+bind flags. Neither has been tested on a device.
+
+**Crash-loop guard.** The foreground service shares its process with the accessibility service, so
+a start that crashes must not be retried forever. The keeper records each attempt on disk first.
+Failed attempts wait 1, 2, 4... minutes (30 at most); after three attempts that never reached the
+foreground, background triggers stop until a reboot or a successful start. The boot receiver, app
+open and the system's sticky restart are not limited by this.
+
+**One rule for stored sessions.** `ServiceRecoveryPolicy.restore` is used by the boot receiver, the
+service and the keeper. A reboot during a Pomodoro break restores the break; a break that ran out
+while the phone was off resumes the session. Before this, a reboot during a break deleted the
+session's blocking.
+
+**Force-stop** cannot be survived: Android cancels the alarms and receivers until the user opens
+the app.
+
+## Reading the diagnostics log
+
+| Line | Meaning |
+| --- | --- |
+| `Received ...BOOT_COMPLETED Ns after boot` | When the broadcast reached the app. |
+| `Connected Ns after boot` (Accessibility) | When the system bound the accessibility service. |
+| `In foreground Ns after boot; notifications allowed=...` | The service is up. `false` or importance `0` means it runs but the card is hidden. |
+| `startForeground failed: ...` | The start itself failed; the exception is named. |
+| `Start requested by ... was refused` | Android refused a background start. |
+| `no background-service consent stored` | The service is not wanted: onboarding was never finished. |
+| `ProcessExit` lines (Android 11+) | Why earlier processes ended. |
+| `Crash` lines | Uncaught exception, written before the process died. |
+
 ## Rules to keep
 
 - Never declare `dataSync` (or any other type on the Android 15 boot-restricted list) on a service
@@ -67,9 +112,15 @@ attempt is harmless because the refusal is caught.
 - **Play Console declaration (manual).** Apps targeting Android 14+ must declare their foreground
   service types under Policy > App content. This is outside the repo; the owner has to do it before
   a Play release.
-- **Retry through an exact alarm or when the accessibility service reconnects.** Both depend on
-  exemptions that can fail (exact-alarm permission revoked, no visible overlay window), so they are
-  less dependable than the notification.
+- **Repairing installs that have `onboarding_complete` but no consent.** Editing the profile no
+  longer creates this state, but existing ones are only logged. Sending them back through
+  onboarding is a product decision.
+- **Asking for notification permission more firmly on Android 13+.** Onboarding still treats it as
+  optional, so the service can run with no visible card.
+- **`onInterrupt` in the accessibility service** removes its watchdog and usage tracking and only a
+  reconnect restores them. Needs a device test before changing.
+- **The moved-clock duration check** does not actually protect a session: the service's tick ends
+  it as soon as the wall-clock end time has passed.
 - **Making blocking independent of the foreground service.** The accessibility service lifecycle is
   managed by the system, so blocking may continue without it, but the docs do not promise a restart
   after reboot and some devices drop it. Needs an audit of what depends on the service first.
@@ -90,4 +141,6 @@ attempt is harmless because the refusal is caught.
 3. Repeat on one Android 12-14 phone and one Android 10-11 phone.
 4. To see the prompt: this needs a phone where the start is refused. If none refuses, the prompt
    path is covered only by code review and `BootRecoveryPolicyTest`.
-5. Check Settings > Diagnostics for `BootReceiver` lines after each reboot.
+5. Check Settings > Diagnostics for the lines in the table above after each reboot.
+6. Start a session, start a break, reboot during the break. Expect the break, then blocking.
+7. Leave the phone for several hours with a block on. Try a blocked app first, then read the log.

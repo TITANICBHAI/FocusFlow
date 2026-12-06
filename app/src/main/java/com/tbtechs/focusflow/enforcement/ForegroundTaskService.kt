@@ -1,5 +1,7 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.enforcement.receivers.ServiceKeepAliveReceiver
+import com.tbtechs.focusflow.data.repository.StartupLogger
 import com.tbtechs.focusflow.enforcement.receivers.TaskEndAlarmReceiver
 
 import android.app.*
@@ -89,6 +91,13 @@ class ForegroundTaskService : Service() {
         const val EXTRA_BREAK_UNTIL_MS = "breakUntilMs"
 
         private const val PREFS_NAME = "focusday_prefs"
+
+        private const val HEALTHY_AFTER_MS = 5_000L
+
+        /** True once startForeground() succeeded, until the service is destroyed. */
+        @Volatile
+        var isInForeground: Boolean = false
+            private set
 
         /** How often the fallback poller checks the foreground app (ms). */
         private const val FALLBACK_POLL_MS = 1_000L
@@ -398,6 +407,8 @@ class ForegroundTaskService : Service() {
         }
     }
 
+    private var enteredForeground = false
+
     /**
      * Fallback blocker poll runnable — runs every [FALLBACK_POLL_MS] ms.
      *
@@ -506,8 +517,24 @@ class ForegroundTaskService : Service() {
             prefs = blockPrefs,
             ledger = allowanceLedger,
         ).recoverPersistedCheckpoint(serviceStartMs)
-        createNotificationChannel()
-        startForeground(NOTIFICATION_ID, buildIdleNotification())
+        enteredForeground = showForeground {
+            createNotificationChannel()
+            buildIdleNotification()
+        } || showForeground { buildFallbackNotification() }
+        if (!enteredForeground) {
+            // Android may still end the process for a start that never reached the foreground.
+            // ForegroundServiceKeeper limits how often background triggers try again.
+            stopSelf()
+            return
+        }
+        isInForeground = true
+        // Delayed, so a crash during the first start-up work still counts as a failed start.
+        handler.postDelayed(
+            { ForegroundServiceKeeper.noteHealthyStart(applicationContext) },
+            HEALTHY_AFTER_MS,
+        )
+        logForegroundStart()
+        ServiceKeepAliveReceiver.schedule(this)
         accessibilityStateChangeTracker.observe(isAccessibilityServiceEnabled())
         refreshEnforcementHealth()
         // Start the fallback blocker poll — it self-disables instantly when
@@ -519,6 +546,10 @@ class ForegroundTaskService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!enteredForeground) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         // The service is running again, so a "tap to resume" prompt from a refused boot start is stale.
         ServiceResumeNotifier.clear(applicationContext)
         when (intent?.action) {
@@ -526,6 +557,7 @@ class ForegroundTaskService : Service() {
                 // MainActivity.onStart() reaches this path to refresh the idle card.
                 refreshEnforcementHealth()
                 if (!isActiveMode) restoreSessionStateFromPreferences()
+                repostCurrentCard()
             }
             ACTION_STOP -> {
                 handler.removeCallbacks(tickRunnable)
@@ -583,8 +615,7 @@ class ForegroundTaskService : Service() {
                         isActiveMode = true
                     }
 
-                    val notification = buildActiveNotification(endMs - System.currentTimeMillis())
-                    startForeground(NOTIFICATION_ID, notification)
+                    showForeground { buildActiveNotification(endMs - System.currentTimeMillis()) }
 
                     // Acquire wake lock so the CPU stays alive during the session even
                     // when the screen turns off — prevents OEM schedulers from throttling
@@ -612,46 +643,107 @@ class ForegroundTaskService : Service() {
 
     private fun restoreSessionStateFromPreferences() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val focusActive = prefs.getBoolean("focus_active", false)
-        val restoredBreakUntil = prefs.getLong("focus_break_until_ms", 0L)
-        if (restoredBreakUntil > System.currentTimeMillis()) {
-            taskId = prefs.getString("task_id", "") ?: ""
-            taskName = prefs.getString("task_name", "Focus session") ?: "Focus session"
-            endTimeMs = prefs.getLong("task_end_ms", 0L)
-            nextName = prefs.getString("next_task_name", null)
-            startTimeMs = prefs.getLong("task_start_ms", System.currentTimeMillis())
-            isActiveMode = true
-            breakUntilMs = restoredBreakUntil
-            startForeground(NOTIFICATION_ID, buildBreakNotification())
-            WakeLockManager.acquire(this)
-            handler.removeCallbacks(breakTickRunnable)
-            handler.post(breakTickRunnable)
-        } else if (focusActive) {
-            val restoredName = prefs.getString("task_name", null)
-            val restoredEndMs = prefs.getLong("task_end_ms", 0L)
-            if (restoredName != null && restoredEndMs > System.currentTimeMillis()) {
-                taskId = prefs.getString("task_id", "") ?: ""
-                taskName = restoredName
-                endTimeMs = restoredEndMs
-                nextName = prefs.getString("next_task_name", null)
-                startTimeMs = prefs.getLong("task_start_ms", System.currentTimeMillis())
-                isActiveMode = true
-                val notification = buildActiveNotification(restoredEndMs - System.currentTimeMillis())
-                startForeground(NOTIFICATION_ID, notification)
-                WakeLockManager.acquire(this)
-                handler.removeCallbacks(tickRunnable)
-                handler.post(tickRunnable)
-                FocusFlowWidget.pushWidgetUpdate(applicationContext)
-            } else {
+        val restore = ServiceRecoveryPolicy.restore(
+            ForegroundServiceKeeper.storedSession(prefs),
+            System.currentTimeMillis(),
+        )
+        if (restore == ServiceRecoveryPolicy.Restore.NONE) {
+            if (prefs.getBoolean("focus_active", false)) {
                 clearFocusActive()
                 goIdle()
             }
+            return
+        }
+
+        taskId = prefs.getString("task_id", "") ?: ""
+        taskName = prefs.getString("task_name", "Focus session") ?: "Focus session"
+        endTimeMs = prefs.getLong("task_end_ms", 0L)
+        nextName = prefs.getString("next_task_name", null)
+        startTimeMs = prefs.getLong("task_start_ms", System.currentTimeMillis())
+        isActiveMode = true
+
+        if (restore == ServiceRecoveryPolicy.Restore.BREAK) {
+            breakUntilMs = prefs.getLong("focus_break_until_ms", 0L)
+            showForeground { buildBreakNotification() }
+            WakeLockManager.acquire(this)
+            handler.removeCallbacks(breakTickRunnable)
+            handler.post(breakTickRunnable)
+            return
+        }
+
+        if (restore == ServiceRecoveryPolicy.Restore.RESUME_AFTER_BREAK) {
+            prefs.edit()
+                .putBoolean("focus_active", true)
+                .remove("focus_break_until_ms")
+                .apply()
+            VpnPolicyCoordinator.requestSync(this)
+        }
+        breakUntilMs = 0L
+        showForeground { buildActiveNotification(endTimeMs - System.currentTimeMillis()) }
+        WakeLockManager.acquire(this)
+        handler.removeCallbacks(tickRunnable)
+        handler.post(tickRunnable)
+        FocusFlowWidget.pushWidgetUpdate(applicationContext)
+    }
+
+    // ─── Foreground start ──────────────────────────────────────────────────────
+
+    /**
+     * startForeground() can throw (a restart Android will not allow, a rejected notification).
+     * Uncaught, that kills the process, which also hosts the accessibility service.
+     */
+    private fun showForeground(build: () -> Notification): Boolean =
+        try {
+            startForeground(NOTIFICATION_ID, build())
+            true
+        } catch (error: Exception) {
+            StartupLogger.error(
+                "ForegroundTaskService",
+                "startForeground failed: ${error.javaClass.simpleName}: ${error.message}",
+                error,
+            )
+            false
+        }
+
+    /** Used only if the status card itself cannot be built or is rejected. */
+    private fun buildFallbackNotification(): Notification =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("FocusFlow")
+            .setOngoing(true)
+            .build()
+
+    /** Separates "service did not start" from "running, but the card is hidden". */
+    private fun logForegroundStart() {
+        runCatching {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            StartupLogger.warn(
+                "ForegroundTaskService",
+                "In foreground ${SystemClock.elapsedRealtime() / 1000}s after boot; " +
+                    "notifications allowed=${manager.areNotificationsEnabled()}, " +
+                    "channel importance=${manager.getNotificationChannel(CHANNEL_ID)?.importance}",
+            )
+        }
+    }
+
+    /** Android 14+ lets the user swipe the card away while the service keeps running. */
+    private fun repostCurrentCard() {
+        runCatching {
+            val now = System.currentTimeMillis()
+            val notification = when {
+                breakUntilMs > now -> buildBreakNotification()
+                isActiveMode -> buildActiveNotification(endTimeMs - now)
+                else -> buildIdleNotification()
+            }
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(NOTIFICATION_ID, notification)
         }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        isInForeground = false
         handler.removeCallbacks(tickRunnable)
         handler.removeCallbacks(fallbackPollRunnable)
         handler.removeCallbacks(vpnHealthRunnable)

@@ -7,6 +7,7 @@ import com.tbtechs.focusflow.di.AppModule
 import com.tbtechs.focusflow.data.repository.StartupLogger
 import com.tbtechs.focusflow.notifications.NotificationChannels
 import com.tbtechs.focusflow.enforcement.DayRatingNotificationScheduler
+import com.tbtechs.focusflow.enforcement.ProcessDiagnostics
 
 /**
  * Application subclass for FocusFlow.
@@ -44,6 +45,9 @@ class FocusFlowApp : Application() {
         // (logging, database, workers, notifications) may run there.
         if (android.os.Process.isIsolated()) return
         StartupLogger.initialize(this)
+        ProcessDiagnostics.installCrashRecorder()
+        Thread({ runCatching { ProcessDiagnostics.recordPreviousExits(this) } }, "focusflow-exit-reasons")
+            .start()
         StartupLogger.info("FocusFlowApp", "Application startup began")
 
         // 1. Pre-migrate the legacy SQLite database before Room touches it.

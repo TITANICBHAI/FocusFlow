@@ -12,6 +12,7 @@ import java.io.File
 import java.time.Instant
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 @Serializable
 data class StartupLogEntry(
@@ -105,6 +106,19 @@ object StartupLogger {
 
     fun error(tag: String, message: String, throwable: Throwable? = null) {
         record(StartupLogLevel.ERROR, tag, message, throwable)
+    }
+
+    /**
+     * For a crash in progress: waits for the write, because the process is about to die.
+     * Does not raise the in-app error banner.
+     */
+    fun fatal(tag: String, message: String) {
+        val pending = synchronized(lock) {
+            appendLocked(StartupLogLevel.ERROR, tag, message, notifyLiveError = false)
+            // Queued after the snapshot above, so completing it means the snapshot is on disk.
+            persistenceExecutor?.submit {}
+        }
+        runCatching { pending?.get(1, TimeUnit.SECONDS) }
     }
 
     fun recent(limit: Int = DEFAULT_RECENT_LIMIT): List<StartupLogEntry> {
