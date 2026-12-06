@@ -81,6 +81,64 @@ session's blocking.
 **Force-stop** cannot be survived: Android cancels the alarms and receivers until the user opens
 the app.
 
+## The status card can be swiped away on Android 14+ (added 2026-12-06)
+
+The card ("Monitoring active - tap to open", or the session / break card) is the foreground
+service's notification. Every mode builds it with `setOngoing(true)` through `StatusCardRenderer`.
+
+| Android | Can the user swipe it away? | What FocusFlow does |
+| --- | --- | --- |
+| 10-12 (API 29-32) | No. It stays until the service stops. | Nothing; unchanged. |
+| 13 (API 33) | No, because it is ongoing. The Task Manager "Stop" button still stops the whole app. | Nothing; unchanged. |
+| 14, 15, 16 (API 34-36) | Yes while the phone is unlocked. Still not while locked or on "Clear all". | Puts the card back (below). |
+
+**Why.** Android 14 changed `setOngoing(true)` so users can dismiss such notifications. The only
+exemptions are media, call-style, enterprise device-policy and default-search-selector
+notifications. FocusFlow is none of these, and pretending to be one would misrepresent the app, so
+a truly non-dismissable card is not available. The service itself keeps running after a swipe
+(inferred from the docs, see "Unverified"); only the card disappears.
+
+**What was added.** Two triggers, both gated to Android 14+ so older versions run exactly as before:
+
+1. **Delete intent (immediate).** On 14+ the card carries `setDeleteIntent`, pointing at
+   `CardDismissedReceiver`. The receiver does nothing unless the service is in the foreground (so a
+   late swipe event cannot restart a service that has stopped), then asks the service to re-post.
+   The service re-posts with `startForeground()` on the same ID, the supported way to show a
+   foreground service's notification again, rather than a plain `notify()`.
+2. **Check once a minute (backstop).** `ForegroundTaskService.cardWatchRunnable` asks the system
+   whether the card is still posted and re-posts it if not. This is what covers idle mode, which
+   otherwise only refreshes when the app opens. Break mode already re-posts every second and focus
+   mode every 30 seconds.
+
+`CardRepostPolicy` (pure, unit-tested) decides each time. It re-posts only on Android 14+, only when
+the service is in the foreground, notifications are allowed, and the card is missing. It also caps
+re-posts at 6 per minute, so a card removed by something other than the user (an odd OEM, a
+notification setting) cannot turn into a loop; the once-a-minute check restores it afterwards.
+
+**Not changed:** the fallback card (used only if the real card cannot be built) has no delete
+intent, and the Task Manager "Stop" button on Android 13+ cannot be blocked by any app.
+
+**Verified:** the policy rules (`CardRepostPolicyTest`), the receiver being declared and not
+exported (`ForegroundServiceManifestTest`), and the Android 14 behaviour change, its exemptions and
+the Android 13 Task Manager, from the sources below.
+
+**Unverified (needs the device test):**
+- that the delete intent actually fires when an ongoing foreground card is swiped. One third-party
+  write-up reports using it for this, but it is not in the Android documentation;
+- that calling `startForeground()` again with the same ID brings back a card the user dismissed;
+- that the service keeps running after a swipe;
+- that Android 15 and 16 behave like 14 here (nothing found saying otherwise).
+
+If the delete intent does not fire, the once-a-minute check still restores the card; the cost is up
+to a minute without it. If posting again does not bring the card back, this workaround does
+nothing, and nothing else breaks. The log keeps only the first three re-posts per service run and
+then every 25th, so a card that keeps vanishing cannot push boot diagnostics out of the 500-line log.
+
+Sources: <https://developer.android.com/about/versions/14/behavior-changes-all> (section on
+non-dismissible notifications), <https://developer.android.com/about/versions/13/changes/fgs-manager>,
+<https://developer.android.com/guide/components/foreground-services> (user can dismiss the
+notification), and AOSP `NotificationManagerService.canBeNonDismissible` for the exemption list.
+
 ## Reading the diagnostics log
 
 | Line | Meaning |
@@ -91,6 +149,9 @@ the app.
 | `startForeground failed: ...` | The start itself failed; the exception is named. |
 | `Start requested by ... was refused` | Android refused a background start. |
 | `no background-service consent stored` | The service is not wanted: onboarding was never finished. |
+| `Status card was gone (...); posted it again` | Android 14+: the user swiped the card away and it was restored. `dismissed by user` is the delete intent, `periodic check` the once-a-minute backstop. |
+| `Could not check the status card` | Android 14+: asking the system which notifications are posted failed. Logged once; the card then stays dismissed. |
+| `Could not ask the service to restore its card` | The delete-intent receiver could not reach the service. The once-a-minute check still restores the card. |
 | `ProcessExit` lines (Android 11+) | Why earlier processes ended. |
 | `Crash` lines | Uncaught exception, written before the process died. |
 
@@ -106,6 +167,11 @@ the app.
   explanation (the test requires at least 60 characters).
 - The restriction page only describes apps targeting Android 12+, so Android 10-11 behaviour is not
   confirmed from the docs. Treat 10-11 as unverified.
+- Keep the card re-post gated to Android 14+ and capped (`CardRepostPolicy`). Do not remove the cap:
+  it is what stops a card dismissed by something other than the user from looping.
+- `CardDismissedReceiver` must stay `exported="false"` and must not start the service when it is not
+  already in the foreground. `ForegroundServiceManifestTest` pins the declaration.
+- Do not make the card look like a media or call notification to avoid dismissal.
 
 ## Not done, and why
 
@@ -121,6 +187,10 @@ the app.
   reconnect restores them. Needs a device test before changing.
 - **The moved-clock duration check** does not actually protect a session: the service's tick ends
   it as soon as the wall-clock end time has passed.
+- **A card that cannot be swiped on Android 14+.** Not available to this app (see the section above).
+  The workaround brings the card back after a swipe; it does not prevent the swipe, and for the
+  moment it is gone the card is not there. The Task Manager "Stop" button (Android 13+) cannot be
+  blocked at all, and it stops the whole app, accessibility service included.
 - **Making blocking independent of the foreground service.** The accessibility service lifecycle is
   managed by the system, so blocking may continue without it, but the docs do not promise a restart
   after reboot and some devices drop it. Needs an audit of what depends on the service first.
@@ -132,6 +202,8 @@ the app.
 - `7abc572` Log a refused boot service start to diagnostics.
 - 2026-12-03 Narrow loud handling to exempt triggers, add the resume notification and clear it when
   the service runs, expand the special-use subtype text.
+- 2026-12-06 Put the status card back after a swipe on Android 14+ (delete intent plus a
+  once-a-minute check, capped). On branch `test`; not device-tested.
 
 ## Device acceptance test (owner-run, not yet done)
 
@@ -144,3 +216,14 @@ the app.
 5. Check Settings > Diagnostics for the lines in the table above after each reboot.
 6. Start a session, start a break, reboot during the break. Expect the break, then blocking.
 7. Leave the phone for several hours with a block on. Try a blocked app first, then read the log.
+8. Android 14, 15 and 16 phones, phone unlocked, idle card showing: swipe the card away. Expect it
+   back within a second or two (delete intent) or at most a minute (backstop), and a
+   `Status card was gone` line in the log saying which. Run
+   `adb shell dumpsys notification --noredact | grep -A3 com.tbtechs.focusflow` to confirm it is
+   posted, and `adb shell dumpsys activity services com.tbtechs.focusflow` to confirm the service
+   never stopped. If the line says `periodic check` every time, the delete intent is not firing.
+9. Same phones: swipe during a break and during a focus session, and swipe five times quickly.
+   Expect the card back each time, and no endless loop (the cap holds it at 6 per minute).
+10. Lock the phone and try to clear the card from the lock screen; expect it to stay.
+11. One Android 13 phone and one Android 10-12 phone: the card cannot be swiped, and no `Status card
+    was gone` lines appear.

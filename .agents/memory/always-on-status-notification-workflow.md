@@ -20,3 +20,9 @@ Notifications may remain optional for core blocking, but the permission is requi
 **Why:** A healthy enforcement state alone does not guarantee users can see the always-on service status.
 
 **How to apply:** Include notification visibility in the foreground status health check without reclassifying it as mandatory for all blocking features.
+
+On Android 14+ the always-on card can be swiped away even though it is ongoing, and no app code can prevent that. The app puts it back (delete intent plus a once-a-minute check, capped) and does nothing different below Android 14. See `BOOT_RECOVERY.md`, "The status card can be swiped away on Android 14+".
+
+**Why:** Android 14 made `setOngoing(true)` dismissable. The only exempt categories are media, call-style, enterprise and search-selector notifications, and disguising the card as one would misrepresent the app.
+
+**How to apply:** Keep the re-post gated to API 34+ and capped (`CardRepostPolicy`). Do not make the card look like a media or call notification. The delete-intent firing and the re-post bringing the card back are not yet confirmed on a device.

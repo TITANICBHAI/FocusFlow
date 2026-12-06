@@ -202,6 +202,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".enforcement.receivers.CardDismissedReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".enforcement.receivers.PackageInstallReceiver"
             android:exported="false">
             <intent-filter>

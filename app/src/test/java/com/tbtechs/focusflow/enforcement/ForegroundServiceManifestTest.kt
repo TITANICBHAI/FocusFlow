@@ -61,6 +61,18 @@ class ForegroundServiceManifestTest {
             .find(manifest.substring(start, end))?.groupValues?.get(1)
     }
 
+    /**
+     * The card's delete intent targets this receiver by class name. It must be declared, and it must
+     * not be exported: nothing outside the app may be able to make the service re-post its card.
+     */
+    @Test
+    fun cardDismissedReceiverIsDeclaredAndNotExported() {
+        val match = Regex("""<receiver\b[^>]*android:name="\.enforcement\.receivers\.CardDismissedReceiver"[^>]*>""")
+            .find(manifest)
+        assertNotNull("CardDismissedReceiver is not declared", match)
+        assertTrue(match!!.value.contains("""android:exported="false""""))
+    }
+
     /** Play reviewers read this text, so a one-word label is not enough. */
     @Test
     fun specialUseSubtypesExplainTheUseCase() {
