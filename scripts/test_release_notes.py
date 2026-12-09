@@ -173,6 +173,24 @@ class RenderTest(unittest.TestCase):
         ):
             self.assertIn(expected, notes)
 
+    def test_notes_invite_sponsorship_between_install_steps_and_footer(self):
+        notes = render()
+        self.assertIn("## 💖 Support FocusFlow", notes)
+        self.assertIn("[Sponsor on GitHub](https://github.com/sponsors/TITANICBHAI)", notes)
+        self.assertIn("entirely optional", notes)
+        install_end = notes.index("Requires Android 10 or later.")
+        sponsor = notes.index("## 💖 Support FocusFlow")
+        footer = notes.index("Built from")
+        self.assertLess(install_end, sponsor)
+        self.assertLess(sponsor, footer)
+        self.assertEqual(1, notes.count("github.com/sponsors/"))
+
+    def test_sponsor_link_always_points_at_the_sponsored_account(self):
+        # A fork or renamed repository must not send sponsorship to a different account.
+        notes = render(repository="someone-else/FocusFlow")
+        self.assertIn("https://github.com/sponsors/TITANICBHAI", notes)
+        self.assertEqual(rn.SPONSOR_URL, "https://github.com/sponsors/TITANICBHAI")
+
     def test_notes_stay_app_facing(self):
         notes = render()
         for jargon in ("SHA-256", "workflow run", "changelog.json"):

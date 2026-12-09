@@ -30,6 +30,14 @@ TAGLINE = "More focus. Fewer distractions."
 
 SAI_URL = "https://play.google.com/store/apps/details?id=com.mtv.sai"
 
+# Always the sponsored account, not derived from the repository name, so a fork or a renamed
+# repository can never send sponsorship to someone else.
+SPONSOR_URL = "https://github.com/sponsors/TITANICBHAI"
+SPONSOR_TEXT = (
+    "FocusFlow is built and maintained by one developer. If it helps you focus, you can support "
+    "its development on GitHub Sponsors. Sponsoring is entirely optional."
+)
+
 # (heading, body) pairs shown under "Install", in order.
 INSTALL_STEPS = (
     (
@@ -283,6 +291,12 @@ def render_release_notes(
     lines += [
         f"Requires {android_label(min_sdk)} or later. "
         "Settings labels can vary by device manufacturer.",
+        "",
+        "## 💖 Support FocusFlow",
+        "",
+        SPONSOR_TEXT,
+        "",
+        f"[Sponsor on GitHub]({SPONSOR_URL})",
         "",
         "---",
         "",
