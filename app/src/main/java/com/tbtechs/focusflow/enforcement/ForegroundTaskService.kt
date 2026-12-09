@@ -1,5 +1,8 @@
 package com.tbtechs.focusflow.enforcement
 
+import com.tbtechs.focusflow.enforcement.receivers.CardDismissedReceiver
+import com.tbtechs.focusflow.enforcement.receivers.ServiceKeepAliveReceiver
+import com.tbtechs.focusflow.data.repository.StartupLogger
 import com.tbtechs.focusflow.enforcement.receivers.TaskEndAlarmReceiver
 
 import android.app.*
@@ -9,6 +12,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -75,6 +79,8 @@ class ForegroundTaskService : Service() {
         const val CHANNEL_NAME      = "FocusFlow Active Task"
         const val NOTIFICATION_ID   = 1001
         const val ACTION_ENSURE_RUNNING = "com.tbtechs.focusflow.ENSURE_RUNNING"
+        /** Sent by the card's delete intent when the user swipes it away (Android 14+). */
+        const val ACTION_CARD_DISMISSED = "com.tbtechs.focusflow.CARD_DISMISSED"
         const val ACTION_STOP       = "com.tbtechs.focusflow.STOP_SERVICE"
         const val ACTION_SET_IDLE   = "com.tbtechs.focusflow.SET_IDLE"
         const val ACTION_SET_BREAK  = "com.tbtechs.focusflow.SET_BREAK"
@@ -89,6 +95,16 @@ class ForegroundTaskService : Service() {
         const val EXTRA_BREAK_UNTIL_MS = "breakUntilMs"
 
         private const val PREFS_NAME = "focusday_prefs"
+
+        private const val HEALTHY_AFTER_MS = 5_000L
+
+        /** How often the service checks that its card is still posted (Android 14+ only). */
+        private const val CARD_WATCH_MS = 60_000L
+
+        /** True once startForeground() succeeded, until the service is destroyed. */
+        @Volatile
+        var isInForeground: Boolean = false
+            private set
 
         /** How often the fallback poller checks the foreground app (ms). */
         private const val FALLBACK_POLL_MS = 1_000L
@@ -398,6 +414,25 @@ class ForegroundTaskService : Service() {
         }
     }
 
+    private var enteredForeground = false
+
+    /** Caps re-posts so a card dismissed by something other than the user cannot loop. */
+    private val cardRepostPolicy = CardRepostPolicy()
+    private var cardCheckFailureLogged = false
+    private var cardRepostCount = 0
+
+    /**
+     * Backstop for the delete intent: once a minute, put the card back if it is gone.
+     * Break and active mode already re-post every 1 s / 30 s; this is what covers idle mode.
+     * Only scheduled on Android 14+, so older versions run exactly as before.
+     */
+    private val cardWatchRunnable = object : Runnable {
+        override fun run() {
+            restoreCardIfMissing(source = "periodic check", knownDismissed = false)
+            handler.postDelayed(this, CARD_WATCH_MS)
+        }
+    }
+
     /**
      * Fallback blocker poll runnable — runs every [FALLBACK_POLL_MS] ms.
      *
@@ -506,8 +541,24 @@ class ForegroundTaskService : Service() {
             prefs = blockPrefs,
             ledger = allowanceLedger,
         ).recoverPersistedCheckpoint(serviceStartMs)
-        createNotificationChannel()
-        startForeground(NOTIFICATION_ID, buildIdleNotification())
+        enteredForeground = showForeground {
+            createNotificationChannel()
+            buildIdleNotification()
+        } || showForeground { buildFallbackNotification() }
+        if (!enteredForeground) {
+            // Android may still end the process for a start that never reached the foreground.
+            // ForegroundServiceKeeper limits how often background triggers try again.
+            stopSelf()
+            return
+        }
+        isInForeground = true
+        // Delayed, so a crash during the first start-up work still counts as a failed start.
+        handler.postDelayed(
+            { ForegroundServiceKeeper.noteHealthyStart(applicationContext) },
+            HEALTHY_AFTER_MS,
+        )
+        logForegroundStart()
+        ServiceKeepAliveReceiver.schedule(this)
         accessibilityStateChangeTracker.observe(isAccessibilityServiceEnabled())
         refreshEnforcementHealth()
         // Start the fallback blocker poll — it self-disables instantly when
@@ -516,9 +567,16 @@ class ForegroundTaskService : Service() {
         // Start the in-process VPN health check. First tick is staggered by
         // half the interval so it doesn't race the AccessibilityService check.
         handler.postDelayed(vpnHealthRunnable, VPN_HEALTH_CHECK_MS / 2)
+        if (CardRepostPolicy.dismissalPossible(Build.VERSION.SDK_INT)) {
+            handler.postDelayed(cardWatchRunnable, CARD_WATCH_MS)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!enteredForeground) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         // The service is running again, so a "tap to resume" prompt from a refused boot start is stale.
         ServiceResumeNotifier.clear(applicationContext)
         when (intent?.action) {
@@ -526,6 +584,11 @@ class ForegroundTaskService : Service() {
                 // MainActivity.onStart() reaches this path to refresh the idle card.
                 refreshEnforcementHealth()
                 if (!isActiveMode) restoreSessionStateFromPreferences()
+                repostCurrentCard()
+            }
+            ACTION_CARD_DISMISSED -> {
+                // The user swiped the card away. The service is still running; bring the card back.
+                restoreCardIfMissing(source = "dismissed by user", knownDismissed = true)
             }
             ACTION_STOP -> {
                 handler.removeCallbacks(tickRunnable)
@@ -583,8 +646,7 @@ class ForegroundTaskService : Service() {
                         isActiveMode = true
                     }
 
-                    val notification = buildActiveNotification(endMs - System.currentTimeMillis())
-                    startForeground(NOTIFICATION_ID, notification)
+                    showForeground { buildActiveNotification(endMs - System.currentTimeMillis()) }
 
                     // Acquire wake lock so the CPU stays alive during the session even
                     // when the screen turns off — prevents OEM schedulers from throttling
@@ -612,46 +674,166 @@ class ForegroundTaskService : Service() {
 
     private fun restoreSessionStateFromPreferences() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val focusActive = prefs.getBoolean("focus_active", false)
-        val restoredBreakUntil = prefs.getLong("focus_break_until_ms", 0L)
-        if (restoredBreakUntil > System.currentTimeMillis()) {
-            taskId = prefs.getString("task_id", "") ?: ""
-            taskName = prefs.getString("task_name", "Focus session") ?: "Focus session"
-            endTimeMs = prefs.getLong("task_end_ms", 0L)
-            nextName = prefs.getString("next_task_name", null)
-            startTimeMs = prefs.getLong("task_start_ms", System.currentTimeMillis())
-            isActiveMode = true
-            breakUntilMs = restoredBreakUntil
-            startForeground(NOTIFICATION_ID, buildBreakNotification())
-            WakeLockManager.acquire(this)
-            handler.removeCallbacks(breakTickRunnable)
-            handler.post(breakTickRunnable)
-        } else if (focusActive) {
-            val restoredName = prefs.getString("task_name", null)
-            val restoredEndMs = prefs.getLong("task_end_ms", 0L)
-            if (restoredName != null && restoredEndMs > System.currentTimeMillis()) {
-                taskId = prefs.getString("task_id", "") ?: ""
-                taskName = restoredName
-                endTimeMs = restoredEndMs
-                nextName = prefs.getString("next_task_name", null)
-                startTimeMs = prefs.getLong("task_start_ms", System.currentTimeMillis())
-                isActiveMode = true
-                val notification = buildActiveNotification(restoredEndMs - System.currentTimeMillis())
-                startForeground(NOTIFICATION_ID, notification)
-                WakeLockManager.acquire(this)
-                handler.removeCallbacks(tickRunnable)
-                handler.post(tickRunnable)
-                FocusFlowWidget.pushWidgetUpdate(applicationContext)
-            } else {
+        val restore = ServiceRecoveryPolicy.restore(
+            ForegroundServiceKeeper.storedSession(prefs),
+            System.currentTimeMillis(),
+        )
+        if (restore == ServiceRecoveryPolicy.Restore.NONE) {
+            if (prefs.getBoolean("focus_active", false)) {
                 clearFocusActive()
                 goIdle()
             }
+            return
         }
+
+        taskId = prefs.getString("task_id", "") ?: ""
+        taskName = prefs.getString("task_name", "Focus session") ?: "Focus session"
+        endTimeMs = prefs.getLong("task_end_ms", 0L)
+        nextName = prefs.getString("next_task_name", null)
+        startTimeMs = prefs.getLong("task_start_ms", System.currentTimeMillis())
+        isActiveMode = true
+
+        if (restore == ServiceRecoveryPolicy.Restore.BREAK) {
+            breakUntilMs = prefs.getLong("focus_break_until_ms", 0L)
+            showForeground { buildBreakNotification() }
+            WakeLockManager.acquire(this)
+            handler.removeCallbacks(breakTickRunnable)
+            handler.post(breakTickRunnable)
+            return
+        }
+
+        if (restore == ServiceRecoveryPolicy.Restore.RESUME_AFTER_BREAK) {
+            prefs.edit()
+                .putBoolean("focus_active", true)
+                .remove("focus_break_until_ms")
+                .apply()
+            VpnPolicyCoordinator.requestSync(this)
+        }
+        breakUntilMs = 0L
+        showForeground { buildActiveNotification(endTimeMs - System.currentTimeMillis()) }
+        WakeLockManager.acquire(this)
+        handler.removeCallbacks(tickRunnable)
+        handler.post(tickRunnable)
+        FocusFlowWidget.pushWidgetUpdate(applicationContext)
+    }
+
+    // ─── Foreground start ──────────────────────────────────────────────────────
+
+    /**
+     * startForeground() can throw (a restart Android will not allow, a rejected notification).
+     * Uncaught, that kills the process, which also hosts the accessibility service.
+     */
+    private fun showForeground(build: () -> Notification): Boolean =
+        try {
+            startForeground(NOTIFICATION_ID, build())
+            true
+        } catch (error: Exception) {
+            StartupLogger.error(
+                "ForegroundTaskService",
+                "startForeground failed: ${error.javaClass.simpleName}: ${error.message}",
+                error,
+            )
+            false
+        }
+
+    /** Used only if the status card itself cannot be built or is rejected. */
+    private fun buildFallbackNotification(): Notification =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("FocusFlow")
+            .setOngoing(true)
+            .build()
+
+    /** Separates "service did not start" from "running, but the card is hidden". */
+    private fun logForegroundStart() {
+        runCatching {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            StartupLogger.warn(
+                "ForegroundTaskService",
+                "In foreground ${SystemClock.elapsedRealtime() / 1000}s after boot; " +
+                    "notifications allowed=${manager.areNotificationsEnabled()}, " +
+                    "channel importance=${manager.getNotificationChannel(CHANNEL_ID)?.importance}",
+            )
+        }
+    }
+
+    /** Android 14+ lets the user swipe the card away while the service keeps running. */
+    private fun repostCurrentCard() {
+        runCatching {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(NOTIFICATION_ID, buildCurrentCard())
+        }
+    }
+
+    /** The card for whatever the service is doing right now: break, focus session or idle. */
+    private fun buildCurrentCard(): Notification {
+        val now = System.currentTimeMillis()
+        return when {
+            breakUntilMs > now -> buildBreakNotification()
+            isActiveMode -> buildActiveNotification(endTimeMs - now)
+            else -> buildIdleNotification()
+        }
+    }
+
+    /**
+     * Posts the card again if the user swiped it away, subject to [CardRepostPolicy].
+     *
+     * [knownDismissed] is true for the delete-intent path, where the swipe itself is the evidence;
+     * the periodic path asks the system whether the card is still posted.
+     */
+    private fun restoreCardIfMissing(source: String, knownDismissed: Boolean) {
+        try {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val visible = !knownDismissed &&
+                manager.activeNotifications.any { it.id == NOTIFICATION_ID }
+            val repost = cardRepostPolicy.shouldRepost(
+                sdkInt = Build.VERSION.SDK_INT,
+                serviceInForeground = isInForeground,
+                notificationsAllowed = manager.areNotificationsEnabled(),
+                cardVisible = visible,
+                nowElapsedMs = SystemClock.elapsedRealtime(),
+            )
+            if (repost) {
+                // startForeground() with the same ID is the supported way to show a foreground
+                // service's notification again; a plain notify() may not re-attach it to the service.
+                showForeground { buildCurrentCard() }
+                cardRepostCount++
+                // The log keeps only 500 lines; a card that keeps vanishing must not push out the
+                // boot diagnostics, so log the first few and then only now and then.
+                if (cardRepostCount <= 3 || cardRepostCount % 25 == 0) {
+                    StartupLogger.warn(
+                        "ForegroundTaskService",
+                        "Status card was gone ($source); posted it again (#$cardRepostCount since the service started)",
+                    )
+                }
+            }
+        } catch (error: Exception) {
+            // Without this check the card simply stays dismissed. Log once, not once a minute.
+            if (!cardCheckFailureLogged) {
+                cardCheckFailureLogged = true
+                StartupLogger.error(
+                    "ForegroundTaskService",
+                    "Could not check the status card: ${error.javaClass.simpleName}: ${error.message}",
+                    error,
+                )
+            }
+        }
+    }
+
+    /**
+     * Delete intent for the card (Android 14+ only). Below that the card cannot be swiped, so it
+     * is left off and the notification is identical to what older versions always showed.
+     */
+    private fun cardDismissedIntent(): PendingIntent? {
+        if (!CardRepostPolicy.dismissalPossible(Build.VERSION.SDK_INT)) return null
+        return CardDismissedReceiver.pendingIntent(this)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        isInForeground = false
+        handler.removeCallbacks(cardWatchRunnable)
         handler.removeCallbacks(tickRunnable)
         handler.removeCallbacks(fallbackPollRunnable)
         handler.removeCallbacks(vpnHealthRunnable)
@@ -855,7 +1037,12 @@ class ForegroundTaskService : Service() {
     private fun statusCardStrings() = ResourceStatusCardStrings(AppLanguage.localized(this))
 
     private fun renderStatusCard(model: StatusCardModel): Notification =
-        StatusCardRenderer.render(AppLanguage.localized(this), CHANNEL_ID, model)
+        StatusCardRenderer.render(
+            AppLanguage.localized(this),
+            CHANNEL_ID,
+            model,
+            dismissIntent = cardDismissedIntent(),
+        )
 
     private fun refreshEnforcementHealth() {
         enforcementHealthRefreshJob?.cancel()

@@ -194,7 +194,9 @@ fun UserProfileScreen(
             }
             runCatching {
                 settingsRepository.putString(PROFILE_KEY, profile.toString())
-                settingsRepository.putString("onboarding_complete", "true")
+                // Editing the profile must not skip onboarding, which is where
+                // background-service consent is given.
+                if (!isEditMode) settingsRepository.putString("onboarding_complete", "true")
                 DayRatingNotificationScheduler.ensureScheduled(context)
             }
             focusLength?.let { duration ->

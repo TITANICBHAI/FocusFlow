@@ -1050,6 +1050,7 @@ class LauncherActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        ForegroundServiceKeeper.ensureRunning(this, "launcher_resume")
         prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
         iconCache.clear()
         invalidateSnapshot()

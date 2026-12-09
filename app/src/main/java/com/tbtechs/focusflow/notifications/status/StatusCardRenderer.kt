@@ -13,10 +13,15 @@ import com.tbtechs.focusflow.ui.navigation.Routes
 object StatusCardRenderer {
     private const val REQUEST_OPEN = 0
 
+    /**
+     * @param dismissIntent sent when the user swipes the card away. Only the foreground-service
+     *   card passes one (Android 14+ lets users dismiss it); other callers leave it null.
+     */
     fun render(
         context: Context,
         channelId: String,
         model: StatusCardModel,
+        dismissIntent: PendingIntent? = null,
     ): Notification {
         val tapIntent = Intent(context, MainActivity::class.java).apply {
             when (model.tapTarget) {
@@ -42,6 +47,8 @@ object StatusCardRenderer {
             .setSubText(model.subText)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setOngoing(model.ongoing)
+            // Android 12+ may otherwise hold a foreground-service notification back for 10 s.
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOnlyAlertOnce(model.onlyAlertOnce)
             .setContentIntent(tapPendingIntent)
             .setPriority(
@@ -55,6 +62,7 @@ object StatusCardRenderer {
             .setChronometerCountDown(model.chronometerCountDown)
             .setShowWhen(model.showWhen)
 
+        dismissIntent?.let { builder.setDeleteIntent(it) }
         model.progressPercent?.let { builder.setProgress(100, it, false) }
         model.actions.forEach { action ->
             val taskId = requireNotNull(model.taskId) {
